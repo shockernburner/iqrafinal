@@ -30,6 +30,7 @@ import type {
   AdminDonorInput,
   AdminDonorList,
   AdminGrowth,
+  AdminIndexingProgress,
   AdminMaintenanceInput,
   AdminMaintenanceStartResult,
   AdminMaintenanceStatus,
@@ -64,6 +65,7 @@ import type {
   KbUploadGrant,
   KbUploadPasswordInput,
   KbUploadStatus,
+  ListAdminDocumentsParams,
   LoginInput,
   OkResponse,
   PitchVideo,
@@ -1809,20 +1811,27 @@ export function useListAdminUsers<TData = Awaited<ReturnType<typeof listAdminUse
 
 
 
-export const getListAdminDocumentsUrl = () => {
+export const getListAdminDocumentsUrl = (params?: ListAdminDocumentsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/api/admin/documents`
+  return stringifiedParams.length > 0 ? `/api/admin/documents?${stringifiedParams}` : `/api/admin/documents`
 }
 
 /**
- * @summary List knowledge base documents
+ * @summary List knowledge base documents, one page at a time
  */
-export const listAdminDocuments = async ( options?: RequestInit): Promise<AdminDocumentList> => {
+export const listAdminDocuments = async (params?: ListAdminDocumentsParams, options?: RequestInit): Promise<AdminDocumentList> => {
 
-  return customFetch<AdminDocumentList>(getListAdminDocumentsUrl(),
+  return customFetch<AdminDocumentList>(getListAdminDocumentsUrl(params),
   {
     ...options,
     method: 'GET'
@@ -1835,23 +1844,23 @@ export const listAdminDocuments = async ( options?: RequestInit): Promise<AdminD
 
 
 
-export const getListAdminDocumentsQueryKey = () => {
+export const getListAdminDocumentsQueryKey = (params?: ListAdminDocumentsParams,) => {
     return [
-    `/api/admin/documents`
+    `/api/admin/documents`, ...(params ? [params] : [])
     ] as const;
     }
 
 
-export const getListAdminDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminDocuments>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListAdminDocumentsQueryOptions = <TData = Awaited<ReturnType<typeof listAdminDocuments>>, TError = ErrorType<ErrorResponse>>(params?: ListAdminDocumentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getListAdminDocumentsQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getListAdminDocumentsQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminDocuments>>> = ({ signal }) => listAdminDocuments({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminDocuments>>> = ({ signal }) => listAdminDocuments(params, { signal, ...requestOptions });
 
 
 
@@ -1865,15 +1874,92 @@ export type ListAdminDocumentsQueryError = ErrorType<ErrorResponse>
 
 
 /**
- * @summary List knowledge base documents
+ * @summary List knowledge base documents, one page at a time
  */
 
 export function useListAdminDocuments<TData = Awaited<ReturnType<typeof listAdminDocuments>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+ params?: ListAdminDocumentsParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAdminDocuments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
-  const queryOptions = getListAdminDocumentsQueryOptions(options)
+  const queryOptions = getListAdminDocumentsQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getGetAdminIndexingProgressUrl = () => {
+
+
+
+
+  return `/api/admin/documents/indexing-progress`
+}
+
+/**
+ * @summary How many documents are waiting, being indexed, done or failed
+ */
+export const getAdminIndexingProgress = async ( options?: RequestInit): Promise<AdminIndexingProgress> => {
+
+  return customFetch<AdminIndexingProgress>(getGetAdminIndexingProgressUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminIndexingProgressQueryKey = () => {
+    return [
+    `/api/admin/documents/indexing-progress`
+    ] as const;
+    }
+
+
+export const getGetAdminIndexingProgressQueryOptions = <TData = Awaited<ReturnType<typeof getAdminIndexingProgress>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIndexingProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminIndexingProgressQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminIndexingProgress>>> = ({ signal }) => getAdminIndexingProgress({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminIndexingProgress>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminIndexingProgressQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminIndexingProgress>>>
+export type GetAdminIndexingProgressQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary How many documents are waiting, being indexed, done or failed
+ */
+
+export function useGetAdminIndexingProgress<TData = Awaited<ReturnType<typeof getAdminIndexingProgress>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminIndexingProgress>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminIndexingProgressQueryOptions(options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

@@ -1,45 +1,97 @@
-import { memo, useDeferredValue, useEffect, useMemo, useState } from "react";
-import type { AdminDocument } from "@workspace/api-client-react";
-import { ChevronLeft, ChevronRight, MoreHorizontal, Search } from "lucide-react";
+import { memo, useEffect, useState } from "react";
+import { keepPreviousData } from "@tanstack/react-query";
+import {
+  useGetAdminIndexingProgress,
+  useListAdminDocuments,
+  type AdminIndexingProgress,
+} from "@workspace/api-client-react";
+import { ChevronLeft, ChevronRight, Loader2, MoreHorizontal, Search } from "lucide-react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 const PAGE_SIZE = 50;
+const SEARCH_DEBOUNCE_MS = 300;
+const PROGRESS_REFRESH_MS = 10_000;
 
 export type DocumentAction = "activate" | "deactivate" | "delete";
 
+/** Queued / indexing / done / failed counts, refreshed while there is work left. */
+export function IndexingProgress() {
+  const { data } = useGetAdminIndexingProgress({
+    query: {
+      refetchInterval: (query: any) => {
+        const p = query?.state?.data as AdminIndexingProgress | undefined;
+        return p && p.queued + p.processing > 0 ? PROGRESS_REFRESH_MS : false;
+      },
+      refetchIntervalInBackground: false,
+    },
+  } as any);
+  if (!data) return null;
+  const total = data.queued + data.processing + data.succeeded + data.failed;
+  if (total === 0) return null;
+  const finished = data.succeeded + data.failed;
+  const working = data.queued + data.processing > 0;
+  const n = (v: number) => v.toLocaleString();
+
+  return (
+    <div className="mb-6 rounded-lg border p-4 space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-medium flex items-center gap-2">
+          {working ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+          Indexing{" "}
+          <Badge variant={working ? "secondary" : "default"}>{working ? "in progress" : "up to date"}</Badge>
+        </span>
+        <span className="text-sm text-muted-foreground tabular-nums">
+          {n(finished)} of {n(total)} ({Math.floor((finished / total) * 100)}%)
+        </span>
+      </div>
+      <Progress value={(finished / total) * 100} aria-label="Indexing progress" />
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {n(data.succeeded)} indexed, {n(data.processing)} indexing now, {n(data.queued)} waiting, {n(data.failed)} failed
+      </p>
+    </div>
+  );
+}
+
 /**
- * The knowledge base holds tens of thousands of documents, so only one page is
- * rendered at a time. Memoised so the dashboard's periodic stats refresh and
- * dialog state changes don't re-render the table.
+ * The knowledge base holds tens of thousands of documents, so the server sends
+ * one page at a time and searches by title itself. Memoised so the dashboard's
+ * periodic stats refresh and dialog state changes don't re-render the table.
  */
 export const AdminDocumentsTable = memo(function AdminDocumentsTable({
-  documents,
   onAction,
 }: {
-  documents: AdminDocument[];
   onAction: (id: string, action: DocumentAction) => void;
 }) {
   const [query, setQuery] = useState("");
-  const deferredQuery = useDeferredValue(query);
+  const [search, setSearch] = useState("");
   const [page, setPage] = useState(0);
 
-  const filtered = useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase();
-    return q ? documents.filter((doc) => doc.title.toLowerCase().includes(q)) : documents;
-  }, [documents, deferredQuery]);
-
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  useEffect(() => setPage(0), [deferredQuery]);
   useEffect(() => {
-    if (page > pageCount - 1) setPage(pageCount - 1);
-  }, [page, pageCount]);
+    const timer = setTimeout(() => {
+      setSearch(query.trim());
+      setPage(0);
+    }, SEARCH_DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [query]);
 
+  const params = { page, pageSize: PAGE_SIZE, ...(search ? { q: search } : {}) };
+  const { data, isLoading, isFetching, isError } = useListAdminDocuments(params, {
+    query: { placeholderData: keepPreviousData },
+  } as any);
+
+  const total = data?.total ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  useEffect(() => {
+    if (data && page > pageCount - 1) setPage(pageCount - 1);
+  }, [data, page, pageCount]);
+
+  const rows = data?.documents ?? [];
   const start = page * PAGE_SIZE;
-  const rows = filtered.slice(start, start + PAGE_SIZE);
 
   return (
     <div className="space-y-4">
@@ -49,15 +101,18 @@ export const AdminDocumentsTable = memo(function AdminDocumentsTable({
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${documents.length.toLocaleString()} documents…`}
+            placeholder="Search documents by title…"
             className="pl-9"
             aria-label="Search documents by title"
           />
         </div>
-        <p className="text-sm text-muted-foreground tabular-nums">
-          {filtered.length === 0
-            ? "No matches"
-            : `${(start + 1).toLocaleString()}–${Math.min(start + PAGE_SIZE, filtered.length).toLocaleString()} of ${filtered.length.toLocaleString()}`}
+        <p className="text-sm text-muted-foreground tabular-nums flex items-center gap-2">
+          {isFetching ? <Loader2 className="w-3 h-3 animate-spin" /> : null}
+          {isLoading
+            ? "Loading…"
+            : total === 0
+              ? "No matches"
+              : `${(start + 1).toLocaleString()}–${Math.min(start + PAGE_SIZE, total).toLocaleString()} of ${total.toLocaleString()}`}
         </p>
       </div>
 
@@ -106,7 +161,15 @@ export const AdminDocumentsTable = memo(function AdminDocumentsTable({
           {rows.length === 0 && (
             <TableRow>
               <TableCell colSpan={4} className="text-center py-4 text-muted-foreground">
-                {documents.length === 0 ? "No documents found." : "No documents match your search."}
+                {isLoading ? (
+                  <Loader2 className="w-4 h-4 animate-spin inline" />
+                ) : isError ? (
+                  "Couldn't load documents. Try refreshing the page."
+                ) : search ? (
+                  "No documents match your search."
+                ) : (
+                  "No documents found."
+                )}
               </TableCell>
             </TableRow>
           )}

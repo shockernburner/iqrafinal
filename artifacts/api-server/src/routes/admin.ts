@@ -35,6 +35,8 @@ import {
   GetAdminOverviewResponse,
   ListAdminDonationsResponse,
   ListAdminDocumentsResponse,
+  ListAdminDocumentsQueryParams,
+  GetAdminIndexingProgressResponse,
   ListAdminUsersResponse,
   ListAdminTrainingResponse,
   PutSiteContentBody,
@@ -353,7 +355,47 @@ router.get("/users", async (_req, res) => {
   res.json(data);
 });
 
-router.get("/documents", async (_req, res) => {
+const DEFAULT_DOCUMENTS_PAGE_SIZE = 50;
+
+/** Escapes LIKE wildcards so a search for "100%" matches the text literally. */
+function likePattern(text: string) {
+  return `%${text.replace(/[\\%_]/gu, (c) => `\\${c}`)}%`;
+}
+
+router.get("/documents/indexing-progress", async (_req, res) => {
+  const counts = await pool.query<{ status: string; count: string }>(
+    `SELECT j.status, count(*) AS count
+       FROM ingestion_jobs j
+       JOIN document_versions v ON v.id = j.document_version_id
+       JOIN documents d ON d.id = v.document_id
+      WHERE d.status <> 'deleted'
+      GROUP BY j.status`,
+  );
+  const byStatus = Object.fromEntries(counts.rows.map((r) => [r.status, Number(r.count)]));
+  res.json(
+    GetAdminIndexingProgressResponse.parse({
+      queued: byStatus.queued ?? 0,
+      processing: byStatus.processing ?? 0,
+      succeeded: byStatus.succeeded ?? 0,
+      failed: (byStatus.failed ?? 0) + (byStatus.cancelled ?? 0),
+    }),
+  );
+});
+
+router.get("/documents", async (req, res) => {
+  const params = ListAdminDocumentsQueryParams.safeParse(req.query);
+  if (!params.success) {
+    res.status(400).json({ error: "Invalid page, pageSize or search." });
+    return;
+  }
+  const pageSize = Math.floor(params.data.pageSize ?? DEFAULT_DOCUMENTS_PAGE_SIZE);
+  const page = Math.floor(params.data.page ?? 0);
+  const search = params.data.q?.trim() ? likePattern(params.data.q.trim()) : null;
+
+  const totalResult = await pool.query<{ count: string }>(
+    `SELECT count(*) AS count FROM documents d WHERE ($1::text IS NULL OR d.title ILIKE $1)`,
+    [search],
+  );
   const documents = await pool.query<{
     id: string;
     title: string;
@@ -377,10 +419,16 @@ router.get("/documents", async (_req, res) => {
      LEFT JOIN LATERAL (
        SELECT * FROM ingestion_jobs ij WHERE ij.document_version_id = v.id ORDER BY ij.created_at DESC LIMIT 1
      ) j ON true
-     ORDER BY d.created_at DESC`,
+     WHERE ($1::text IS NULL OR d.title ILIKE $1)
+     ORDER BY d.created_at DESC, d.id
+     LIMIT $2 OFFSET $3`,
+    [search, pageSize, page * pageSize],
   );
 
   const data = ListAdminDocumentsResponse.parse({
+    total: Number(totalResult.rows[0]?.count ?? 0),
+    page,
+    pageSize,
     documents: documents.rows.map((row) => ({
       id: row.id,
       title: row.title,
