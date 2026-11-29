@@ -48,7 +48,7 @@ For every question, the assistant searches all chunks for *any* of the question'
 
 ### 2. Autoscale is the wrong deployment type for a bulk import
 - **The import pauses when nobody is using the app.** `.replit` says the app is deployed as **Autoscale**, which goes idle after 15 minutes without visitors. Indexing runs inside the server process, so an idle server indexes nothing. The import would only progress while people are using the app.
-- **The Drive import can be lost on restart.** Its progress is kept in memory, so a restart loses the import job. Re-running it is safe, because files already imported are skipped.
+- **The Drive import resumes by itself after a restart** (Nov 2026, migration 018). Progress is saved in the database after every file. When the server comes back (on the next visit, on Autoscale), it carries on from the next unfinished file within about 2 minutes, or at once after a normal redeploy. A file that was mid-download during 3 interruptions is marked failed instead of being retried forever.
 - **Recommendation: switch to a Reserved VM for the import month.**
   - Dedicated **2 vCPU / 8 GB costs about $50/month** ([pricing](https://docs.replit.com/billing/deployment-pricing)).
   - It keeps indexing running around the clock, and 8 GB of memory leaves room to read large PDFs.

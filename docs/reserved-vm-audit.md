@@ -24,7 +24,8 @@ On **Autoscale**, server processes are started and stopped constantly, so they r
 | Port / network binding | The API listens on `PORT` on all interfaces, as Replit requires (not just `localhost`). | OK |
 | Health check (homepage must answer within 5 s) | The homepage is a pre-built static page; database setup runs before the API starts listening and takes about a second locally. | OK |
 | Files on disk | The server's disk resets on each publish. Uploads go to object storage and the search index to Postgres; nothing relies on local disk. | OK |
-| In-progress Drive import / maintenance job | Progress is held in memory, so a restart loses it. Re-running an import is safe, because duplicates are skipped. | Known, acceptable |
+| In-progress Drive import | Progress is saved in the database after every file; after a restart the import resumes by itself from the next unfinished file. | **Fixed** (migration 018) |
+| In-progress maintenance job | Progress is held in memory, so a restart loses it. Re-running is safe. | Known, acceptable |
 
 ### Test results (local Postgres, built production server)
 - **Idle connections killed, 3 rounds:** before the fix, the server crashed. After the fix, it stayed up, logged the drop and reconnected on the next request every time.

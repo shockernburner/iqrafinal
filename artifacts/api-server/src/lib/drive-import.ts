@@ -1,5 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { storeKnowledgeUpload } from "./knowledge-upload";
+import { logger } from "./logger";
+import type { DriveImportFile, DriveImportJob, DriveImportResult, DriveImportStore } from "./drive-import-store";
+
+export type { DriveImportJob, DriveImportResult } from "./drive-import-store";
 
 /**
  * Google Drive folder import.
@@ -16,6 +20,12 @@ import { storeKnowledgeUpload } from "./knowledge-upload";
  * Google rate-limit responses (HTTP 429 / 503) trigger exponential backoff + retry.
  *
  * Only one import can run at a time.
+ *
+ * Progress is saved in the database after every file. If the server stops
+ * (Autoscale scale-down, redeploy, crash), the import's heartbeat goes stale and
+ * the next server to start (or any running one) resumes it from the first file
+ * without an outcome. Files already stored are deduplicated by sha256, so a file
+ * that was mid-flight at the interruption is at worst reported as a duplicate.
  */
 
 const SUPPORTED_EXTENSIONS = new Set(["pdf", "docx", "txt", "html"]);
@@ -35,33 +45,56 @@ const BACKOFF_BASE_MS = 2_000;
 
 type DriveEntry = { id: string; name: string; isFolder: boolean };
 
-export type DriveImportResult = {
-  fileName: string;
-  outcome: "imported" | "duplicate" | "skipped" | "failed";
-  detail: string | null;
-};
+/** How often a running import shows it is alive. */
+const HEARTBEAT_MS = 30_000;
+/** An import whose server has been silent this long is taken over (resumed). */
+const STALE_AFTER_MS = 2 * 60_000;
+/** How often each server looks for an interrupted import to resume. */
+const RESUME_CHECK_MS = 60_000;
+/**
+ * A file that was mid-download during this many interruptions is marked failed
+ * rather than retried again: it may be what is crashing the server.
+ */
+const MAX_FILE_ATTEMPTS = 3;
 
-export type DriveImportJob = {
-  id: string;
-  folderUrl: string;
-  status: "scanning" | "running" | "succeeded" | "failed" | "cancelled";
-  startedAt: string;
-  finishedAt: string | null;
-  totalFiles: number;
-  processed: number;
-  imported: number;
-  duplicates: number;
-  skipped: number;
-  failed: number;
-  currentFile: string | null;
-  recentResults: DriveImportResult[];
-  error: string | null;
-};
+/** Identifies this server process as the owner of the import it runs. */
+const instanceId = randomUUID();
 
-const state: { job: DriveImportJob | null; cancelRequested: boolean } = {
+const state: {
+  job: DriveImportJob | null;
+  cancelRequested: boolean;
+  ownershipLost: boolean;
+  stopping: boolean;
+} = {
   job: null,
   cancelRequested: false,
+  ownershipLost: false,
+  stopping: false,
 };
+
+let storeOverride: DriveImportStore | null = null;
+let defaultStore: Promise<DriveImportStore> | null = null;
+
+/** For tests: use an in-memory store instead of Postgres. */
+export function setDriveImportStore(store: DriveImportStore | null) {
+  storeOverride = store;
+  state.job = null;
+  state.cancelRequested = false;
+  state.ownershipLost = false;
+  state.stopping = false;
+}
+
+function getStore(): Promise<DriveImportStore> {
+  if (storeOverride) return Promise.resolve(storeOverride);
+  // Loaded lazily so importing this module never needs a database.
+  defaultStore ??= import("./drive-import-pg-store").then((m) => m.pgDriveImportStore);
+  return defaultStore;
+}
+
+/** True when the loop should stop taking new files. */
+function shouldStop() {
+  return state.cancelRequested || state.ownershipLost || state.stopping;
+}
 
 export function parseDriveFolderUrl(url: string): string | null {
   const m =
@@ -104,14 +137,14 @@ async function collectFiles(
   out: Array<{ id: string; name: string }>,
   limits: { truncated: boolean },
 ): Promise<void> {
-  if (state.cancelRequested) return;
+  if (shouldStop()) return;
   if (depth > MAX_FOLDER_DEPTH || out.length >= MAX_TOTAL_FILES) {
     limits.truncated = true;
     return;
   }
   const entries = await listPublicFolder(folderId);
   for (const entry of entries) {
-    if (state.cancelRequested) return;
+    if (shouldStop()) return;
     if (out.length >= MAX_TOTAL_FILES) {
       limits.truncated = true;
       return;
@@ -223,6 +256,7 @@ async function downloadPublicFile(fileId: string, extension: string): Promise<Bu
   }
 }
 
+
 function recordResult(job: DriveImportJob, result: DriveImportResult) {
   job.processed += 1;
   if (result.outcome === "imported") job.imported += 1;
@@ -237,13 +271,13 @@ function recordResult(job: DriveImportJob, result: DriveImportResult) {
  * result if the file should not be stored at all.
  */
 type DownloadReady =
-  | { kind: "store"; file: { id: string; name: string }; extension: string; buffer: Buffer }
-  | { kind: "done"; result: DriveImportResult };
+  | { kind: "store"; file: DriveImportFile; extension: string; buffer: Buffer }
+  | { kind: "done"; file: DriveImportFile; result: DriveImportResult };
 
-async function downloadOne(file: { id: string; name: string }): Promise<DownloadReady> {
+async function downloadOne(file: DriveImportFile): Promise<DownloadReady> {
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
   if (!SUPPORTED_EXTENSIONS.has(extension)) {
-    return { kind: "done", result: { fileName: file.name, outcome: "skipped", detail: "Unsupported file type." } };
+    return { kind: "done", file, result: { fileName: file.name, outcome: "skipped", detail: "Unsupported file type." } };
   }
   try {
     const buffer = await downloadPublicFile(file.id, extension);
@@ -251,6 +285,7 @@ async function downloadOne(file: { id: string; name: string }): Promise<Download
   } catch (error) {
     return {
       kind: "done",
+      file,
       result: {
         fileName: file.name,
         outcome: "failed",
@@ -260,152 +295,197 @@ async function downloadOne(file: { id: string; name: string }): Promise<Download
   }
 }
 
-async function executeImport(job: DriveImportJob, folderId: string, userId: string) {
+/** Store a downloaded file through the normal upload pipeline (validation, dedupe, ingestion job). */
+async function storeOne(ready: Extract<DownloadReady, { kind: "store" }>, userId: string): Promise<DriveImportResult> {
   try {
-    const files: Array<{ id: string; name: string }> = [];
-    const limits = { truncated: false };
-    await collectFiles(folderId, 0, files, limits);
-    if (state.cancelRequested) {
-      job.status = "cancelled";
-      return;
+    const uploadResult = await storeKnowledgeUpload(
+      {
+        originalname: ready.file.name,
+        mimetype: MIME_BY_EXTENSION[ready.extension] ?? "application/octet-stream",
+        size: ready.buffer.byteLength,
+        buffer: ready.buffer,
+      } as Express.Multer.File,
+      userId,
+    );
+    if ("error" in uploadResult) {
+      return {
+        fileName: ready.file.name,
+        outcome: uploadResult.status === 409 ? "duplicate" : "failed",
+        detail: uploadResult.error ?? null,
+      };
     }
-    job.totalFiles = files.length;
-    job.status = "running";
-    if (limits.truncated) {
-      job.error = `Folder scan hit a limit (max ${MAX_TOTAL_FILES} files, ${MAX_FOLDER_DEPTH} levels deep); importing the ${files.length} files found. Run the import again for the rest.`;
+    return { fileName: ready.file.name, outcome: "imported", detail: null };
+  } catch (error) {
+    return {
+      fileName: ready.file.name,
+      outcome: "failed",
+      detail: error instanceof Error ? error.message : "Unexpected error.",
+    };
+  }
+}
+
+/**
+ * Runs an import, new or resumed. `pending` is null when the folder still has to
+ * be scanned; otherwise it is the files left to do, in order.
+ */
+async function executeImport(
+  store: DriveImportStore,
+  job: DriveImportJob,
+  folderId: string,
+  userId: string,
+  pending: DriveImportFile[] | null,
+) {
+  /** Count a file's outcome and save it; notices a cancel request or lost ownership. */
+  const record = async (file: DriveImportFile, result: DriveImportResult) => {
+    if (state.stopping) return; // left without an outcome; the resumed import redoes it
+    recordResult(job, result);
+    const check = await store.recordFile(job, instanceId, file.position, result);
+    if (!check.owned) state.ownershipLost = true;
+    if (check.cancelRequested) state.cancelRequested = true;
+  };
+
+  try {
+    let files = pending;
+    if (files === null) {
+      const found: Array<{ id: string; name: string }> = [];
+      const limits = { truncated: false };
+      await collectFiles(folderId, 0, found, limits);
+      if (shouldStop()) return;
+      if (found.length === 0) {
+        throw new Error("No files found. Check that the folder is shared as \"anyone with the link\".");
+      }
+      job.totalFiles = found.length;
+      job.status = "running";
+      if (limits.truncated) {
+        job.error = `Folder scan hit a limit (max ${MAX_TOTAL_FILES} files, ${MAX_FOLDER_DEPTH} levels deep); importing the ${found.length} files found. Run the import again for the rest.`;
+      }
+      if (!(await store.saveFileList(job, instanceId, found))) {
+        state.ownershipLost = true;
+        return;
+      }
+      files = found.map((f, position) => ({ position, id: f.id, name: f.name, attempts: 0 }));
     }
-    if (files.length === 0) {
-      throw new Error("No files found. Check that the folder is shared as \"anyone with the link\".");
+
+    // Files that were mid-download during repeated interruptions are given up on.
+    const todo: DriveImportFile[] = [];
+    for (const file of files) {
+      if (file.attempts >= MAX_FILE_ATTEMPTS) {
+        await record(file, {
+          fileName: file.name,
+          outcome: "failed",
+          detail: `The import was interrupted ${file.attempts} times while this file was in progress, so it was skipped. Run the import again to retry it.`,
+        });
+      } else {
+        todo.push(file);
+      }
     }
 
     /**
      * Concurrent download pipeline.
      *
-     * We maintain a sliding window of up to DOWNLOAD_CONCURRENCY in-flight download
-     * promises. Each promise resolves to either a ready-to-store buffer or a
-     * terminal result (skipped/failed). As the window fills we drain from the front,
-     * storing each completed download before starting the next batch. This keeps the
-     * store step strictly sequential (deduplication remains orderly) while saturating
-     * the download bandwidth.
+     * A sliding window of up to DOWNLOAD_CONCURRENCY in-flight downloads. As the
+     * window fills we drain from the front, storing each completed download
+     * before the next, so the store step stays sequential (deduplication remains
+     * orderly) while downloads overlap.
      */
-    const pending: Promise<DownloadReady>[] = [];
+    const inFlight: Promise<DownloadReady>[] = [];
 
-    for (let i = 0; i < files.length; i++) {
-      if (state.cancelRequested) {
-        job.status = "cancelled";
-        break;
-      }
+    for (let i = 0; i < todo.length; i++) {
+      if (shouldStop()) break;
 
-      const file = files[i]!;
+      const file = todo[i]!;
       job.currentFile = file.name;
+      await store.markAttempt(job.id, file.position);
+      inFlight.push(downloadOne(file));
 
-      // Enqueue download.
-      pending.push(downloadOne(file));
-
-      // When the window is full (or we've queued the last file), drain the oldest.
-      if (pending.length >= DOWNLOAD_CONCURRENCY || i === files.length - 1) {
-        const ready = await pending.shift()!;
-
-        if (state.cancelRequested) {
-          job.status = "cancelled";
-          break;
-        }
-
-        if (ready.kind === "done") {
-          recordResult(job, ready.result);
-        } else {
-          // Store sequentially.
-          try {
-            const uploadResult = await storeKnowledgeUpload(
-              {
-                originalname: ready.file.name,
-                mimetype: MIME_BY_EXTENSION[ready.extension] ?? "application/octet-stream",
-                size: ready.buffer.byteLength,
-                buffer: ready.buffer,
-              } as Express.Multer.File,
-              userId,
-            );
-            if ("error" in uploadResult) {
-              recordResult(job, {
-                fileName: ready.file.name,
-                outcome: uploadResult.status === 409 ? "duplicate" : "failed",
-                detail: uploadResult.error ?? null,
-              });
-            } else {
-              recordResult(job, { fileName: ready.file.name, outcome: "imported", detail: null });
-            }
-          } catch (error) {
-            recordResult(job, {
-              fileName: ready.file.name,
-              outcome: "failed",
-              detail: error instanceof Error ? error.message : "Unexpected error.",
-            });
-          }
-        }
+      if (inFlight.length >= DOWNLOAD_CONCURRENCY || i === todo.length - 1) {
+        const ready = await inFlight.shift()!;
+        if (shouldStop()) break;
+        await record(ready.file, ready.kind === "done" ? ready.result : await storeOne(ready, userId));
       }
     }
 
-    // Drain any remaining in-flight downloads (can happen if cancelled mid-loop).
-    for (const p of pending) {
+    // Downloads still in flight. If the server is stopping or another server took
+    // over, leave them without an outcome so the resumed import redoes them.
+    // After a cancel, record the ones that ended on their own but store nothing new.
+    for (const p of inFlight) {
       const ready = await p;
+      if (state.stopping || state.ownershipLost) continue;
       if (ready.kind === "done") {
-        recordResult(job, ready.result);
-      } else {
-        // Still store remaining downloads that completed before the cancel.
-        if (!state.cancelRequested) {
-          try {
-            const uploadResult = await storeKnowledgeUpload(
-              {
-                originalname: ready.file.name,
-                mimetype: MIME_BY_EXTENSION[ready.extension] ?? "application/octet-stream",
-                size: ready.buffer.byteLength,
-                buffer: ready.buffer,
-              } as Express.Multer.File,
-              userId,
-            );
-            if ("error" in uploadResult) {
-              recordResult(job, {
-                fileName: ready.file.name,
-                outcome: uploadResult.status === 409 ? "duplicate" : "failed",
-                detail: uploadResult.error ?? null,
-              });
-            } else {
-              recordResult(job, { fileName: ready.file.name, outcome: "imported", detail: null });
-            }
-          } catch (error) {
-            recordResult(job, {
-              fileName: ready.file.name,
-              outcome: "failed",
-              detail: error instanceof Error ? error.message : "Unexpected error.",
-            });
-          }
-        }
+        await record(ready.file, ready.result);
+      } else if (!state.cancelRequested) {
+        await record(ready.file, await storeOne(ready, userId));
       }
     }
 
-    if (job.status !== "cancelled") job.status = "succeeded";
+    if (state.stopping || state.ownershipLost) return;
+    job.status = state.cancelRequested ? "cancelled" : "succeeded";
   } catch (error) {
+    if (state.stopping || state.ownershipLost) return;
     job.status = "failed";
     job.error = error instanceof Error ? error.message : "Import failed.";
   } finally {
-    job.currentFile = null;
-    job.finishedAt = new Date().toISOString();
-    state.cancelRequested = false;
+    if (state.stopping || state.ownershipLost) {
+      logger.info({ jobId: job.id }, "Drive import paused here; it will resume on another server start");
+    } else {
+      if (state.cancelRequested && job.status !== "failed") job.status = "cancelled";
+      job.currentFile = null;
+      job.finishedAt = new Date().toISOString();
+      await store.finishJob(job, instanceId).catch((err) => {
+        logger.error({ err, jobId: job.id }, "Could not save the finished Drive import");
+      });
+    }
   }
 }
 
-export function getDriveImportStatus(): DriveImportJob | null {
-  return state.job;
+/** Runs an import in the background with a heartbeat, so other servers know it is alive. */
+function runImport(
+  store: DriveImportStore,
+  job: DriveImportJob,
+  folderId: string,
+  userId: string,
+  pending: DriveImportFile[] | null,
+) {
+  state.job = job;
+  state.cancelRequested = false;
+  state.ownershipLost = false;
+  const beat = setInterval(() => {
+    if (state.stopping) return; // keep the released job stale so the next server resumes it at once
+    store
+      .heartbeat(job.id, instanceId)
+      .then((check) => {
+        if (!check.owned && !job.finishedAt) state.ownershipLost = true;
+        if (check.cancelRequested) state.cancelRequested = true;
+      })
+      .catch((err) => logger.warn({ err }, "Drive import heartbeat failed"));
+  }, HEARTBEAT_MS);
+  beat.unref?.();
+  void executeImport(store, job, folderId, userId, pending)
+    .catch((err) => logger.error({ err, jobId: job.id }, "Drive import stopped unexpectedly"))
+    .finally(() => clearInterval(beat));
 }
 
-export function cancelDriveImport(): boolean {
-  if (!state.job || state.job.finishedAt) return false;
-  state.cancelRequested = true;
-  return true;
+function isRunningHere() {
+  return Boolean(state.job && !state.job.finishedAt && !state.ownershipLost);
 }
 
-export function startDriveImport(folderUrl: string, userId: string) {
-  if (state.job && !state.job.finishedAt) {
+/** The import shown in the admin panel: the one running here, else the latest saved one. */
+export async function getDriveImportStatus(): Promise<DriveImportJob | null> {
+  const store = await getStore();
+  const latest = await store.latestJob();
+  if (state.job && (!latest || latest.id === state.job.id)) return state.job;
+  return latest;
+}
+
+export async function cancelDriveImport(): Promise<boolean> {
+  const store = await getStore();
+  if (isRunningHere()) state.cancelRequested = true;
+  const job = await store.requestCancel(STALE_AFTER_MS);
+  return Boolean(job) || isRunningHere();
+}
+
+export async function startDriveImport(folderUrl: string, userId: string) {
+  if (isRunningHere()) {
     return { started: false as const, job: state.job };
   }
   const folderId = parseDriveFolderUrl(folderUrl);
@@ -428,8 +508,50 @@ export function startDriveImport(folderUrl: string, userId: string) {
     recentResults: [],
     error: null,
   };
-  state.job = job;
-  state.cancelRequested = false;
-  void executeImport(job, folderId, userId);
+  const store = await getStore();
+  if (!(await store.createJob(job, folderId, userId, instanceId))) {
+    // Another import is unfinished (possibly on another server, or waiting to resume).
+    return { started: false as const, job: await store.latestJob() };
+  }
+  runImport(store, job, folderId, userId, null);
   return { started: true as const, job };
+}
+
+/** Resumes an interrupted import if there is one and this server is free. */
+export async function resumeDriveImport(): Promise<boolean> {
+  if (isRunningHere() || state.stopping) return false;
+  const store = await getStore();
+  const claimed = await store.claimStale(instanceId, STALE_AFTER_MS);
+  if (!claimed) return false;
+  const scanFinished = claimed.job.status !== "scanning";
+  logger.info(
+    { jobId: claimed.job.id, processed: claimed.job.processed, totalFiles: claimed.job.totalFiles, remaining: claimed.pending.length },
+    "Resuming interrupted Drive import",
+  );
+  runImport(store, claimed.job, claimed.folderId, claimed.userId, scanFinished ? claimed.pending : null);
+  return true;
+}
+
+let resumeTimer: ReturnType<typeof setInterval> | null = null;
+
+/** Checks for an interrupted import now and every minute. */
+export function startDriveImportResumer() {
+  const check = () => {
+    resumeDriveImport().catch((err) => logger.error({ err }, "Drive import resume check failed"));
+  };
+  check();
+  resumeTimer = setInterval(check, RESUME_CHECK_MS);
+  resumeTimer.unref?.();
+}
+
+/**
+ * Graceful shutdown: stop taking new files and hand the import over at once, so
+ * the next server resumes it without waiting for the heartbeat to go stale.
+ */
+export async function stopDriveImport() {
+  state.stopping = true;
+  if (resumeTimer) clearInterval(resumeTimer);
+  if (!state.job || state.job.finishedAt) return;
+  const store = await getStore();
+  await store.release(instanceId);
 }

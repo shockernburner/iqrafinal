@@ -484,7 +484,7 @@ router.post("/documents/import-drive", requireKbUploadGrant, async (req, res) =>
     res.status(400).json({ error: "A Google Drive folder link is required." });
     return;
   }
-  const result = startDriveImport(url, req.user!.id);
+  const result = await startDriveImport(url, req.user!.id);
   if (!result.started) {
     if ("invalidUrl" in result && result.invalidUrl) {
       res.status(400).json({ error: "That doesn't look like a Google Drive folder link." });
@@ -497,15 +497,15 @@ router.post("/documents/import-drive", requireKbUploadGrant, async (req, res) =>
 });
 
 router.get("/documents/import-drive", async (_req, res) => {
-  res.json(GetAdminDriveImportResponse.parse({ job: getDriveImportStatus() }));
+  res.json(GetAdminDriveImportResponse.parse({ job: await getDriveImportStatus() }));
 });
 
 router.post("/documents/import-drive/cancel", async (_req, res) => {
-  if (!cancelDriveImport()) {
+  if (!(await cancelDriveImport())) {
     res.status(409).json({ error: "No Drive import is currently running." });
     return;
   }
-  res.json(GetAdminDriveImportResponse.parse({ job: getDriveImportStatus() }));
+  res.json(GetAdminDriveImportResponse.parse({ job: await getDriveImportStatus() }));
 });
 
 router.post("/documents/upload", requireKbUploadGrant, uploadBudgetGuard, withMulterErrors(upload.single("file")), async (req, res) => {
