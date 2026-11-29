@@ -379,6 +379,17 @@ export interface AdminDocument {
 
 export interface AdminDocumentList {
   documents: AdminDocument[];
+  /** Documents matching the search, across all pages. */
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdminIndexingProgress {
+  queued: number;
+  processing: number;
+  succeeded: number;
+  failed: number;
 }
 
 export type AdminDocumentActionAction = typeof AdminDocumentActionAction[keyof typeof AdminDocumentActionAction];
@@ -747,4 +758,21 @@ export interface TranscriptionResult {
   /** @nullable */
   confidence: number | null;
 }
+
+export type ListAdminDocumentsParams = {
+/**
+ * Zero-based page number.
+ * @minimum 0
+ */
+page?: number;
+/**
+ * @minimum 1
+ * @maximum 200
+ */
+pageSize?: number;
+/**
+ * Only documents whose title contains this text.
+ */
+q?: string;
+};
 

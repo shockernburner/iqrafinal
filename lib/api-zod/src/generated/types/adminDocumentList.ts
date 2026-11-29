@@ -9,4 +9,8 @@ import type { AdminDocument } from './adminDocument';
 
 export interface AdminDocumentList {
   documents: AdminDocument[];
+  /** Documents matching the search, across all pages. */
+  total: number;
+  page: number;
+  pageSize: number;
 }

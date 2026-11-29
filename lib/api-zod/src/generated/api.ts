@@ -395,8 +395,20 @@ export const ListAdminUsersResponse = zod.object({
 
 
 /**
- * @summary List knowledge base documents
+ * @summary List knowledge base documents, one page at a time
  */
+export const listAdminDocumentsQueryPageMin = 0;
+
+export const listAdminDocumentsQueryPageSizeMax = 200;
+
+
+
+export const ListAdminDocumentsQueryParams = zod.object({
+  "page": zod.coerce.number().min(listAdminDocumentsQueryPageMin).optional().describe('Zero-based page number.'),
+  "pageSize": zod.coerce.number().min(1).max(listAdminDocumentsQueryPageSizeMax).optional(),
+  "q": zod.coerce.string().optional().describe('Only documents whose title contains this text.')
+})
+
 export const ListAdminDocumentsResponse = zod.object({
   "documents": zod.array(zod.object({
   "id": zod.string(),
@@ -416,7 +428,21 @@ export const ListAdminDocumentsResponse = zod.object({
   "progress": zod.number(),
   "errorMessage": zod.string().nullable()
 }),zod.null()])
-}))
+})),
+  "total": zod.number().describe('Documents matching the search, across all pages.'),
+  "page": zod.number(),
+  "pageSize": zod.number()
+})
+
+
+/**
+ * @summary How many documents are waiting, being indexed, done or failed
+ */
+export const GetAdminIndexingProgressResponse = zod.object({
+  "queued": zod.number(),
+  "processing": zod.number(),
+  "succeeded": zod.number(),
+  "failed": zod.number()
 })
 
 

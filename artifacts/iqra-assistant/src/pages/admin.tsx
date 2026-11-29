@@ -2,7 +2,6 @@ import { useState, useRef, useCallback } from "react";
 import { AppLayout } from "@/components/layout";
 import { 
   useGetAdminOverview, 
-  useListAdminDocuments, 
   useListAdminTraining, 
   useListAdminUsers,
   useGetAdminMaintenance,
@@ -32,7 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import AdminContentEditor from "@/components/admin-content-editor";
 import AdminDonors from "@/components/admin-donors";
-import { AdminDocumentsTable, type DocumentAction } from "@/components/admin-documents-table";
+import { AdminDocumentsTable, IndexingProgress, type DocumentAction } from "@/components/admin-documents-table";
 import AdminCorporateSponsors from "@/components/admin-corporate-sponsors";
 import { KbUploadGate } from "@/components/kb-upload-gate";
 import { countryLabel } from "@/lib/country";
@@ -58,8 +57,6 @@ function fmtLabel(value: string): string {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
-const NO_DOCUMENTS: never[] = [];
-
 export default function AdminDashboard() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -71,7 +68,6 @@ export default function AdminDashboard() {
       refetchIntervalInBackground: false,
     } as any,
   });
-  const { data: documentsData, isLoading: isLoadingDocs } = useListAdminDocuments();
   const { data: trainingData, isLoading: isLoadingTraining } = useListAdminTraining();
   const { data: maintenanceData, isLoading: isLoadingMaint } = useGetAdminMaintenance();
   const { data: usersData, isLoading: isLoadingUsers } = useListAdminUsers();
@@ -116,6 +112,7 @@ export default function AdminDashboard() {
           });
         }
         queryClient.invalidateQueries({ queryKey: ["/api/admin/documents"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/documents/indexing-progress"] });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/overview"] });
         setIsUploadOpen(false);
         setFiles([]);
@@ -136,6 +133,7 @@ export default function AdminDashboard() {
       onSuccess: () => {
         toast({ title: "Document status updated" });
         queryClient.invalidateQueries({ queryKey: ["/api/admin/documents"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/documents/indexing-progress"] });
       }
     }
   });
@@ -584,11 +582,8 @@ export default function AdminDashboard() {
                       {driveJob.error && <p className="text-sm text-destructive">{driveJob.error}</p>}
                     </div>
                   )}
-                  {isLoadingDocs ? (
-                    <div className="py-8 flex justify-center"><Loader2 className="animate-spin text-muted-foreground" /></div>
-                  ) : (
-                    <AdminDocumentsTable documents={documentsData?.documents ?? NO_DOCUMENTS} onAction={handleDocumentAction} />
-                  )}
+                  <IndexingProgress />
+                  <AdminDocumentsTable onAction={handleDocumentAction} />
                 </CardContent>
               </Card>
             </TabsContent>
