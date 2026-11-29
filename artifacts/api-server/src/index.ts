@@ -2,6 +2,7 @@ import app from "./app";
 import { logger } from "./lib/logger";
 import { runMigrations } from "./db/migrate";
 import { startIngestionWorker, stopIngestionWorker } from "./lib/ingestion-worker";
+import { startDriveImportResumer, stopDriveImport } from "./lib/drive-import";
 import { pool } from "@workspace/db";
 import { ensureAdmins } from "./lib/ensure-admins";
 import { reconcileDonations } from "./lib/reconcile-donations";
@@ -47,6 +48,9 @@ async function start() {
     process.once("SIGTERM", () => shutdown("SIGTERM", server));
     process.once("SIGINT", () => shutdown("SIGINT", server));
 
+    // Resume a Drive import that an earlier server stopped in the middle of.
+    startDriveImportResumer();
+
     // Best-effort donation backfill AFTER the server is accepting traffic, so it
     // can never delay readiness (important on autoscaled instances).
     void reconcileDonations().catch((err) => {
@@ -58,7 +62,7 @@ async function start() {
 // Graceful shutdown when Replit stops or redeploys the server: stop taking new
 // requests and indexing jobs, let in-flight requests finish (up to 10 s), then
 // close database connections. An interrupted indexing job is reclaimed later
-// via its lease.
+// via its lease, and a Drive import is resumed by the next server to start.
 let shuttingDown = false;
 function shutdown(signal: string, server: { close: (cb: () => void) => void }) {
   if (shuttingDown) return;
@@ -67,8 +71,12 @@ function shutdown(signal: string, server: { close: (cb: () => void) => void }) {
   stopIngestionWorker();
   const force = setTimeout(() => process.exit(0), 10_000);
   force.unref();
+  // Hand a running Drive import over first, while the database is still open.
+  const handOver = stopDriveImport().catch((err) => {
+    logger.error({ err }, "Could not hand over the Drive import");
+  });
   server.close(() => {
-    pool.end().finally(() => process.exit(0));
+    handOver.then(() => pool.end()).finally(() => process.exit(0));
   });
 }
 

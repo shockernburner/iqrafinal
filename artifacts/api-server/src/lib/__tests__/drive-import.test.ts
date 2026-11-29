@@ -14,12 +14,15 @@ vi.mock("../knowledge-upload.js", () => ({
 }));
 
 import {
+  setDriveImportStore,
+  resumeDriveImport,
   startDriveImport,
   getDriveImportStatus,
   cancelDriveImport,
   type DriveImportJob,
 } from "../drive-import.js";
 import { storeKnowledgeUpload } from "../knowledge-upload.js";
+import { MemoryDriveImportStore } from "../drive-import-store.js";
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -94,11 +97,11 @@ async function waitForTerminal(timeoutMs = 30_000): Promise<DriveImportJob> {
   const steps = Math.ceil(timeoutMs / 200);
   for (let i = 0; i < steps; i++) {
     await vi.advanceTimersByTimeAsync(200);
-    const job = getDriveImportStatus();
+    const job = await getDriveImportStatus();
     if (job?.finishedAt) return job;
   }
   throw new Error(
-    `Job did not terminate within ${timeoutMs} ms (last status: ${getDriveImportStatus()?.status})`,
+    `Job did not terminate within ${timeoutMs} ms (last status: ${(await getDriveImportStatus())?.status})`,
   );
 }
 
@@ -115,8 +118,12 @@ function mockStoreSuccess() {
 
 // ─── Setup / teardown ─────────────────────────────────────────────────────────
 
+let store: MemoryDriveImportStore;
+
 beforeEach(() => {
   vi.useFakeTimers();
+  store = new MemoryDriveImportStore();
+  setDriveImportStore(store);
   vi.mocked(storeKnowledgeUpload).mockReset();
 });
 
@@ -159,7 +166,7 @@ describe("Drive import pipeline", () => {
 
     mockStoreSuccess();
 
-    const { started, job } = startDriveImport(FOLDER_URL, "user-1");
+    const { started, job } = await startDriveImport(FOLDER_URL, "user-1");
     expect(started).toBe(true);
     expect(job).not.toBeNull();
 
@@ -239,7 +246,7 @@ describe("Drive import pipeline", () => {
       } as const;
     });
 
-    const { started } = startDriveImport(FOLDER_URL, "user-2");
+    const { started } = await startDriveImport(FOLDER_URL, "user-2");
     expect(started).toBe(true);
 
     const finished = await waitForTerminal();
@@ -274,14 +281,14 @@ describe("Drive import pipeline", () => {
 
     mockStoreSuccess();
 
-    const { started, job } = startDriveImport(FOLDER_URL, "user-3");
+    const { started, job } = await startDriveImport(FOLDER_URL, "user-3");
     expect(started).toBe(true);
 
     // Let scanning complete and the first download batch start (> 0 ms, < 50 ms).
     await vi.advanceTimersByTimeAsync(10);
 
     // Cancel before any download finishes.
-    const cancelled = cancelDriveImport();
+    const cancelled = await cancelDriveImport();
     expect(cancelled).toBe(true);
 
     // Drain remaining timers until the job settles.
@@ -312,7 +319,7 @@ describe("Drive import pipeline", () => {
 
     vi.mocked(storeKnowledgeUpload).mockReset();
 
-    const { started } = startDriveImport(FOLDER_URL, "user-4");
+    const { started } = await startDriveImport(FOLDER_URL, "user-4");
     expect(started).toBe(true);
 
     const finished = await waitForTerminal();
@@ -338,11 +345,11 @@ describe("Drive import pipeline", () => {
     });
     mockStoreSuccess();
 
-    const first = startDriveImport(FOLDER_URL, "user-5");
+    const first = await startDriveImport(FOLDER_URL, "user-5");
     expect(first.started).toBe(true);
 
     // Attempt to start a second while the first is still running.
-    const second = startDriveImport(FOLDER_URL, "user-5");
+    const second = await startDriveImport(FOLDER_URL, "user-5");
     expect(second.started).toBe(false);
 
     // Clean up: let the first job finish.
@@ -352,7 +359,7 @@ describe("Drive import pipeline", () => {
 
 // ─── Status shape tests ───────────────────────────────────────────────────────
 //
-// These tests verify that getDriveImportStatus() — which is returned verbatim by
+// These tests verify that await getDriveImportStatus() — which is returned verbatim by
 // GET /api/admin/documents/import-drive — produces the exact JSON shape the
 // frontend polling loop expects at every stage of an import.  A mismatch between
 // field names / nullability here would silently break the progress display.
@@ -427,7 +434,7 @@ describe("Drive import status shape (GET /api/admin/documents/import-drive)", ()
 
     mockStoreSuccess();
 
-    const { started } = startDriveImport(FOLDER_URL, "user-shape-1");
+    const { started } = await startDriveImport(FOLDER_URL, "user-shape-1");
     expect(started).toBe(true);
 
     // Advance past one full download cycle (> 50 ms) so at least one file has
@@ -436,7 +443,7 @@ describe("Drive import status shape (GET /api/admin/documents/import-drive)", ()
     await vi.advanceTimersByTimeAsync(60);
 
     // ── Mid-import snapshot ──────────────────────────────────────────────────
-    const midJob = getDriveImportStatus();
+    const midJob = await getDriveImportStatus();
     expect(midJob).not.toBeNull();
 
     // At least one file must have completed by the 60 ms mark.
@@ -523,14 +530,14 @@ describe("Drive import status shape (GET /api/admin/documents/import-drive)", ()
       } as const;
     });
 
-    const { started } = startDriveImport(FOLDER_URL, "user-shape-2");
+    const { started } = await startDriveImport(FOLDER_URL, "user-shape-2");
     expect(started).toBe(true);
 
     // Advance past one download cycle (> 50 ms) so at least one file has
     // finished being stored and the processed counter is non-zero.
     await vi.advanceTimersByTimeAsync(60);
 
-    const midJob = getDriveImportStatus();
+    const midJob = await getDriveImportStatus();
     expect(midJob).not.toBeNull();
     // At least one file must have been processed by the 60 ms mark.
     expect(midJob!.processed).toBeGreaterThan(0);
