@@ -110,6 +110,7 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'wave_size': ('Countries per launch wave', 'Countries'),
  'wave2_start_month': ('Month the second wave goes live', 'Countries'),
  'wave3_start_month': ('Month the third wave goes live', 'Countries'),
+ 'api_list_price_per_1k': ('API list price per 1,000 answers', 'API'),
  'api_customers_by_m12': ('API customers by month 12', 'API'),
  'api_answers_per_customer_month': ('Answers per API customer per month', 'API'),
  'aws_fargate_tasks': ('AWS scenario: always-on server tasks', 'Hosting'),

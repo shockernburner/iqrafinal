@@ -142,8 +142,11 @@ def test_series_lengths(out):
 
 def test_api(inp, out):
     hosting = 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
-    raw = (0.0245 + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
-    assert out["api_price_per_1k"] == math.ceil(raw)
+    haiku = ((5900 * 1.3 * 0.1 + 1500 * 1.3 * 0.01 + (800 * 1.3 + 150) * 0.5) / 1e6 + 0.3 * 0.0005)
+    raw = (haiku + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
+    assert out["api_floor_per_1k"] == math.ceil(raw)
+    assert out["api_price_per_1k"] == 20                                       # list price, above the cost floor
+    assert compute(dict(inp, api_list_price_per_1k=1))["api_price_per_1k"] == math.ceil(raw)  # never below the floor
     start, n = inp["api_start_month"], inp["api_customers_by_m12"]
     cust_months = sum(n * (m - start + 1) / (12 - start + 1) for m in range(start, 13))
     assert out["api_y1_revenue"] == pytest.approx(
@@ -339,17 +342,17 @@ def test_output_names_exact(out, inp):
     per_case = prices | floors | flags | series | {f"{k}_{lvl}" for lvl in LEVELS for k in
                                           ("peak_cash", "breakeven_month", "cum_cash_positive_month",
                                            "y1_revenue", "y1_profit_after_tax")}
-    want = per_case | {f"{c}_{k}" for c in ("mixed", "haiku") for k in per_case}
+    want = per_case | {f"{c}_{k}" for c in ("mixed", "sonnet") for k in per_case}
     want |= {f"{k}_{lvl}" for lvl in LEVELS for k in ("y1_profit_pre_tax", "y1_tax")}
     want |= {p.replace("price", "margin") for p in prices}
     want |= {"cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed", "cost_free_user_m",
              "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m", "wf_gross", "wf_vat",
-             "wf_store_fee", "wf_cost", "wf_tax", "wf_profit", "api_price_per_1k", "api_y1_revenue",
+             "wf_store_fee", "wf_cost", "wf_tax", "wf_profit", "api_price_per_1k", "api_floor_per_1k", "api_y1_revenue",
              "storage_cost_m12", "country_scores", "waves"}
     want |= {"aws_credits_runout_month"}
     want |= {f"scen_cost_{w}_{s}" for w in ["m12", "y1"] for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
     assert set(out) == want
-    for c in ("mixed", "haiku"):
+    for c in ("mixed", "sonnet"):
         alone = compute_case(inp, c)
         assert all(out[f"{c}_{k}"] == alone[k] for k in per_case)
 
@@ -411,10 +414,34 @@ def test_store_account_fees(inp):
 
 def test_aws_credits_runout_and_year_totals(inp, out):
     costs = out["series_costs_base"]
-    assert out.get("scen_cost_y1_replit_sonnet") == pytest.approx(sum(costs[2:]))
+    assert out.get("scen_cost_y1_haiku") == pytest.approx(sum(costs[2:]))      # Haiku is the plan (Ruling 26)
     assert compute(dict(inp, aws_credits_usd_scenario=1)).get("aws_credits_runout_month") == 1
     plenty = compute(dict(inp, aws_credits_usd_scenario=1e9))
     assert plenty["aws_credits_runout_month"] == 0
     if out["aws_credits_runout_month"]:
         assert out["scen_cost_y1_aws_nocredits"] - out["scen_cost_y1_aws_credits"] == pytest.approx(5000)
     assert out["scen_cost_y1_haiku"] < out["scen_cost_y1_mixed"] < out["scen_cost_y1_replit_sonnet"]
+
+
+def test_unprefixed_outputs_are_the_haiku_plan(inp, out):
+    """Ruling 26: the main plan runs on Haiku; Sonnet and the mix are comparisons."""
+    plan = compute_case(inp, "haiku")
+    assert all(out[k] == v for k, v in plan.items())
+    free, cost = _case_costs(inp, "haiku")
+    assert out["cost_free_user_m"] == pytest.approx(free)
+    assert out["wf_gross"] == plan["price_plus_m_hi"]
+    ex = out["wf_gross"] / (1 + _band_vat(inp, "hi"))
+    assert out["wf_cost"] == pytest.approx(cost["plus"] + _load(inp, "hi", free) + ex * (_fee(inp) - 0.15))
+
+
+def test_scenarios_swap_only_the_ai_and_host_at_the_plans_volumes(inp, out):
+    b = trace(inp, "haiku")["base"]
+    haiku = (5900 * 1.3 * 0.1 + 1500 * 1.3 * 0.01 + (800 * 1.3 + 150) * 0.5) / 1e6 + 0.3 * 0.0005
+    reading = 20 * 3000 * 1.3 / 1e6                                           # attachment tokens (M) per Premium user
+    gap = b["answers"][13] * (0.0245 - haiku) + (b["prem_subs"][13] + b["team"][13]) * reading * (2 - 0.1)
+    assert out["scen_cost_m12_replit_sonnet"] - out["scen_cost_m12_haiku"] == pytest.approx(gap)
+    # AWS runs Haiku on Bedrock, so only Bedrock's Haiku prices move it
+    dear = compute(dict(inp, bedrock_haiku55_out=1.5))
+    more = b["answers"][13] * (800 * 1.3 + 150) * 1.0 / 1e6
+    assert dear["scen_cost_m12_aws_nocredits"] - out["scen_cost_m12_aws_nocredits"] == pytest.approx(more)
+    assert compute(dict(inp, bedrock_sonnet55_out=99)) == out

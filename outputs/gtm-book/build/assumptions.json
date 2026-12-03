@@ -1078,5 +1078,14 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: Google Play registration fee; kept as conservative although the account may already be paid"
+ },
+ {
+  "key": "api_list_price_per_1k",
+  "value": 20,
+  "unit": "USD per 1,000 answers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no market benchmark researched; test with the first customers"
  }
 ]

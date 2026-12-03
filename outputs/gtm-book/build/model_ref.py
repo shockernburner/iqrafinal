@@ -27,7 +27,7 @@ ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "
 BANDS = ["hi", "mid", "low"]
 TIERS = ["plus", "premium"]
 LEVELS = ["lean", "base", "push"]
-CASES = ["sonnet", "mixed", "haiku"]  # which model answers; "sonnet" is the base case
+CASES = ["haiku", "mixed", "sonnet"]  # which model answers; "haiku" is the plan (Ruling 26), the others are comparisons
 N = 14
 MONTHS = [f"{2026 + (11 + i) // 12}-{(11 + i) % 12 + 1:02d}" for i in range(N)]  # 2026-12 .. 2028-01
 
@@ -42,7 +42,7 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "tokens_in_per_answer", "tokens_out_per_answer", "tokens_cached_per_answer", "tokens_thinking_per_answer",
     "tokenizer_factor_5x", "anthropic_sonnet55_in", "anthropic_sonnet55_out", "anthropic_sonnet55_cache_read",
     "anthropic_haiku55_in", "anthropic_haiku55_out", "anthropic_haiku55_cache_read",
-    "bedrock_sonnet55_in", "bedrock_sonnet55_out",
+    "bedrock_haiku55_in", "bedrock_haiku55_out",
     "cost_per_answer_measured", "non_english_share", "keyword_call_cost", "haiku_share_mixed",
     # voice & attachments
     "voice_min_per_month_premium", "stt_vendor1_usd_per_min", "tts_vendor2_usd_per_min",
@@ -89,7 +89,7 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "partial_exemption_tier1_cap_sgd", "partial_exemption_tier1_pct", "partial_exemption_tier2_cap_sgd",
     "partial_exemption_tier2_pct", "cit_rebate_ya2027", "cit_rebate_cap_sgd_ya2027",
     # API
-    "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month",
+    "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month", "api_list_price_per_1k",
 }
 
 
@@ -176,17 +176,19 @@ def _answer_cost_for(inp: dict, p_in, p_out, p_cache) -> float:
                            inp["non_english_share"], inp["keyword_call_cost"])
 
 
-def unit_costs(inp: dict, case: str = "sonnet") -> dict:
+def unit_costs(inp: dict, case: str = "haiku") -> dict:
     """Unit costs (USD) for one case.
+    Haiku's cost is MODELLED from token counts and list prices: nothing has been measured on it yet.
+    Sonnet's is measured on IQRA's own usage.
     cost_answer_case = cost_per_answer_measured (sonnet), cost_answer_mixed or cost_answer_haiku55
     p_in_case (attachment reading) = anthropic_sonnet55_in, anthropic_haiku55_in, or for mixed
               haiku_share_mixed*anthropic_haiku55_in + (1-haiku_share_mixed)*anthropic_sonnet55_in
     sonnet55 (modelled, sensitivity) = cost_per_answer(anthropic_sonnet55_in/out/cache_read)
     haiku55                          = cost_per_answer(anthropic_haiku55_in/out/cache_read)
-    base (Sonnet as measured)        = cost_per_answer_measured
+    base (Sonnet as measured)        = cost_per_answer_measured   (today's setup)
     mixed                            = haiku_share_mixed*haiku55 + (1-haiku_share_mixed)*base
-    bedrock = base * cost_per_answer(bedrock_sonnet55_in/out, cache = anthropic_sonnet55_cache_read
-              * bedrock_sonnet55_in/anthropic_sonnet55_in) / sonnet55   (measured cost scaled by price ratio)
+    bedrock (Haiku on AWS Bedrock)   = cost_per_answer(bedrock_haiku55_in/out, cache = anthropic_haiku55_cache_read
+              * bedrock_haiku55_in/anthropic_haiku55_in)
     hosting_per_answer = hosting_active_seconds_per_answer
                            * (hosting_instance_vcpu*replit_cu_per_vcpu_second
                               + hosting_instance_ram_gib*replit_cu_per_gib_second)
@@ -209,10 +211,9 @@ def unit_costs(inp: dict, case: str = "sonnet") -> dict:
                              inp["anthropic_haiku55_cache_read"])
     base = inp["cost_per_answer_measured"]
     mixed = inp["haiku_share_mixed"] * haiku + (1 - inp["haiku_share_mixed"]) * base
-    bedrock_model = _answer_cost_for(
-        inp, inp["bedrock_sonnet55_in"], inp["bedrock_sonnet55_out"],
-        inp["anthropic_sonnet55_cache_read"] * inp["bedrock_sonnet55_in"] / inp["anthropic_sonnet55_in"])
-    bedrock = base * bedrock_model / sonnet
+    bedrock = _answer_cost_for(
+        inp, inp["bedrock_haiku55_in"], inp["bedrock_haiku55_out"],
+        inp["anthropic_haiku55_cache_read"] * inp["bedrock_haiku55_in"] / inp["anthropic_haiku55_in"])
     hosting = (inp["hosting_active_seconds_per_answer"]
                * (inp["hosting_instance_vcpu"] * inp["replit_cu_per_vcpu_second"]
                   + inp["hosting_instance_ram_gib"] * inp["replit_cu_per_gib_second"])
@@ -647,22 +648,23 @@ def tax_by_year(profit: list, inp: dict) -> dict:
 
 def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
     """Infrastructure comparison: total running cost per month, swapping only the AI and hosting lines.
-    Every scenario uses the sonnet case's Base volumes, so they compare like for like. (The mixed_/haiku_ outputs
+    Every scenario uses the plan's (haiku case) Base volumes, so they compare like for like. replit_sonnet is
+    today's setup, haiku (own Anthropic key) is the plan, and AWS runs Haiku on Bedrock. (The mixed_/sonnet_ outputs
     of compute() are different: there prices, launched bands and volumes change with the model too.)
     For each month t from M1 to M12, with ans[t] = answers served and prem[t] = prem_subs[t] + team[t]:
       ai(c, p) = ans[t]*c + prem[t]*attach_tokens_m(p)
-      replit_ai   = ai(cost_per_answer_measured, anthropic_sonnet55_in)
+      plan_ai     = ai(cost_answer_haiku55, anthropic_haiku55_in)
       replit_host = ans[t]*hosting_per_answer + platform[t] + db_compute[t] + storage[t] + replit_credit[t]
-      replit_sonnet = costs[t]
-      haiku = costs[t] - replit_ai + ai(cost_answer_haiku55, anthropic_haiku55_in)
-      mixed = costs[t] - replit_ai + ai(cost_answer_mixed, haiku_share_mixed*anthropic_haiku55_in
+      haiku = costs[t]
+      replit_sonnet = costs[t] - plan_ai + ai(cost_per_answer_measured, anthropic_sonnet55_in)
+      mixed = costs[t] - plan_ai + ai(cost_answer_mixed, haiku_share_mixed*anthropic_haiku55_in
                                                            + (1-haiku_share_mixed)*anthropic_sonnet55_in)
       aws_host = aws_fargate_tasks*aws_hours_month*(aws_task_vcpu*aws_fargate_vcpu_hour
                    + aws_task_mem_gb*aws_fargate_gb_hour)
                  + aws_rds_pg_db_t4g_medium_hour*aws_hours_month + gib[t]*aws_rds_gp3_per_gb_month
                  + aws_s3_gb*aws_s3_standard_per_gb_month + ans[t]*data_per_answer_mb/1024*aws_egress_per_gb
-      aws_ai = ai(cost_answer_bedrock, bedrock_sonnet55_in)
-      aws_nocredits = costs[t] - replit_ai - replit_host + aws_ai + aws_host
+      aws_ai = ai(cost_answer_bedrock, bedrock_haiku55_in)
+      aws_nocredits = costs[t] - plan_ai - replit_host + aws_ai + aws_host
       billable = aws_host + IF(aws_bedrock_credit_eligible, aws_ai, 0)
       used[t] = IF(m[t] <= aws_activate_credit_validity_months, MIN(left[t-1], billable), 0)
       left[t] = left[t-1] - used[t], starting from aws_credits_usd_scenario
@@ -681,7 +683,7 @@ def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
             return ans[t] * answer_cost + (base["prem_subs"][t] + base["team"][t]) * attach_tokens_m(inp, p_in)
 
         cost = base["costs"][t]
-        replit_ai = ai(uc["cost_answer_base"], sonnet_in)
+        plan_ai = ai(uc["cost_answer_haiku55"], haiku_in)
         replit_host = ans[t] * uc["hosting_per_answer"] + sum(
             lines[k][t] for k in ["platform", "db_compute", "storage", "replit_credit"])
         aws_host = (inp["aws_fargate_tasks"] * inp["aws_hours_month"]
@@ -691,16 +693,16 @@ def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
                     + st["gib"][t] * inp["aws_rds_gp3_per_gb_month"]
                     + inp["aws_s3_gb"] * inp["aws_s3_standard_per_gb_month"]
                     + ans[t] * inp["data_per_answer_mb"] / 1024 * inp["aws_egress_per_gb"])
-        aws_ai = ai(uc["cost_answer_bedrock"], inp["bedrock_sonnet55_in"])
+        aws_ai = ai(uc["cost_answer_bedrock"], inp["bedrock_haiku55_in"])
         billable = aws_host + (aws_ai if _num(inp["aws_bedrock_credit_eligible"]) else 0.0)
         used = min(left, billable) if month <= inp["aws_activate_credit_validity_months"] else 0.0
         left -= used
         if left == 0 and runout == 0:
             runout = month
-        nocred = cost - replit_ai - replit_host + aws_ai + aws_host
-        rows["replit_sonnet"].append(cost)
-        rows["haiku"].append(cost - replit_ai + ai(uc["cost_answer_haiku55"], haiku_in))
-        rows["mixed"].append(cost - replit_ai + ai(uc["cost_answer_mixed"], hs * haiku_in + (1 - hs) * sonnet_in))
+        nocred = cost - plan_ai - replit_host + aws_ai + aws_host
+        rows["haiku"].append(cost)
+        rows["replit_sonnet"].append(cost - plan_ai + ai(uc["cost_answer_base"], sonnet_in))
+        rows["mixed"].append(cost - plan_ai + ai(uc["cost_answer_mixed"], hs * haiku_in + (1 - hs) * sonnet_in))
         rows["aws_nocredits"].append(nocred)
         rows["aws_credits"].append(nocred - used)
     return ({f"scen_cost_m12_{k}": v[-1] for k, v in rows.items()} | {f"scen_cost_y1_{k}": sum(v) for k, v in rows.items()}
@@ -711,23 +713,25 @@ def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
 
 def api(inp: dict, uc: dict) -> dict:
     """IQRA API (upside, not in the P&L totals).
-    api_price_per_1k = ROUNDUP((cost_per_answer_measured + hosting_per_answer)*1000/(1-target_margin)
+    api_floor_per_1k = ROUNDUP((cost_answer_haiku55 + hosting_per_answer)*1000/(1-target_margin)
                        /(1 - stripe_fee_pct - stripe_intl_card_extra_pct - stripe_fx_fee_pct), 0)
+    api_price_per_1k = MAX(api_floor_per_1k, api_list_price_per_1k)   (Ruling 27)
     customers(m) = IF(m >= api_start_month, api_customers_by_m12*(m - api_start_month + 1)/(12 - api_start_month + 1), 0)
     api_y1_revenue = SUM over m = 1..12 of customers(m)*api_answers_per_customer_month*api_price_per_1k/1000
     (gross billings before Stripe fees)."""
     stripe = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
-    price = roundup_whole((uc["cost_answer_base"] + uc["hosting_per_answer"]) * 1000
+    floor = roundup_whole((uc["cost_answer_haiku55"] + uc["hosting_per_answer"]) * 1000
                           / (1 - inp["target_margin"]) / (1 - stripe))
+    price = max(floor, float(inp["api_list_price_per_1k"]))
     s = inp["api_start_month"]
     rev = sum((inp["api_customers_by_m12"] * (m - s + 1) / (12 - s + 1) if m >= s else 0.0)
               * inp["api_answers_per_customer_month"] * price / 1000 for m in range(1, 13))
-    return {"api_price_per_1k": price, "api_y1_revenue": rev}
+    return {"api_floor_per_1k": floor, "api_price_per_1k": price, "api_y1_revenue": rev}
 
 
 # ------------------------------------------------------------------------------------------------ main
 
-def trace(inp: dict, case: str = "sonnet") -> dict:
+def trace(inp: dict, case: str = "haiku") -> dict:
     """Every intermediate value of one case, for Task 4's row-by-row checks."""
     tl = timeline(inp)
     uc = unit_costs(inp, case)
@@ -744,7 +748,7 @@ _PRICES = [f"price_{t}_{p}_{b}" for t in TIERS for p in "my" for b in BANDS]
 _FLOORS = [f"floor_{t}_m_{b}" for t in TIERS for b in BANDS]
 _FLAGS = [f"{k}_{b}" for k in ("sellable", "premium_sellable") for b in BANDS]
 _SERIES = ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]
-# outputs repeated for the mixed and haiku cases with a mixed_ / haiku_ prefix
+# outputs repeated for the mixed and sonnet comparisons with a mixed_ / sonnet_ prefix
 PER_CASE = (_PRICES + _FLOORS + _FLAGS + [f"series_{k}_base" for k in _SERIES]
             + [f"{k}_{lvl}" for k in ("peak_cash", "breakeven_month", "cum_cash_positive_month", "y1_revenue",
                                         "y1_profit_after_tax")
@@ -780,12 +784,12 @@ def compute_case(inp: dict, case: str) -> dict:
 
 
 def compute(inp: dict) -> dict:
-    """The output names (Excel defined names / values.json keys): the sonnet case unprefixed, the PER_CASE
-    names again as mixed_* and haiku_*, plus the waterfall, infrastructure scenarios and API."""
+    """The output names (Excel defined names / values.json keys): the haiku case (the plan) unprefixed, the PER_CASE
+    names again as mixed_* and sonnet_*, plus the waterfall, infrastructure scenarios and API."""
     tr = trace(inp)
     out = _case_outputs(tr) | waterfall(inp, tr["unit"], tr["pricing"]) | api(inp, tr["unit"])
     out |= scenarios(inp, tr["timeline"], tr["unit"], tr["storage"], tr["base"])
-    for case in ("mixed", "haiku"):
+    for case in ("mixed", "sonnet"):
         o = compute_case(inp, case)
         out |= {f"{case}_{k}": o[k] for k in PER_CASE}
     return out
