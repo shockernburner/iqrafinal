@@ -1080,6 +1080,213 @@
   "note": "assumption: Google Play registration fee; kept as conservative although the account may already be paid"
  },
  {
+  "key": "ad_share_meta",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: where Muslim diaspora audiences can be targeted best; only used if ads pass the payback rule"
+ },
+ {
+  "key": "ad_share_google_app",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Google App Campaigns reach Android users across search, Play and YouTube"
+ },
+ {
+  "key": "ad_share_tiktok",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: short video, younger audience"
+ },
+ {
+  "key": "ad_share_youtube",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: ads beside Islamic lectures"
+ },
+ {
+  "key": "ad_share_apple_search",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: people already searching the App Store for Islamic apps"
+ },
+ {
+  "key": "free_share_store_search",
+  "value": 0.35,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_scholars",
+  "value": 0.3,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_short_video",
+  "value": 0.2,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_referrals",
+  "value": 0.15,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "api_pkg_starter_answers",
+  "value": 5000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one small app or school"
+ },
+ {
+  "key": "api_pkg_growth_answers",
+  "value": 20000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: matches the model's typical API customer"
+ },
+ {
+  "key": "api_pkg_scale_answers",
+  "value": 100000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: a large prayer or finance app"
+ },
+ {
+  "key": "api_pkg_starter_rate",
+  "value": 30,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_growth_rate",
+  "value": 60,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_scale_rate",
+  "value": 300,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_starter_mult",
+  "value": 1.3,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small customers pay more per answer; 1.0 is the API list price"
+ },
+ {
+  "key": "api_pkg_growth_mult",
+  "value": 1.15,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small customers pay more per answer; 1.0 is the API list price"
+ },
+ {
+  "key": "api_pkg_scale_mult",
+  "value": 1.0,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: volume price; 1.0 is the API list price"
+ },
+ {
+  "key": "api_overage_mult",
+  "value": 1.2,
+  "unit": "multiple of package price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: answers above the allowance cost more, so customers choose the right package"
+ },
+ {
+  "key": "storage_cut_unused_share",
+  "value": 0.2,
+  "unit": "share of database",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: not measured yet; check table and index sizes in the Replit database first"
+ },
+ {
+  "key": "storage_cold_share",
+  "value": 0.4,
+  "unit": "share of database",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: not measured yet; share of knowledge text that is rarely read"
+ },
+ {
+  "key": "storage_expected_gib",
+  "value": 5.5,
+  "unit": "GiB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: IQRA's own estimate for about 64 GB of source files (docs/knowledge-upload-60gb-plan.md); Replit's bill implies far more, so find out what fills the rest"
+ },
+ {
+  "key": "replit_db_limit_gib",
+  "value": 100,
+  "unit": "GiB",
+  "source_url": "https://docs.replit.com/billing/about-usage-based-billing",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Replit limit per production database on paid plans, as noted in docs/knowledge-upload-60gb-plan.md"
+ },
+ {
   "key": "api_list_price_per_1k",
   "value": 20,
   "unit": "USD per 1,000 answers",
