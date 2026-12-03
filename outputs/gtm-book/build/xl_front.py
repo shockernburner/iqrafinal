@@ -279,7 +279,7 @@ def marketing(book):
         put(ws, f"F{r}", f"=INDEX(ctry_lang,MATCH(Countries!B{5 + i},ctry_rank,0))", color=MUTED)
 
     r += 1
-    note(ws, r, "IQRA answers in the user's own language; only its menus and screens are in English. Answer quality in Turkish, Indonesian and Malay is untested, and those answers lean less on IQRA's library, so have scholars check some before launching there.", 6)
+    note(ws, r, "IQRA answers in the user's own language; only its menus and screens are in English. Answer quality in Turkish, Indonesian, Malay, German and French is untested, and those answers lean less on IQRA's library, so have scholars check some before launching there.", 6)
 
     r += 2
     section(ws, r, "Campaign calendar 2027: use the moments after launch (moon sighting can move a date by a day)", 6)

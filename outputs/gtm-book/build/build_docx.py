@@ -289,7 +289,7 @@ def front(doc, titles, values):
     margins(t, 0.3, 0.3, 0.2)
     for cell, (big, small) in zip(t.rows[0].cells, (
             ("{{peak_cash_base|usd0}}", "cash needed ({{peak_cash_base|sgd0}})"),
-            ("{{breakeven_month_base|month}}", "when income covers the monthly costs"),
+            ("{{loss_base|usd0}}", "loss over the forecast ({{loss_base|sgd0}})"),
             ("{{what_breakeven_installs|int}}", "free installs a month to break even"))):
         p = cell.paragraphs[0]
         run = p.add_run(render(big, values).capitalize())
@@ -297,7 +297,7 @@ def front(doc, titles, values):
         p.paragraph_format.space_after = Pt(2)
         cell.add_paragraph(render(small, values), style="Cell")
     set_widths(t, [WIDTH / 3] * 3)
-    p = doc.add_paragraph(render("Vantward Solutions Pte Ltd, Singapore. Figures as of {{what_date|text}}, in US dollars unless marked S$.", values))
+    p = doc.add_paragraph(render("Vantward Solutions Pte Ltd, Singapore. Figures as of {{what_date|text}}, in US dollars unless marked S$. Break-even is over the whole {{n_months|int}}-month forecast, once every country is open.", values))
     p.paragraph_format.space_before = Pt(120)
     p.runs[0].font.color.rgb = RGBColor.from_string(MUTED)
     p = doc.add_paragraph()

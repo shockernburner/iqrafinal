@@ -14,7 +14,7 @@ Never claim that IQRA replaces a scholar. Say that it helps people understand th
 
 @table free_channels | Where the plan's {{in_organic_installs_month|int}} free installs a month should come from
 
-The shares are targets, not results. After the first month, replace them with what really happened. To break even, the same channels need to bring about {{what_breakeven_installs|int}}.
+The shares are targets, not results. After the first month, replace them with what really happened. To break even over the forecast, the same channels need to bring about {{what_breakeven_installs|int}}.
 
 **How to start with scholars and mosques:**
 
@@ -40,16 +40,19 @@ The install costs are estimates that could be well off either way. That is why o
 **The ad test:**
 
 1. In {{ad_test_when|text}}, spend {{in_ad_test_budget_usd|usd0}} in {{ad_test_where|text}}.
-2. Write down the cost of each install and how many people subscribe.
-3. **If an install costs no more than the limit** ({{ad_test_limits|text}}), the ads pay back. Continue slowly.
-4. **If it costs more,** stop, and put the time into free channels.
+2. Wait a month, then count the new subscribers the ads brought.
+3. Divide the money spent by that number. This is the cost of one new subscriber.
+4. **If it is no more than about {{ad_test_sub_limits|text}},** the ads seem to pay back. Run a second, larger test before spending more.
+5. **If it is more,** stop, and put the time into free channels.
+
+{{in_ad_test_budget_usd|usd0}} should bring only about {{ad_test_subs|int}} subscribers, so treat the result as a first hint, not as proof.
 
 ## A test worth running: a harder paywall
 
-Apps that ask people to pay before they can go on win {{in_conv_hard_paywall|pct}} of installs as subscribers, against {{in_conv_freemium|pct}} for apps with a free version. These are middle figures from many kinds of app, so IQRA's result will differ.
+Apps that ask people to pay before they can go on win {{in_conv_hard_paywall|pct}} of installs as subscribers, against {{in_conv_freemium|pct}} for apps with a free version. These are middle figures from many kinds of app, so IQRA's result will differ. The source is also unclear on whether the higher figure counts all installs or only people who start a free trial.
 
 The free daily question stays in the plan. I recommend one test after Ramadan:
 
 1. In one country, stop the free daily question for new users, for one month.
-2. Compare the share who subscribe, the store rating and the refunds with the month before.
+2. Compare the share who subscribe, the store rating and the refunds with similar countries in the same month.
 3. Keep the harder paywall only if more people subscribe and the rating does not fall.

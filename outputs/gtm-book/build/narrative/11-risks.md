@@ -1,22 +1,26 @@
 # Risks and mitigations
 
 > The biggest risk is too few installs, not too much cost.
-> The most urgent one is quality: scholars have not yet checked Haiku's answers.
+> The most urgent one is quality: today's users may already be getting Haiku answers that no scholar has checked.
 > Three checks decide the launch: the scholars' verdict on Haiku, whether Haiku is really answering, and store approval.
 
-## Check before launch
+## Check now
 
 ### Haiku's answers may not be good enough
 
-Scholars have only reviewed Sonnet's answers. In a religious app, one wrong answer can cost the trust of a whole community.
+The live app was published with Haiku as its first choice on {{code_checked|date}}. Scholars have only reviewed Sonnet's answers. In a religious app, one wrong answer can cost the trust of a whole community.
 
-**What to do:** run a blind test. Put the same real questions to both models, mix the answers without labels, and ask the scholars to mark each one. Include Bengali, Arabic and Urdu. Launch on Haiku only if they accept its answers. If it fails on hard questions, send those to Sonnet.
+**What to do now:** have scholars check Haiku's answers this week. Until they have, the answers can be switched back to Sonnet: a developer takes Haiku off the app's list of models and publishes again.
+
+**How to check:** run a blind test. Put the same real questions to both models, mix the answers without labels, and ask the scholars to mark each one. Include Bengali, Arabic and Urdu. Stay on Haiku only if they accept its answers. If it fails on hard questions, send those to Sonnet.
 
 ### Replit may not offer Haiku 5.5
 
 The app would quietly fall back to Sonnet, which costs {{sonnet_times_haiku|int}} times as much.
 
 **What to do:** look in the logs for "Answered with claude-haiku-5-5". If it is missing, use IQRA's own Anthropic key.
+
+## Check before launch
 
 ### Apple or Google may reject the app
 

@@ -253,6 +253,7 @@ _EXACT = {
     "aws_s3_glacier_ir_per_gb_month": ("AWS S3 Glacier Instant Retrieval per GB per month", "Hosting"),
     "aws_egress_per_gb": ("AWS data transfer out per GB", "Hosting"),
     "aws_activate_founders_credit_usd": ("AWS Activate Founders credit (USD)", "Hosting"),
+    "aws_activate_self_funded_start_usd": ("AWS Activate credit self-funded companies start at (USD)", "Hosting"),
     "aws_activate_portfolio_credit_max_usd": ("AWS Activate Portfolio credit, maximum (USD)", "Hosting"),
     "aws_activate_eligibility": ("AWS Activate eligibility rules", "Hosting"),
     "aws_activate_credit_validity_months": ("AWS Activate credit validity (months)", "Hosting"),

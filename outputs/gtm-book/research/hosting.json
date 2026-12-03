@@ -243,6 +243,15 @@
   "note": "Founders (self-funded): start at $1,000, select participants up to $5,000."
  },
  {
+  "key": "aws_activate_self_funded_start_usd",
+  "value": 1000,
+  "unit": "usd",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Founders (self-funded): start at $1,000, select participants up to $5,000."
+ },
+ {
   "key": "aws_activate_portfolio_credit_max_usd",
   "value": 200000,
   "unit": "usd",

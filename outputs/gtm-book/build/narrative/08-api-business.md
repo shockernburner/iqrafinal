@@ -20,7 +20,7 @@ Promise only what a small team can keep: answers during normal operation, and em
 
 ## What it could earn
 
-The forecast starts in month {{in_api_start_month|int}} after launch and reaches {{api_last_customers|int}} customers by the end of the first year. That gives income of {{api_y1_revenue|usd0}} and a profit before tax of {{api_profit|usd0}}.
+The forecast starts in {{api_start_when|text}} and reaches {{api_last_customers|int}} customers by the end of the first year. That gives income of {{api_y1_revenue|usd0}} and a profit before tax of {{api_profit|usd0}}. Each customer counts for {{api_customer_month|usd0}} a month, at the starting price. The matching Growth package costs {{api_growth_price|usd0}}, so real income could be a little higher.
 
 Compare that with the app's loss of {{loss_base|usd0}}. A few good API customers would change the picture more than any advertising, so it is worth starting conversations early.
 

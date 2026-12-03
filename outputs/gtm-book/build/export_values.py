@@ -52,7 +52,7 @@ def fmt(name: str, kind: Kind, values: dict | None = None) -> str:
     if kind == "num":
         return f"{_round(v, 1):,f}".removesuffix(".0")
     if kind == "month":
-        return f"month {int(v)}" if v else "not within 12 months"
+        return f"month {int(v)}" if v else "not within the forecast"
     if kind == "date":
         parts = [int(p) for p in str(v).split("-")]
         return f"{date(*parts):%-d %B %Y}" if len(parts) == 3 else f"{date(*parts, 1):%B %Y}"
@@ -157,6 +157,7 @@ def derived(v: dict, sh: Sheets) -> dict:
         d[f"loss_{lvl}"] = -v[f"y1_profit_after_tax_{lvl}"]
         d[f"ads_{lvl}"] = sh.line("Scenarios", "Advertising over the 14 months", {"lean": "B", "base": "C", "push": "D"}[lvl])[0]
     d["breakeven_when"] = f"{full(v['breakeven_month_base'])} (month {v['breakeven_month_base']:.0f})" if v["breakeven_month_base"] else fmt("x", "month", {"x": 0})
+    d["gap_m12"] = v["series_costs_base"][-1] - v["series_revenue_base"][-1]
     cash = v["series_cum_cash_base"]
     d["peak_cash_when"] = fmt("x", "date", {"x": v["month_code"][cash.index(min(cash))]})
 
@@ -182,7 +183,7 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["voice_share_premium"] = v["voice_m"] / v["cost_premium_sub_m"]
     used = {k: v[f"in_replit_90d_{k}"] for k in ("storage", "ai", "hosting", "traffic")}
     d |= {"replit_90d_total": sum(used.values()), "replit_storage_share": used["storage"] / sum(used.values()),
-          "db_size_end": v["storage_gib"][-1], "annual_free_months": 12 - v["in_annual_months_charged"]}
+          "db_size_end": v["storage_gib"][-1]}
     d["wf_lands_share"] = (v["wf_gross"] - v["wf_vat"] - v["wf_store_fee"]) / v["wf_gross"]
     d["gst_share"] = v["gst_sales"] / v["in_gst_registration_threshold_sgd"]  # both in Singapore dollars
     d["aws_saving_nocredits"] = v["scen_cost_y1_haiku"] - v["scen_cost_y1_aws_nocredits"]
@@ -203,7 +204,24 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["n_countries"] = sum(x > 0 for x in where)
     d["ad_test_candidates"] = listed(n for n, x in zip(names, v["ad_verdict"]) if x == "Not yet: test first")
     d["ad_test_when"] = full(3)
-    d["ad_test_limits"] = listed(f"{_money(x, '$', 2)} in {n}" for n, c, x in zip(names, v["ctry_name"], v["ad_limit"]) if c in (v["ad_test_where"] or ""))
+
+    # The ad test is judged on the cost of a new subscriber, because installs alone say nothing about who pays
+    tested = [i for i, c in enumerate(v["ctry_name"]) if c in (v["ad_test_where"] or "")]
+    conv = lambda i: v[f"conv_{v['ctry_band'][i]}"]
+    d["ad_test_sub_limits"] = listed(f"{_money(v['ad_limit'][i] / conv(i), '$', 0)} in {names[i]}" for i in tested)
+    d["ad_test_subs"] = sum(v["in_ad_test_budget_usd"] / len(tested) / v["ctry_cpi"][i] * conv(i) for i in tested)
+
+    d["stripe_pct"] = v["in_stripe_fee_pct"] + v["in_stripe_intl_card_extra_pct"] + v["in_stripe_fx_fee_pct"]
+    web = sh.row("Money flow & tax", "Paying by card on the website instead (Stripe)")
+    d["tbl_web"] = [[a, *sh.line("Money flow & tax", a, "BCD", web)] for a in (
+        f"{x}, {per}" for per in ("one month", "one year") for x in (
+            "Customer pays", "Stripe's fee on the website", "Apple or Google commission in the app"))]
+    d["stripe_low"] = d["tbl_web"][1][3]
+    d["stripe_low_share"] = d["tbl_web"][1][3] / d["tbl_web"][0][3]
+    d["hire_fx_margin"] = sh.line("Money flow & tax", "Possible currency margin (not in the forecast)")[0]
+    d["revenuecat_cost"] = total("Subscription service (RevenueCat)")
+    d["api_customer_month"] = v["in_api_answers_per_customer_month"] / 1000 * v["api_price_per_1k"]
+    d["api_start_when"] = full(v["in_api_start_month"])
 
     # Tables the book shows as the workbook has them
     d["tbl_ads"] = sh.table("Marketing plan", "The plan, country by country (best first)", "ABCDE")
@@ -224,7 +242,7 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["tbl_api"] = [[a, *sh.line("API", a, "BCD")] for a in (
         "Answers included per month", "Price per 1,000 answers", "Monthly price", "Extra answers, per 1,000", "Requests allowed per minute")]
     d["tbl_api_buyers"] = sh.table("API", "Who would buy it", "AB")
-    d |= {"api_profit": sh.line("API", "Profit before tax", "N")[0], "api_last_customers": sh.line("API", "Customers", "M")[0]}
+    d |= {"api_profit": sh.line("API", "Profit before tax", "N")[0], "api_growth_price": sh.line("API", "Monthly price", "BCD")[1], "api_last_customers": sh.line("API", "Customers", "M")[0]}
     d["tbl_competitors"] = [re.sub(r" \(listing[^)]*\)| \(App Store[^)]*\)", "", x).strip() for x in v["in_competitor_prices"].split(" | ")]
 
     cost_lines = [r for r in range(sh.row(PLAN, "AI, voice and hosting for users"), sh.row(PLAN, "Total costs"))]

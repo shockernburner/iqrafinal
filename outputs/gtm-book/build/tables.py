@@ -56,6 +56,10 @@ def payout(v):
             [[bold(i, a[0].upper() + a[1:]), bold(i, show(u, "usd0")), bold(i, show(s, "usd0").replace("$", "S$"))] for i, (a, u, s) in enumerate(v["tbl_payout"])])
 
 
+def web(v):
+    return ["One Plus payment, in US dollars", *GROUPS], [[a, *(show(x, "usd") for x in xs)] for a, *xs in v["tbl_web"]]
+
+
 def pnl(v):
     kinds = {"New installs": "int", "Paying subscribers": "int"}
     return (["Month", *v["pnl_months"]],
@@ -80,7 +84,7 @@ def whatif(v):
 
 
 def scenarios(v):
-    names = ["**The plan: Replit and Haiku**", "Earlier: Replit and Sonnet", "Replit, mix of Haiku and Sonnet", "Amazon and Haiku, with credits", "Amazon and Haiku, no credits"]
+    names = ["**The plan: Replit and Haiku**", "Earlier: Replit and Sonnet", "Replit, mix of Haiku and Sonnet", "Amazon and Haiku, with the most credits", "Amazon and Haiku, no credits"]
     return (["Way to run the app", "First 12 months", "Month 12", "First month that stays profitable"],
             [[n, show(y, "usd0"), show(m, "usd0"), month] for n, (m, y, month, _) in zip(names, v["tbl_scenarios"])])
 
@@ -115,13 +119,13 @@ def measure(v):
     next_line = v["conv_m1"] * v["what_conv_1_0"] / v["what_conv_0_0"]
     return ["Measure", "The plan expects", "If it is better", "If it is worse"], [
         ["**New installs in the first month**", show(v["installs_m1"], "int"),
-         f"At {show(v['installs_m1_breakeven'], 'int')} or more, IQRA is on the pace that breaks even. Do more of what brought them.",
+         f"At {show(v['installs_m1_breakeven'], 'int')} or more, IQRA is on the pace that breaks even over the forecast. Ramadan may flatter this month, so check the next one too.",
          "Do not buy ads to fill the gap. Ask new users how they heard of IQRA, and put all effort into that channel."],
         ["**Installs that subscribe, all countries together**", show(v["conv_m1"], "pct"),
-         f"At about {show(next_line, 'pct')}, IQRA is on the middle line of the profit chart.",
+         f"At about {show(next_line, 'pct')}, IQRA is on the middle line of the profit chart. Wait until a month or so after people install: earlier readings look low.",
          "Improve the moment when the free messages run out. Then test a lower price."],
         ["**Monthly subscribers who cancel**", show(v["in_monthly_plan_churn"], "pct") + " a month",
-         "Each subscriber is worth more, so ads may start to pay back.",
+         "Each subscriber is worth more, so ads may start to pay back. Read this from the second month, when the first renewals are due.",
          "Ask why they left, and offer the yearly plan earlier."],
         ["**AI cost of 1,000 answers**", show(v["cost_1k_haiku"], "usd"),
          "Good, but it changes little. AI is a small cost in this plan.",
@@ -163,5 +167,5 @@ def sources(v):
     return ["Topic", "Source", "Figures used"], rows
 
 
-TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, pnl, costs, spend, whatif, scenarios, api_packages,
+TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, web, pnl, costs, spend, whatif, scenarios, api_packages,
                                   api_buyers, countries, free_channels, calendar, measure, assumptions, sources)}

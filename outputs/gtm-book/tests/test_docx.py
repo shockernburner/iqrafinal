@@ -86,7 +86,7 @@ def test_numbers_are_never_typed():
 @pytest.mark.parametrize("value,kind,shown", [
     (9.99, "usd", "$9.99"), (4374.0889, "usd0", "$4,374"), (-5238.77, "usd0", "-$5,239"), (0.021, "pct", "2.1%"),
     (0.0105, "pct", "1.1%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
-    (0, "month", "not within 12 months"), ("2027-02", "date", "February 2027"), ("2027-02-08", "date", "8 February 2027"),
+    (0, "month", "not within the forecast"), ("2027-02", "date", "February 2027"), ("2027-02-08", "date", "8 February 2027"),
 ])
 def test_fmt(value, kind, shown):
     assert fmt("x", kind, {"x": value}) == shown
@@ -161,3 +161,8 @@ def test_word_xml_is_in_schema_order(doc):
                 assert found == sorted(found), [c.tag.split("}")[1] for c in e]
     kinds = [c.tag.split("}")[1] for c in doc.part.numbering_part.element]
     assert kinds == sorted(kinds)  # every abstractNum comes before the first num
+
+
+def test_delivered_book_is_current(doc):
+    """The file people receive says what a fresh build says."""
+    assert all_text(Document(ROOT / "IQRA_GTM_Book.docx")) == all_text(doc)

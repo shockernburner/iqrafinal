@@ -6,7 +6,7 @@
 
 ## The options side by side
 
-@chart scenarios | Total cost in the first year after launch, for the same users | Bar chart. The plan costs {{scen_cost_y1_haiku|usd0}}. Sonnet costs {{scen_cost_y1_replit_sonnet|usd0}}, the mix {{scen_cost_y1_mixed|usd0}}, Amazon with credits {{scen_cost_y1_aws_credits|usd0}} and Amazon without credits {{scen_cost_y1_aws_nocredits|usd0}}.
+@chart scenarios | Total cost in the first year after launch, for the same users | Bar chart. The plan costs {{scen_cost_y1_haiku|usd0}}. Sonnet costs {{scen_cost_y1_replit_sonnet|usd0}}, the mix {{scen_cost_y1_mixed|usd0}}, Amazon with the most credits {{scen_cost_y1_aws_credits|usd0}} and Amazon without credits {{scen_cost_y1_aws_nocredits|usd0}}.
 
 @table scenarios | The same users and prices, run in different ways (US dollars)
 
@@ -20,7 +20,13 @@
 
 Amazon gives new companies free credits. EraseAI, another Vantward product, has already had some, so IQRA may not get more. Amazon's page says a company must be new to the credits, or ask for more than it received before.
 
-With {{in_aws_credits_usd_scenario|usd0}} of credits, the first year would cost {{aws_saving_credits|usd0}} less than the plan, and the credits would last the whole year.
+**How much to expect:**
+
+- Companies that pay their own way start at {{in_aws_activate_self_funded_start_usd|usd0}}. Only selected ones get up to {{in_aws_credits_usd_scenario|usd0}}, the amount in the chart.
+- If EraseAI already received {{in_aws_credits_usd_scenario|usd0}}, this kind of credit offers nothing more.
+- We assume the credits last {{in_aws_activate_credit_validity_months|int}} months. Amazon's pages do not say.
+
+With the full {{in_aws_credits_usd_scenario|usd0}}, the first year would cost {{aws_saving_credits|usd0}} less than the plan.
 
 **How to ask:**
 

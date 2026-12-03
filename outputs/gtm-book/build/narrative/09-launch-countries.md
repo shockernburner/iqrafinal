@@ -28,6 +28,6 @@ This assumes that people in every country find IQRA without extra work. Keep the
 
 ## Language
 
-IQRA answers in the user's own language, so no country is closed to it. Its library is mainly in English. Questions in languages written in other alphabets, such as Bengali, Arabic and Urdu, are first turned into English search words. Questions in Turkish, Indonesian and Malay are not, so those answers lean less on the library, and nobody has tested their quality yet.
+IQRA answers in the user's own language, so no country is closed to it. Its library is mainly in English. Questions in languages written in other alphabets, such as Bengali, Arabic and Urdu, are first turned into English search words. Questions in Turkish, Indonesian, Malay, German and French are not, so those answers lean less on the library, and nobody has tested their quality yet.
 
 **Before promoting IQRA in a country, have a scholar who speaks its language check a sample of answers.**

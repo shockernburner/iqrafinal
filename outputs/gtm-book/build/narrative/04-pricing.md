@@ -1,14 +1,14 @@
 # Pricing
 
 > Plus costs {{price_plus_m_hi|usd}} a month in higher-income countries, {{price_plus_m_mid|usd}} in middle-income and {{price_plus_m_low|usd}} in lower-income ones.
-> Prices sit at what people already pay for similar apps, which is above IQRA's lowest workable price everywhere.
+> In higher-income countries, Plus costs about what similar apps charge. Elsewhere, prices are our estimates of what people would pay.
 > Haiku makes this possible. On Sonnet, IQRA cannot be sold anywhere at market prices.
 
 ## The price list
 
 @table prices | Prices in US dollars, including VAT (sales tax)
 
-The yearly plan charges for {{in_annual_months_charged|int}} months and gives {{annual_free_months|int}} free. Offer it to people who already use IQRA every week. The stores convert these prices into local currency.
+The yearly plan costs about the same as {{in_annual_months_charged|int}} monthly payments. Offer it to people who already use IQRA every week. The stores convert these prices into local currency.
 
 **In Singapore,** Plus comes to about {{price_plus_m_hi|sgd}} a month and Premium to {{price_premium_m_hi|sgd}}.
 
@@ -28,6 +28,10 @@ With Haiku, every price works. With a mix of Haiku and Sonnet, IQRA could not be
 ## What similar apps charge
 
 @table competitors | Prices of similar apps, from their store pages and websites
+
+At {{price_plus_m_hi|usd}} a month and {{price_plus_y_hi|usd}} a year, Plus is inside the range these apps charge.
+
+**Test the yearly price after launch.** Show some new users a lower one and others a higher one, and keep the price that brings in more money in total.
 
 ## Where one payment goes
 

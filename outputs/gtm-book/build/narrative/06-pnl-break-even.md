@@ -1,14 +1,14 @@
 # The 12-month P&L and break-even
 
 > Over {{n_months|int}} months the plan earns {{y1_revenue_base|usd0}} and loses {{loss_base|usd0}}.
-> Income first covers the monthly costs in {{breakeven_when|text}}, with about {{subs_m12|int}} paying subscribers.
+> Income does not cover the monthly costs within the forecast. In {{last_month_name|text}} it is {{gap_m12|usd0}} short, with about {{subs_m12|int}} paying subscribers.
 > More free installs fix this. Buying installs with ads makes it worse.
 
 ## Month by month
 
 A P&L (profit and loss) shows the money coming in, the money going out and what is left. This one runs from {{first_month_name|text}} to {{last_month_name|text}}: {{n_prep|int}} months of preparation and a full year after launch.
 
-@chart breakeven | Income, costs and cash in the plan | Two line charts. Income rises each month after launch and passes costs in {{breakeven_when|text}}. The cash position falls to its lowest point, {{peak_cash_base|usd0}} below the start, in {{peak_cash_when|text}}.
+@chart breakeven | Income, costs and cash in the plan | Two line charts. Income rises each month after launch and almost reaches costs by {{last_month_name|text}}. The cash position falls to its lowest point, {{peak_cash_base|usd0}} below the start, in {{peak_cash_when|text}}.
 
 The two peaks in costs are the legal and store set-up before launch and the one-off ad test.
 

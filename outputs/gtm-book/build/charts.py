@@ -93,7 +93,7 @@ def _bars(ax, labels, vals, colors, text):
 def scenarios_png(values: dict, out: Path) -> Path:
     """First-year cost of each way to run the app."""
     ways = (("The plan: Replit and Haiku", "haiku"), ("Earlier: Replit and Sonnet", "replit_sonnet"), ("Replit, mix of Haiku and Sonnet", "mixed"),
-            ("Amazon and Haiku, with credits", "aws_credits"), ("Amazon and Haiku, no credits", "aws_nocredits"))
+            ("Amazon and Haiku, with the most credits", "aws_credits"), ("Amazon and Haiku, no credits", "aws_nocredits"))
     fig, ax = plt.subplots(figsize=(6.7, 2.3))
     _bars(ax, [w for w, _ in ways], [values[f"scen_cost_y1_{k}"] for _, k in ways], [TEAL if k == "haiku" else REST for _, k in ways], usd)
     return save(fig, out)
@@ -135,7 +135,8 @@ def whatif_png(values: dict, out: Path) -> Path:
         xs, ys = [v[f"what_inst_{i}_{j}"] for j in range(3)], [v[f"what_profit_{i}_{j}"] for j in range(3)]
         share = f"{v[f'what_conv_{i}_0'] * 100:.1f}".removesuffix(".0")
         ax.plot(xs, ys, color=color, marker=marker, ms=7, mec="white", mew=1.2, label=f"{share}%")
-        ax.annotate(f"{share}% subscribe", (xs[-1], ys[-1]), (9, 0), textcoords="offset points", va="center")
+        ax.annotate(f"{share}% subscribe", (xs[-1], ys[-1]), (9, 0), textcoords="offset points", va="center",
+                    bbox={"fc": "white", "ec": "none", "pad": 1.5})
     ax.axhline(0, color=INK, lw=1)
     ax.set_xticks(xs, [f"{x:,}" for x in xs])
     ax.set_xlim(xs[0] - 100, xs[-1] + 1000)

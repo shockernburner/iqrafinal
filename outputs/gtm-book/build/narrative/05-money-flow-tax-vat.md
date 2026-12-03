@@ -15,9 +15,17 @@ Customers pay Apple or Google, which take off VAT, commission and refunds. The r
 **Two things to set up now:**
 
 - Ask Apple to add Vantward to its Small Business Program. The {{in_apple_fee_small_business|pct}} commission depends on it. The standard rate is {{in_apple_fee_standard|pct}}.
-- Have the stores pay into a Singapore dollar account. Both stores hold back small payments to US dollar accounts until they reach a minimum.
+- Have the stores pay into a Singapore dollar account. Both stores hold back small payments to US dollar accounts until they reach a minimum. The table still takes off {{in_sg_bank_fx_spread_pct|pct}} for changing currency, to be cautious.
 
-Web sales come through Stripe, a card payment service, and are not in the table.
+**RevenueCat,** the service that keeps track of subscriptions in the apps, is free until sales reach {{in_revenuecat_free_threshold_usd|usd0}} a month. The forecast stays below that.
+
+## When customers pay on the website
+
+Web sales come through Stripe and are not in the table above. Stripe takes {{stripe_pct|pct}} plus {{in_stripe_fee_fixed_usd|usd}} a payment, including its extra charges for foreign cards and for changing currency.
+
+@table web | What the website and the stores take from one Plus payment
+
+Stripe's fee is lower than the stores' commission, except on one month of Plus in lower-income countries. There, Stripe takes {{stripe_low_share|pct0}} of the payment. On the website, offer people there the yearly plan first.
 
 ## VAT and sales tax abroad
 
@@ -37,7 +45,7 @@ The forecast loses money, so it shows {{tax_total_base|usd0}} of company tax. Th
 
 ## GST in Singapore
 
-A company has to register for GST when its taxable sales pass {{in_gst_registration_threshold_sgd|sgd0}} in a calendar year. Counting every sale worldwide, IQRA's app sales in the forecast come to about {{gst_share|pct}} of that. EraseAI and any other Vantward sales count towards the same limit.
+A company has to register for GST when its taxable sales pass {{in_gst_registration_threshold_sgd|sgd0}} in a calendar year, or when it expects them to pass that in the next year. Counting every sale worldwide, IQRA's app sales in {{ramadan_year|text}} come to about {{gst_share|pct}} of that. EraseAI and any other Vantward sales count towards the same limit.
 
 ## Questions for the accountant
 
@@ -50,4 +58,6 @@ Confirm with your Singapore accountant:
 
 ## Paying someone in Bangladesh
 
-The forecast adds a first paid hire in Bangladesh only above {{in_hire_threshold_subs|int}} paying subscribers, which it does not reach. At a salary of {{in_bd_hire_salary_usd_month|usd0}} a month, the total with bank fees would be about {{hire_cost|usd0}}. Pay by bank transfer, because Wise does not let companies send taka. Employing someone there directly may mean registering as an employer, so take local advice first (section 11).
+The forecast adds a first paid hire in Bangladesh only above {{in_hire_threshold_subs|int}} paying subscribers, which it does not reach. At a salary of {{in_bd_hire_salary_usd_month|usd0}} a month, the total with bank fees would be about {{hire_cost|usd0}}. The bank may also take about {{hire_fx_margin|usd0}} a month when it changes the currency, which is not in the forecast. Pay by bank transfer, because Wise does not let companies send taka. Employing someone there directly may mean registering as an employer, so take local advice first (section 11).
+
+**Tax on the salary.** The employee's own income tax in Bangladesh is theirs to pay. Singapore normally takes no withholding tax (tax held back from a payment abroad) and no CPF (its pension contributions) for work done wholly in Bangladesh. Please confirm with your Singapore accountant.

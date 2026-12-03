@@ -1,12 +1,12 @@
 # Executive summary
 
 > IQRA needs little cash to launch: about {{peak_cash_base|usd0}} ({{peak_cash_base|sgd0}}).
-> With {{in_organic_installs_month|int}} free installs a month it still loses money over the forecast, and covers its monthly costs only in {{breakeven_when|text}}.
-> The job is free growth. At about {{what_breakeven_installs|int}} free installs a month, IQRA breaks even.
+> With {{in_organic_installs_month|int}} free installs a month it still loses money over the forecast, and income does not yet cover the monthly costs at the end.
+> The job is free growth. At about {{what_breakeven_installs|int}} free installs a month, once every country is open, IQRA breaks even over the {{n_months|int}}-month forecast.
 
 ## The plan in one paragraph
 
-Launch the paid app on Google Play and the App Store for Ramadan {{ramadan_year|text}}, if the Android and iOS versions are ready. Win users for free through scholars, mosques, app-store search and short videos. Do not pay for monthly ads yet. Keep costs low by answering with Claude Haiku, once scholars have checked its answers.
+Launch the paid app on Google Play and the App Store for Ramadan {{ramadan_year|text}}, if the Android and iOS versions are ready. Win users for free through scholars, mosques, app-store search and short videos. Do not pay for monthly ads yet. Keep costs low by answering with Claude Haiku, and have scholars check its answers now.
 
 ## The numbers that matter
 
@@ -14,19 +14,19 @@ Launch the paid app on Google Play and the App Store for Ramadan {{ramadan_year|
 |---|---|
 | How much cash does IQRA need? | **{{peak_cash_base|usd0}}** ({{peak_cash_base|sgd0}}), with the lowest point in {{peak_cash_when|text}} |
 | What does it lose over the forecast? | **{{loss_base|usd0}}** ({{loss_base|sgd0}}) over {{n_months|int}} months, {{n_prep|int}} of them before launch |
-| When does income cover the monthly costs? | **{{breakeven_when|text}}**, with about {{subs_m12|int}} paying subscribers |
-| What would make the whole forecast break even? | About **{{what_breakeven_installs|int}} free installs a month**, {{installs_multiple|num}} times the plan |
+| When does income cover the monthly costs? | **Not within the forecast.** In {{last_month_name|text}} income is still {{gap_m12|usd0}} short, with about {{subs_m12|int}} paying subscribers |
+| What would make the whole forecast break even? | About **{{what_breakeven_installs|int}} free installs a month**, {{installs_multiple|num}} times the plan, once every country is open |
 | What does a subscription cost? | Plus from {{price_plus_m_low|usd}} to {{price_plus_m_hi|usd}} a month, Premium from {{price_premium_m_low|usd}} to {{price_premium_m_hi|usd}}, depending on the country |
 
 The cash needed is less than the loss because people on yearly plans pay for the whole year up front. The forecast does not pay all the cash back within {{n_months|int}} months.
 
-**If people install IQRA but nobody subscribes**, running it costs about {{cost_if_no_sales|usd0}} over the same months. Treat that as the most to have within reach. The forecast includes no paid development work, because the founder, the CTO and the partners are unpaid.
+**If people install IQRA but nobody subscribes**, running it costs about {{cost_if_no_sales|usd0}} over the same months, if Haiku is answering. If Sonnet answers instead, serving the plan's users costs about {{sonnet_extra|usd0}} more in the first year. Keep both figures in mind when you decide how much money to have within reach. The forecast includes no paid development work, because the founder, the CTO and the partners are unpaid.
 
 ## What I recommend
 
 1. **Put all effort into free installs.** Scholars and mosques first, then app-store search and one short video a day (section 10).
 2. **Run one small ad test, then decide.** Today no country earns back what an ad costs. Set {{in_ad_test_budget_usd|usd0}} aside for {{ad_test_where|text}} in {{ad_test_when|text}}.
-3. **Stay on Haiku, after a scholar check.** It is what makes the prices possible. At market prices, IQRA cannot be sold anywhere on Sonnet (section 4).
+3. **Have scholars check Haiku now.** The live app already asks for it, and no scholar has reviewed its answers (section 11). Haiku is what makes the prices possible. At market prices, IQRA cannot be sold anywhere on Sonnet (section 4).
 4. **Put the app on sale in every country at launch.** The forecast opens them in waves. Opening all of them on the first day cuts the loss to {{all_open_loss|usd0}} (section 9).
 5. **After launch, test a harder paywall.** This is the screen that asks people to pay. Apps that ask sooner win more subscribers (section 10).
 
@@ -34,12 +34,12 @@ The cash needed is less than the loss because people on yearly plans pay for the
 
 The profit depends on two guesses: how many people install IQRA, and how many of them subscribe. The chart shows how much those two change the result.
 
-@chart whatif | Profit or loss over the forecast, by free installs a month | Line chart. With {{what_conv_0_0|pct}} of installs subscribing, the result goes from a loss of {{loss_base|usd0}} at {{what_inst_0_0|int}} free installs a month to a small profit at {{what_inst_0_2|int}}. Higher shares reach profit sooner.
+@chart whatif | Profit or loss over the forecast, by free installs a month | Line chart. With {{what_conv_0_0|pct}} of installs subscribing, the result goes from a loss of {{loss_base|usd0}} at {{what_inst_0_0|int}} free installs a month to a smaller loss at {{what_inst_0_2|int}}. Higher shares reach profit with fewer installs.
 
 Each line is the share of installs that subscribe in higher-income countries. The forecast uses the lowest line, {{what_conv_0_0|pct}}, the published middle figure for apps with a free version. It assumes {{conv_mid|pct}} in middle-income and {{conv_low|pct}} in lower-income countries.
 
 ## Measure these first
 
-Read these after the first full month. They tell you which line you are on, and what to do about it.
+Start reading these after the first full month. They tell you which line you are on, and what to do about it.
 
 @table measure | What to measure first, and what each reading means

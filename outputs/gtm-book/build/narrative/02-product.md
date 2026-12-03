@@ -26,10 +26,12 @@ Answers come in the language the question was asked in. The menus and screens ar
 ## Where people buy
 
 - **In the apps**, through Apple and Google.
-- **On the web**, at chat.iqra.live, by card. This avoids the stores' {{fee_store|pct}} commission. The free limit is the same.
+- **On the web**, at chat.iqra.live, by card. The free limit is the same. The stores' {{fee_store|pct}} commission does not apply, but Stripe, the card payment service, takes {{stripe_pct|pct}} plus {{in_stripe_fee_fixed_usd|usd}} a payment.
 - **One account works everywhere.** A subscription bought on the web also works in the apps.
 
 The apps may not point people to the web price, except where store rules allow it, such as in the United States. The main website stays at iqra.live.
+
+**The web is cheaper for IQRA at higher prices, and dearer at the lowest one.** On a {{price_plus_m_low|usd}} payment, Stripe takes {{stripe_low|usd}}, more than the stores would (section 5).
 
 ## Free accounts for the team
 
