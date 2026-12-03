@@ -1,0 +1,245 @@
+[
+  {
+    "key": "anthropic_sonnet55_in",
+    "value": 2,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Claude Sonnet 5.5 base input, Claude API list price. Confirms internal estimate. $2/$10 is now the standard Sonnet 5 line price (the planned Sep 2026 rise to $3/$15 was cancelled). 1M context at flat price."
+  },
+  {
+    "key": "anthropic_sonnet55_out",
+    "value": 10,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Claude Sonnet 5.5 output, Claude API list price."
+  },
+  {
+    "key": "anthropic_sonnet55_cache_read",
+    "value": 0.1,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Sonnet 5.5 cache hit = 0.05x base input = $0.10/MTok (Sonnet 5 was $0.20; Sonnet 5.5 is cheaper). Confirms internal estimate."
+  },
+  {
+    "key": "anthropic_sonnet55_cache_write",
+    "value": 2.5,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "5-minute TTL cache write = 1.25x base input = $2.50/MTok. 1-hour write is $4/MTok."
+  },
+  {
+    "key": "anthropic_haiku55_in",
+    "value": 0.1,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Haiku 5.5 base input for prompts up to 100,000 tokens. Prompts over 100K tokens (counting cache reads/writes) are billed at $0.50 input / $2.50 output for that request. Confirms internal estimate for <=100K prompts."
+  },
+  {
+    "key": "anthropic_haiku55_out",
+    "value": 0.5,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Haiku 5.5 output for prompts up to 100K tokens ($2.50/MTok if prompt over 100K)."
+  },
+  {
+    "key": "anthropic_haiku55_cache_read",
+    "value": 0.01,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Haiku 5.5 cache hit $0.01/MTok for prompts up to 100K ($0.05 over 100K). Confirms internal estimate."
+  },
+  {
+    "key": "anthropic_haiku55_cache_write",
+    "value": 0.125,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Haiku 5.5 5-minute cache write = 1.25x base input = $0.125/MTok up to 100K prompt ($0.625 over 100K; 1h write $0.20)."
+  },
+  {
+    "key": "anthropic_haiku45_in",
+    "value": 1,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Claude Haiku 4.5 base input, Claude API list price (older tokenizer). Use for the keyword helper."
+  },
+  {
+    "key": "anthropic_haiku45_out",
+    "value": 5,
+    "unit": "USD per million tokens",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Claude Haiku 4.5 output, Claude API list price."
+  },
+  {
+    "key": "tokenizer_factor_5x",
+    "value": 1.3,
+    "unit": "ratio (5.x tokens / 4.6 tokens for same text)",
+    "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Anthropic states Claude 4.7+ models (incl. all 5.x) use a newer tokenizer producing 'approximately 30%' more tokens than Sonnet 4.6 and earlier; exact increase depends on content and workload. Bengali/Arabic text may differ; count real prompts with the token-counting endpoint. Note Haiku 4.5 uses the OLD tokenizer."
+  },
+  {
+    "key": "bedrock_sonnet55_in",
+    "value": 2,
+    "unit": "USD per million tokens",
+    "source_url": "https://aws.amazon.com/bedrock/pricing/",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "AWS Bedrock Sonnet 5.5 (anthropic.claude-sonnet-5-5). Global cross-region profile (global.anthropic.claude-sonnet-5-5) = Anthropic list $2. In ap-southeast-1 (Singapore) the model is available ONLY via the Global profile (no in-region or geo profile), so Singapore pays the global price. Geo/regional endpoints (us., eu., au., ca.) carry a 10% premium over global per Anthropic pricing page (=$2.20). AWS rate-card table did not render for our fetch; global figure corroborated by Anthropic note and a secondary write-up, hence medium. Billed via AWS Marketplace. AWS notes Sonnet 5.5 cache-read price cut 50% from 2026-10-07 on Bedrock."
+  },
+  {
+    "key": "bedrock_sonnet55_out",
+    "value": 10,
+    "unit": "USD per million tokens",
+    "source_url": "https://aws.amazon.com/bedrock/pricing/",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Bedrock Sonnet 5.5 output, Global cross-region (and ap-southeast-1, global-only). Geo/regional endpoints +10% = $11. See bedrock_sonnet55_in."
+  },
+  {
+    "key": "bedrock_haiku55_in",
+    "value": 0.1,
+    "unit": "USD per million tokens",
+    "source_url": "https://aws.amazon.com/bedrock/pricing/",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Bedrock Haiku 5.5 (anthropic.claude-haiku-5-5) Global cross-region, prompts <=100K tokens; ap-southeast-1 is global-only, so $0.10. Geo US/JP/AU profiles = $0.11 (+10%). Over 100K prompt: $0.50 global. Third-party AWS-region write-up (classmethod.jp) lists these; AWS model card confirms availability and tiered long-context pricing but not the numbers."
+  },
+  {
+    "key": "bedrock_haiku55_out",
+    "value": 0.5,
+    "unit": "USD per million tokens",
+    "source_url": "https://aws.amazon.com/bedrock/pricing/",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Bedrock Haiku 5.5 output Global, <=100K prompt; $0.55 on US/JP geo profiles; $2.50 global over 100K. Both models ARE on Bedrock."
+  },
+  {
+    "key": "replit_ai_billing_note",
+    "value": "Replit AI Integrations / Replit-managed AI usage is billed at the provider's public API rate, deducted from the Replit account's credits (pass-through at Anthropic list price; docs mention no markup). Costs show in the Replit usage dashboard. Replit credits are themselves bought via Replit plans, so effective cost = list price but paid out of the plan credit balance.",
+    "unit": "text",
+    "source_url": "https://docs.replit.com/billing/ai-billing",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Docs summary via page fetch: 'billed at the provider's public API rate, deducted from your Replit credits'. The page does not use the term 'AI Integrations' and states no markup; assumption: AI Integrations follows the same rule. Using own Anthropic key bypasses Replit credits entirely."
+  },
+  {
+    "key": "image_input_tokens_rule",
+    "value": "tokens = ceil(width/28) x ceil(height/28) (28x28 px patches). Sonnet 5.5 and Haiku 5.5 use the High-resolution tier (Claude 4.7+): long edge max 2,576 px, max 4,784 tokens per image (e.g. 1000x1000 = 1,296; 1920x1080 = 2,691; 3840x2160 = 4,784). Haiku 4.5 uses the Standard tier: long edge 1,568 px, max 1,568 tokens.",
+    "unit": "text",
+    "source_url": "https://platform.claude.com/docs/en/build-with-claude/vision",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Older width*height/750 rule is superseded; the 28px-patch formula is current in the vision docs. Pre-downscale phone photos to ~1,568 px long edge to cap cost at ~1,560 tokens."
+  },
+  {
+    "key": "pdf_input_tokens_per_page",
+    "value": 3000,
+    "unit": "tokens per page (typical, text + image)",
+    "source_url": "https://platform.claude.com/docs/en/build-with-claude/pdf-support",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Docs: text costs 1,500-3,000 tokens/page depending on density, plus up to 1,568 visual tokens per page image on standard tier (high-res models may use more per image only if resized; docs say page images max 1,568). Typical total ~3,000 (range ~1,500-4,600). Value is an assumption-grade midpoint of docs ranges."
+  },
+  {
+    "key": "stt_vendor1_name",
+    "value": "OpenAI gpt-4o-mini-transcribe",
+    "unit": "text",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Bengali and Arabic: the OpenAI Whisper/gpt-4o transcribe family covers Arabic and Bengali; Bengali accuracy is noticeably weaker than Arabic (OpenAI states accuracy varies by language; whisper-1 supports 98 languages). Not verified per-language in docs fetched."
+  },
+  {
+    "key": "stt_vendor1_usd_per_min",
+    "value": 0.003,
+    "unit": "USD per audio minute",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "OpenAI page: gpt-4o-mini-transcribe estimated $0.003/min (gpt-4o-transcribe and Whisper $0.006/min)."
+  },
+  {
+    "key": "stt_vendor2_name",
+    "value": "Deepgram Nova-3 (pre-recorded, multilingual)",
+    "unit": "text",
+    "source_url": "https://deepgram.com/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Deepgram language docs confirm Nova-3 supports both Arabic (ar, ar-AE) and Bengali (bn) in its multilingual/monolingual lists. Google Cloud Speech-to-Text standard is $0.016/min (supports both) as a pricier alternative."
+  },
+  {
+    "key": "stt_vendor2_usd_per_min",
+    "value": 0.0052,
+    "unit": "USD per audio minute",
+    "source_url": "https://deepgram.com/pricing",
+    "checked": "2026-12-03",
+    "confidence": "high",
+    "note": "Deepgram Nova-3 pay-as-you-go pre-recorded: $0.0043/min monolingual, $0.0052/min multilingual (use multilingual for Bengali/Arabic); streaming $0.0058/min multilingual. Google Cloud STT Standard: $0.016/min first 500K min/month (https://cloud.google.com/speech-to-text/pricing)."
+  },
+  {
+    "key": "tts_vendor1_name",
+    "value": "Google Cloud Text-to-Speech (WaveNet; Bengali bn-IN and Arabic ar-XA)",
+    "unit": "text",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Both languages have Standard, WaveNet and Chirp 3: HD voices (no Neural2). Per-1M-char list: Standard/WaveNet $4, Neural2 $16, Chirp 3 HD $30, Studio $160. Per-minute uses ~900 chars per spoken minute: Standard/WaveNet $4/M = $0.0036/min; Chirp 3 HD $30/M = $0.027/min. Free monthly allowance applies. Medium: page parse showed WaveNet and Standard on the same SKU/price."
+  },
+  {
+    "key": "tts_vendor1_usd_per_min",
+    "value": 0.0036,
+    "unit": "USD per spoken minute",
+    "source_url": "https://cloud.google.com/text-to-speech/pricing",
+    "checked": "2026-12-03",
+    "confidence": "medium",
+    "note": "Computed: $4 per 1M chars x 900 chars/min = $0.0036/min (WaveNet). Premium Chirp 3 HD voices: $0.027/min. Assumption: ~900 characters per spoken minute (brief-given)."
+  },
+  {
+    "key": "tts_vendor2_name",
+    "value": "OpenAI gpt-4o-mini-tts",
+    "unit": "text",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-03",
+    "confidence": "low",
+    "note": "Arabic is supported by OpenAI TTS voices; Bengali is not a documented supported TTS language (voices are tuned for English; multilingual quality varies). Alternatives per spoken minute at 900 chars/min: Amazon Polly Neural $16/M = $0.0144 (Arabic yes, Bengali NO per Polly language list) ; ElevenLabs Flash/Turbo $0.04/1K chars = $0.036, Multilingual v2/v3 $0.08/1K = $0.072 (https://elevenlabs.io/pricing/api)."
+  },
+  {
+    "key": "tts_vendor2_usd_per_min",
+    "value": 0.015,
+    "unit": "USD per spoken minute",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-03",
+    "confidence": "low",
+    "note": "assumption: OpenAI's pricing page lists gpt-4o-mini-tts at $0.60/M text-in and $12/M audio-out tokens but gives no per-minute figure; $0.015/min is OpenAI's previously published estimate for this model and is consistent with ~1,250 audio tokens/min. Not shown in the fetched page."
+  },
+  {
+    "key": "realtime_voice_option_note",
+    "value": "A realtime speech-to-speech API is relevant only for a hands-free voice mode, not the core text Q&A. OpenAI gpt-realtime audio tokens: $32/M in, $64/M out (gpt-realtime-mini $10/$20) - roughly $0.05-$0.30 per conversation minute depending on talk ratio (assumption: ~600 input and ~600-1,200 output audio tokens/min -> about $0.04 in + $0.08 out with gpt-realtime-mini scale lower). ElevenLabs realtime speech-to-speech/Speech Engine: $0.08 per connected minute PLUS LLM tokens. Cheaper and more controllable for IQRA: STT ($0.003-0.005/min) + Claude + TTS ($0.004-0.015/min) pipeline = ~$0.01-0.03/min before LLM cost, and keeps Claude for religious-answer quality. Realtime models are not Claude, so scholarly-answer behaviour would change.",
+    "unit": "text",
+    "source_url": "https://developers.openai.com/api/docs/pricing",
+    "checked": "2026-12-03",
+    "confidence": "low",
+    "note": "assumption: per-minute figures derived from per-token prices and an assumed audio-token rate (OpenAI page gives no per-minute estimate for realtime); ElevenLabs $0.08/min from elevenlabs.io/pricing/api (medium)."
+  }
+]

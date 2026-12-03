@@ -1,0 +1,224 @@
+[
+ {
+  "key": "cit_rate",
+  "value": 0.17,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Flat 17% on chargeable income (local and foreign companies)."
+ },
+ {
+  "key": "startup_exemption_tier1_cap_sgd",
+  "value": 100000,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Start-up exemption: first S$100,000 of normal chargeable income."
+ },
+ {
+  "key": "startup_exemption_tier1_pct",
+  "value": 0.75,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "75% of first S$100,000 exempt."
+ },
+ {
+  "key": "startup_exemption_tier2_cap_sgd",
+  "value": 100000,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Next S$100,000."
+ },
+ {
+  "key": "startup_exemption_tier2_pct",
+  "value": 0.5,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "50% of next S$100,000 exempt; max exemption S$125,000 per YA (tax on first S$200k of chargeable income = S$75,000 x 17% = S$12,750)."
+ },
+ {
+  "key": "startup_exemption_years",
+  "value": 3,
+  "unit": "years",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "First 3 consecutive YAs from incorporation (YA2027, YA2028, YA2029 if first YA is 2027)."
+ },
+ {
+  "key": "startup_exemption_conditions",
+  "value": "Incorporated in Singapore and tax resident for that YA; share capital held directly by no more than 20 shareholders throughout the basis period; either all shareholders are individuals or at least one individual holds at least 10% of issued ordinary shares. Excluded: investment holding companies and companies undertaking property development for sale/investment. Foreign companies/SG branches do not qualify.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Company must still file Form C-S/C-S (Lite)/C. Confirm Vantward's shareholder structure meets the individual-10% test (if held via a holding company only, it fails)."
+ },
+ {
+  "key": "partial_exemption_tier1_cap_sgd",
+  "value": 10000,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Partial tax exemption (from 4th YA, or if start-up exemption not claimed): first S$10,000."
+ },
+ {
+  "key": "partial_exemption_tier1_pct",
+  "value": 0.75,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "75% exempt."
+ },
+ {
+  "key": "partial_exemption_tier2_cap_sgd",
+  "value": 190000,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Next S$190,000."
+ },
+ {
+  "key": "partial_exemption_tier2_pct",
+  "value": 0.5,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "50% exempt; max exemption S$102,500 per YA."
+ },
+ {
+  "key": "cit_rebate_ya2027",
+  "value": 0,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "No CIT rebate announced for YA2027 in Budget 2026 per IRAS and singaporebudget.gov.sg pages checked (absence of mention; a later announcement cannot be fully excluded). For reference, YA2026 rebate was raised to 50% of tax payable with S$2,000 cash grant and S$40,000 combined cap (originally 40%/S$30,000 cap/S$1,500 minimum) - not relevant to Vantward's first YA2027. Budget 2026 original: https://singaporebudget.gov.sg/budget-speech/budget-statement/b-advance-our-refreshed-economic-strategy"
+ },
+ {
+  "key": "cit_rebate_cap_sgd_ya2027",
+  "value": 0,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/corporate-income-tax-rate-rebates-and-tax-exemption-schemes",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "No YA2027 rebate announced, so cap 0. (YA2026: S$40,000 combined cap.)"
+ },
+ {
+  "key": "first_ya_rule",
+  "value": "Basis period for a YA is the financial year ending in the preceding calendar year. First YA is the YA relating to the basis period in which the company is incorporated. Company incorporated Feb 2026 with a 31 Dec FYE: first accounts 'Feb 2026 to 31 Dec 2026' = basis period for YA2027 (first YA 2027), then YA2028, YA2029 for the 3-year start-up exemption. If first accounts instead run >12 months (e.g. to Feb 2027), profit is split: incorporation to 31 Dec 2026 = YA2027, remainder = YA2028 (first YA still 2027). A first FY that ends within calendar 2026 (e.g. 30 Nov 2026) is also YA2027.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/basics-of-corporate-income-tax/basic-guide-to-corporate-income-tax-for-companies",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IRAS examples: incorporated 1 Jul 2023 FYE 31 Dec -> first YA 2024; incorporated 1 Jul 2023 FYE 30 Jun (12-month accounts to 30 Jun 2024) -> first YA 2025. Vantward's actual FYE not known to the research; YA2027 presumed for a Dec FYE. "
+ },
+ {
+  "key": "loss_carry_forward",
+  "value": true,
+  "unit": "boolean",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/income-deductions-for-companies/claiming-reliefs/loss-carry-back-relief",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Unabsorbed trade losses and capital allowances can be carried forward against future income, subject to the shareholding test (generally 50% of ordinary shareholders unchanged) and same-business test; no time limit under current rules (assumption: no expiry, from general IRAS rules; IRAS page checked states conditions but not a limit). Losses must be set off against current profit before start-up exemption is applied."
+ },
+ {
+  "key": "gst_rate",
+  "value": 0.09,
+  "unit": "decimal",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/basics-of-gst/current-gst-rates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Singapore GST is 9% (since 1 Jan 2024)."
+ },
+ {
+  "key": "gst_registration_threshold_sgd",
+  "value": 1000000,
+  "unit": "SGD",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/gst-registration-deregistration/do-i-need-to-register-for-gst",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Compulsory registration if taxable turnover exceeds S$1M."
+ },
+ {
+  "key": "gst_threshold_note",
+  "value": "Retrospective test: taxable turnover for the calendar year (1 Jan-31 Dec) exceeds S$1M -> apply within 1-30 Jan of next year, registered from 1 Mar. Prospective test: reasonably expected to exceed S$1M in next 12 months -> apply within 30 days of forecast; for forecasts on/after 1 Jul 2025, effective 2 months after the forecast. Taxable turnover includes standard-rated AND zero-rated supplies (e.g. international services/exports); excludes exempt and out-of-scope supplies and sales of capital assets.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/gst-registration-deregistration/do-i-need-to-register-for-gst",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Per IRAS page text."
+ },
+ {
+  "key": "gst_store_proceeds_treatment",
+  "value": "Remote services supplied by a Singapore developer to an electronic marketplace operator (EMO): IRAS e-Commerce guidance says standard-rate if supplied to a local EMO, zero-rate (s21(3) international services) if supplied to an overseas EMO. Apple Distribution International (Ireland) is overseas; Google Asia Pacific Pte Ltd is a Singapore entity, so treatment depends on which Google contracting entity and whether the OVR/EMO election applies (under an approved EMO election the local supplier is treated as supplying the EMO, and the EMO supplies the end customer and accounts for GST). In either case, standard-rated and zero-rated supplies both count as taxable turnover, so store proceeds would count toward the S$1M threshold; supplies that are out-of-scope (not made in Singapore) would not. Confirm per-contract with IRAS/tax agent.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/specific-business-sectors/e-commerce",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: IRAS pages found do not name Apple/Google; conclusion derived from IRAS general rules on EMOs, international services and taxable turnover (https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/gst-registration-deregistration/do-i-need-to-register-for-gst). Not tax advice; Vantward is not GST registered so there is no invoicing impact until threshold is crossed."
+ },
+ {
+  "key": "gst_ovr_marketplace",
+  "value": "Confirmed in principle: under the OVR regime an EMO (local or overseas) supplying B2C remote services on behalf of overseas suppliers to customers in Singapore may be regarded as the supplier, must register for GST and charge GST. EMOs may also elect (with Comptroller approval and supplier agreement) to account for GST on B2C remote services of local suppliers. OVR registration thresholds for overseas suppliers/marketplaces: global turnover > S$1M and B2C remote supplies to Singapore > S$100,000. Apple and Google as app-store operators are the expected deemed suppliers, but IRAS pages do not name them.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/specific-business-sectors/e-commerce",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Rule confirmed from IRAS e-Commerce page; application to Apple/Google is an inference (they are the obvious EMOs). Consumer-facing GST on app-store purchases in Singapore is therefore normally collected by the store, not by Vantward."
+ },
+ {
+  "key": "gst_api_overseas_b2b",
+  "value": "Services supplied under contract to an overseas business customer who is outside Singapore and directly benefits from the service, and not in connection with land/goods in Singapore, can be zero-rated as international services under s21(3)(j). Conditions: contract with the overseas person, customer outside Singapore when service performed, not media sales (s21(3)(u) separate). Applies only once GST-registered; zero-rated supplies still count toward the S$1M threshold. Overseas B2B API buyers with Singapore-resident users or Singapore business customers would be standard-rated at 9%.",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/goods-services-tax-(gst)/charging-gst-(output-tax)/when-to-charge-0-gst-(zero-rate)/providing-international-services",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IRAS 'Providing International Services' page; whether a SaaS/API supply qualifies depends on facts (customer belongs outside Singapore, directly benefits there). Stripe web subscriptions to overseas consumers: B2C remote services to non-Singapore consumers are generally outside the SG GST net (not charged), but Singapore consumers would be standard-rated once Vantward registers (assumption: not separately verified on IRAS)."
+ },
+ {
+  "key": "withholding_tax_service_fees",
+  "value": "Payments to non-residents who perform services wholly outside Singapore are not subject to Singapore withholding tax (IRAS: 'Withholding tax is therefore not applicable' where the non-resident performs the services outside Singapore; for mixed locations only the Singapore-performed part is subject; non-resident professional income attributable to services wholly outside Singapore is not taxed in Singapore). So fees to Bangladesh-based contractors/companies for work done in Bangladesh do not trigger WHT. Employment: salaries to staff working wholly outside Singapore are not Singapore-source income and do not need WHT; Bangladesh employees would typically be local employees of the Bangladesh arm or contractors. Payments for services performed in Singapore, royalties, or rent of movable property to non-residents can attract WHT (rates per IRAS types-of-payment page).",
+  "unit": "text",
+  "source_url": "https://www.iras.gov.sg/taxes/withholding-tax/payments-to-non-resident-company/payments-that-are-not-subject-to-withholding-tax",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Based on IRAS pages on payments not subject to WHT and on non-resident professionals. Employment-income source rules for work done wholly overseas were not found as a single page (assumption: general source rule, income sourced where employment is exercised)."
+ },
+ {
+  "key": "cpf_foreign_employee",
+  "value": false,
+  "unit": "boolean",
+  "source_url": "https://www.cpf.gov.sg/service/article/if-my-foreign-employees-request-to-contribute-to-cpf-can-i-make-cpf-contributions-for-them",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "CPF applies only to Singapore Citizens and PRs. Foreign employees (including non-residents working outside Singapore, e.g. in Bangladesh) have no CPF obligation. Also relevant: the YA2026 CIT cash grant required CPF paid for at least one SG citizen/PR employee (not a director-shareholder)."
+ },
+ {
+  "key": "annual_filing_costs_sgd",
+  "value": {
+   "low": 1500,
+   "high": 4500,
+   "acra_annual_return_fee": 60,
+   "corporate_secretary": "approx 300-800",
+   "accounting_and_tax_filing_form_cs": "approx 1000-3500 (range driven by transaction volume, audit exemption for small company)"
+  },
+  "unit": "SGD per year",
+  "source_url": "https://www.acra.gov.sg/manage/companies/service-transaction-fees/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: ACRA annual return fee S$60 is from ACRA (high confidence); corporate secretary and accounting/tax-filing ranges are typical market quotes, not from a primary source. Small companies (revenue <= S$10M, etc.) may be audit-exempt; ECI filing waived if annual revenue <= S$5M and ECI is nil. Late AR filing penalty up to S$600."
+ }
+]

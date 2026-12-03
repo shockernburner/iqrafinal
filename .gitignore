@@ -47,3 +47,8 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# GTM book build
+outputs/gtm-book/.venv/
+__pycache__/
+.pytest_cache/

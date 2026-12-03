@@ -1,0 +1,1064 @@
+[
+ {
+  "key": "muslim_pop_m_id",
+  "value": 239,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pew 2020 count (Pew states ~239-240m; 87.0% of 274.81m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_id",
+  "value": 0.7278,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/idn/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_id",
+  "value": 17659.8,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/idn/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_id",
+  "value": 0.2111,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/indonesia",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_id",
+  "value": 0.25,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_id",
+  "value": 1.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_id",
+  "value": "other: Indonesian (English for urban)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_pk",
+  "value": 227,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pew 2020 count (96.5% of 235m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_pk",
+  "value": 0.5725,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/pak/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_pk",
+  "value": 6573.4,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/pak/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_pk",
+  "value": 0.0958,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/pakistan",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_pk",
+  "value": 0.15,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_pk",
+  "value": 0.8,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_pk",
+  "value": "other: Urdu (English for urban)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_bd",
+  "value": 151,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pew 2020 count (91.1% of 166.3m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_bd",
+  "value": 0.5342,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/bgd/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_bd",
+  "value": 10153.7,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/bgd/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_bd",
+  "value": 0.0769,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/bangladesh",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_bd",
+  "value": 0.12,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_bd",
+  "value": 0.7,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_bd",
+  "value": "Bengali",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_eg",
+  "value": 104.1,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived: Pew 2020 95.2% x 109.32m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_eg",
+  "value": 0.7465,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/egy/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_eg",
+  "value": 20204.0,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/egy/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_eg",
+  "value": 0.1654,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/egypt",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_eg",
+  "value": 0.2,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_eg",
+  "value": 0.9,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_eg",
+  "value": "Arabic",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_tr",
+  "value": 83.6,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived: Pew 2020 97.1% x 86.09m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_tr",
+  "value": 0.8977,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/tur/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2025), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_tr",
+  "value": 45288.5,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/tur/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_tr",
+  "value": 0.2157,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/turkey",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_tr",
+  "value": 0.3,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_tr",
+  "value": 1.5,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_tr",
+  "value": "other: Turkish (English for urban)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_my",
+  "value": 21.7,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 64.1% x 33.89m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_my",
+  "value": 0.9802,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/mys/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_my",
+  "value": 41497.7,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/mys/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_my",
+  "value": 0.3444,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/malaysia",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_my",
+  "value": 0.4,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_my",
+  "value": 2.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_my",
+  "value": "other: Malay (English widely used)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_sa",
+  "value": 28.7,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 92.7% x 30.99m (2020; Pew population base looks citizen-weighted, understates residents). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_sa",
+  "value": 1.0,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/sau/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_sa",
+  "value": 73783.6,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/sau/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_sa",
+  "value": 0.3938,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/saudi-arabia",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_sa",
+  "value": 0.8,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_sa",
+  "value": 3.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_sa",
+  "value": "Arabic",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_ae",
+  "value": 6.9,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 72.9% x 9.45m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_ae",
+  "value": 1.0,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/are/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_ae",
+  "value": 79343.8,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/are/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2024."
+ },
+ {
+  "key": "ios_share_ae",
+  "value": 0.1794,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/united-arab-emirates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_ae",
+  "value": 1.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_ae",
+  "value": 3.5,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_ae",
+  "value": "Arabic (English widely used)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_ng",
+  "value": 120,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pew 2020 count (56.1% of 214m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_ng",
+  "value": 0.4121,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/nga/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_ng",
+  "value": 9531.6,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/nga/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_ng",
+  "value": 0.1394,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/nigeria",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_ng",
+  "value": 0.15,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_ng",
+  "value": 0.8,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_ng",
+  "value": "English",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_gb",
+  "value": 4.31,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 6.4% x 67.35m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_gb",
+  "value": 0.9547,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/gbr/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_gb",
+  "value": 64606.5,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/gbr/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_gb",
+  "value": 0.5143,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/united-kingdom",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_gb",
+  "value": 1.2,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_gb",
+  "value": 4.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_gb",
+  "value": "English",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_us",
+  "value": 4.07,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 1.2% x 339.44m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_us",
+  "value": 0.9469,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/usa/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_us",
+  "value": 90026.5,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/usa/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_us",
+  "value": 0.567,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/united-states-of-america",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_us",
+  "value": 1.8,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_us",
+  "value": 6.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_us",
+  "value": "English",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_de",
+  "value": 5.44,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 6.5% x 83.63m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_de",
+  "value": 0.935,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/deu/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_de",
+  "value": 75406.7,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/deu/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_de",
+  "value": 0.3093,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/germany",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_de",
+  "value": 1.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_de",
+  "value": 3.5,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_de",
+  "value": "other: German (English/Arabic for diaspora)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_fr",
+  "value": 6.0,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 9.1% x 65.91m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_fr",
+  "value": 0.8865,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/fra/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_fr",
+  "value": 63975.4,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/fra/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_fr",
+  "value": 0.3461,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/france",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_fr",
+  "value": 0.9,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_fr",
+  "value": 3.2,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_fr",
+  "value": "other: French (Arabic/English for diaspora)",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_ca",
+  "value": 1.87,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 4.9% x 38.17m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_ca",
+  "value": 0.9435,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/can/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_ca",
+  "value": 66745.8,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/can/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_ca",
+  "value": 0.6475,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/canada",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_ca",
+  "value": 1.2,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_ca",
+  "value": 4.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_ca",
+  "value": "English",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "muslim_pop_m_sg",
+  "value": 0.9,
+  "unit": "millions (2020)",
+  "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived from Pew appendix B: 16.1% x 5.62m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+ },
+ {
+  "key": "smartphone_pen_sg",
+  "value": 0.9438,
+  "unit": "share of population",
+  "source_url": "https://api.worldbank.org/v2/country/sgp/indicator/IT.NET.USER.ZS?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Measure is ITU individuals using the Internet (World Bank IT.NET.USER.ZS, 2024), a proxy for mobile internet/smartphone reach, NOT a smartphone-ownership count; mostly mobile-based in these markets."
+ },
+ {
+  "key": "gdp_ppp_pc_sg",
+  "value": 163354.0,
+  "unit": "USD, current international $ (PPP)",
+  "source_url": "https://api.worldbank.org/v2/country/sgp/indicator/NY.GDP.PCAP.PP.CD?format=json&mrnev=1",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "World Bank NY.GDP.PCAP.PP.CD, year 2025."
+ },
+ {
+  "key": "ios_share_sg",
+  "value": 0.5161,
+  "unit": "share of mobile OS",
+  "source_url": "https://gs.statcounter.com/os-market-share/mobile/singapore",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "StatCounter, November 2026, mobile only."
+ },
+ {
+  "key": "cpi_android_sg",
+  "value": 1.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no country-level CPI published in a primary report found. Scaled from Singular Q4 2025 global Android CPI $0.66 using the report's tier descriptions (US highest; Tier 1 West and Gulf mid; Tier 2 East/rest-of-world cheap). Treat as +/-50%."
+ },
+ {
+  "key": "cpi_ios_sg",
+  "value": 4.0,
+  "unit": "USD per install",
+  "source_url": "https://www.singular.net/quarterly-report-2026-q1/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: scaled from Singular Q4 2025 global iOS CPI $3.83 by tier (see cpi_android note). No country figure from AppsFlyer/Adjust/Liftoff retrievable. Treat as +/-50%."
+ },
+ {
+  "key": "primary_language_sg",
+  "value": "English",
+  "unit": "text",
+  "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+ },
+ {
+  "key": "conv_install_to_paid_d35",
+  "value": 0.02,
+  "unit": "share of downloads",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "RevenueCat State of Subscription Apps 2026: global median download-to-paid within 35 days = 2.0%."
+ },
+ {
+  "key": "conv_hard_paywall",
+  "value": 0.107,
+  "unit": "share of downloads",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "RevenueCat SoSA 2026: hard paywall median D35 10.7% (top quartile >20%). RevenueCat blog calls the same figure trial-to-paid in body text; metric label ambiguous."
+ },
+ {
+  "key": "conv_freemium",
+  "value": 0.021,
+  "unit": "share of downloads",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "RevenueCat SoSA 2026: freemium median D35 2.1% (top quartile >4.5%). Education iOS D35 3.1%."
+ },
+ {
+  "key": "monthly_churn_benchmark",
+  "value": 0.19,
+  "unit": "avg monthly churn, derived",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Derived, not published: RevenueCat SoSA 2026 monthly plans retained 8% after 12 months (2025 cohort) => implied avg monthly churn 1-0.08^(1/12)=19%. First renewal median 53-61% (Social & Lifestyle 42%), so churn is front-loaded. AI apps 6.1% 12-month monthly retention vs 9.5% non-AI. Yearly Y1 retention ~27-28%."
+ },
+ {
+  "key": "annual_plan_share_benchmark",
+  "value": 0.34,
+  "unit": "share of subscriptions",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "RevenueCat SoSA 2026 plan mix: 34% yearly, 42% monthly; MEA lowest at 19%, North America 40%; AI apps ~24% yearly. Page has internal inconsistencies (non-AI 41.8%)."
+ },
+ {
+  "key": "refund_rate_benchmark",
+  "value": 0.035,
+  "unit": "share of revenue/subscriptions",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "RevenueCat SoSA 2026: category medians cluster 3-5%; hard paywall 2.5%, freemium 2.9%, AI apps 4.2%, IN/SEA 7.7% (highest), North America 3.4%. 0.035 is midpoint, no single global median published."
+ },
+ {
+  "key": "ramadan_2027_start",
+  "value": "2027-02-08",
+  "unit": "ISO date",
+  "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Umm al-Qura projection Monday 8 Feb 2027 (Gulf News/Khaleej Times). Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+ },
+ {
+  "key": "ramadan_2027_end",
+  "value": "2027-03-08",
+  "unit": "ISO date",
+  "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Last day of Ramadan assuming 29-day month; 9 Mar if 30 days. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+ },
+ {
+  "key": "eid_al_fitr_2027",
+  "value": "2027-03-09",
+  "unit": "ISO date",
+  "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Projected Tuesday 9 Mar; UAE forecasts allow 10 Mar. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+ },
+ {
+  "key": "eid_al_adha_2027",
+  "value": "2027-05-16",
+  "unit": "ISO date",
+  "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Projected Sunday 16 May (Arafah 15 May); may be 17 May. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+ },
+ {
+  "key": "islamic_new_year_2027",
+  "value": "2027-06-06",
+  "unit": "ISO date",
+  "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "1 Muharram 1449 projected Sunday 6 Jun; 7 Jun if Dhul Hijjah has 30 days. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+ },
+ {
+  "key": "competitor_prices",
+  "value": "Muslim Pro Premium US $12.99/mo, $34.99/yr (App Store listing; listing also shows many legacy tiers, e.g. $3.99/mo) | Hallow US $9.99/mo, $69.99/yr | Tarteel Premium US App Store $12.99/mo, $99/yr (listing also shows $19.99/mo, $239.99/yr; AU $19.99/$179.99) | Sabr AI Pro $6.99 and $44.99 tiers | Allah Speak: Quran Chat $9.99/mo, $49.99/yr | Quran Chat (AI) unlimited $9.99/mo, $3.99/wk",
+  "unit": "text",
+  "source_url": "https://apps.apple.com/us/app/muslim-pro-quran-prayer-times/id388389451",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "App Store/help-center prices as retrieved 2026-12-03; prices vary by country. Links: Hallow https://help.hallow.com/en/articles/2880438-how-much-does-the-subscription-cost ; Tarteel https://apps.apple.com/us/app/-/id1391009396 ; Sabr AI https://apps.apple.com/app/id6759244601 ; Allah Speak https://apps.apple.com/app/id6745529013 ; Quran Chat https://apps.apple.com/app/id6473773084. Islamic AI chat apps cluster $5-10/mo, $30-70/yr, often weekly plans ($3.99-6.99). Pray.com not retrieved."
+ },
+ {
+  "key": "islamic_app_category_note",
+  "value": "Muslim Pro iOS listing shows ~602K ratings (4.7); category leaders price $35-100/yr; AI chat entrants use weekly plans and hard paywalls. No cited Ramadan install-uplift % found.",
+  "unit": "text",
+  "source_url": "https://apps.apple.com/us/app/muslim-pro-quran-prayer-times/id388389451",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no primary source for Muslim Pro install base or Ramadan uplift retrieved (App Store gives rating count only). Plan Ramadan 2027 (8 Feb) as a seasonal peak but do not model a specific % uplift without Sensor Tower/Appfigures data."
+ }
+]
