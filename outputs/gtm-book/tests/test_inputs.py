@@ -67,3 +67,23 @@ def test_collision_rejected(tmp_path):
     with pytest.raises(ValueError):
         merge(a, a, overrides=set())
     assert merge(a, a, overrides={"x"})
+
+
+def test_research_labels_are_plain_english():
+    from build.inputs import COUNTRIES, _family
+    for i in load_inputs():
+        if i.kind != "sourced":
+            continue
+        assert i.label != " ".join(i.key.split("_")).capitalize(), i.key
+        assert i.label.lower() != " ".join(i.key.split("_")), i.key
+        fam, iso = _family(i.key)
+        if fam:
+            assert f"({iso.upper()})" in i.label and COUNTRIES[iso] in i.label, i.key
+
+
+def test_unknown_research_key_raises():
+    from build.inputs import _group, _label
+    with pytest.raises(ValueError, match="mystery_key"):
+        _group("mystery_key")
+    with pytest.raises(ValueError, match="mystery_key"):
+        _label("mystery_key")

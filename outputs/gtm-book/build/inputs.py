@@ -91,44 +91,178 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'w_ppp': ('Country score weight: purchasing power', 'Countries'),
  'w_inv_cpi': ('Country score weight: low ad cost', 'Countries')}
 
-_EXACT = {
-    "usd_sgd": ("US dollar to Singapore dollar rate", "Banking"),
-    "usd_bdt": ("US dollar to Bangladeshi taka rate", "Banking"),
-    "implied_storage_gib": ("Database size implied by the Replit bill", "Hosting"),
-    "tokenizer_factor_5x": ("Token inflation of Claude 5.x tokenizer", "AI"),
-    "eor_bd_monthly_fee_usd": ("Employer-of-record fee in Bangladesh per employee", "Team"),
-    "price_grid_rule": ("Store price-grid rule", "Stores & payments"),
+COUNTRIES = {
+    "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",
+    "sa": "Saudi Arabia", "ae": "United Arab Emirates", "ng": "Nigeria", "gb": "United Kingdom",
+    "us": "United States", "de": "Germany", "fr": "France", "ca": "Canada", "sg": "Singapore",
 }
-_PREFIX = [
-    ("anthropic_", "AI"), ("bedrock_", "AI"), ("replit_ai", "AI"), ("image_input", "Voice & attachments"),
-    ("pdf_", "Voice & attachments"), ("stt_", "Voice & attachments"), ("tts_", "Voice & attachments"),
-    ("realtime_", "Voice & attachments"), ("replit_", "Hosting"), ("aws_", "Hosting"), ("resend_", "Hosting"),
-    ("sg_", "Banking"), ("wise_", "Banking"), ("bd_", "Banking"), ("apple_", "Stores & payments"),
-    ("google_", "Stores & payments"), ("store_", "Stores & payments"), ("vat_", "Stores & payments"),
-    ("revenuecat_", "Stores & payments"), ("stripe_", "Stores & payments"), ("us_external", "Stores & payments"),
-    ("muslim_pop", "Countries"), ("smartphone_", "Countries"), ("gdp_", "Countries"), ("ios_share", "Countries"),
-    ("cpi_", "Countries"), ("primary_language", "Countries"), ("conv_", "Marketing"), ("monthly_churn", "Marketing"),
-    ("annual_plan", "Marketing"), ("refund_", "Marketing"), ("competitor", "Marketing"), ("islamic_", "Marketing"),
-    ("ramadan", "Traffic"), ("eid_", "Traffic"),
-]
+# per-country families: key prefix -> (label template, sheet group)
+_FAMILIES = {
+    "muslim_pop_m": ("Muslim population, millions", "Countries"),
+    "smartphone_pen": ("Smartphone reach (share of people)", "Countries"),
+    "gdp_ppp_pc": ("GDP per person (PPP, USD)", "Countries"),
+    "ios_share": ("iOS share of phones", "Countries"),
+    "cpi_android": ("Cost per install, Android (USD)", "Countries"),
+    "cpi_ios": ("Cost per install, iOS (USD)", "Countries"),
+    "primary_language": ("Main language IQRA would serve", "Countries"),
+    "store_collects_vat": ("App stores collect VAT/GST for us", "Stores & payments"),
+    "vat_rate": ("VAT/GST rate on digital services", "Stores & payments"),
+}
+# every other research key: (plain-English label, sheet group)
+_EXACT = {
+    "ramadan_2027_start": ("Ramadan 2027 start date", "Traffic"),
+    "ramadan_2027_end": ("Ramadan 2027 end date", "Traffic"),
+    "eid_al_fitr_2027": ("Eid al-Fitr 2027 date", "Traffic"),
+    "eid_al_adha_2027": ("Eid al-Adha 2027 date", "Traffic"),
+    "islamic_new_year_2027": ("Islamic New Year 2027 date", "Traffic"),
+    "anthropic_sonnet55_in": ("Sonnet 5.5 input price (Anthropic API)", "AI"),
+    "anthropic_sonnet55_out": ("Sonnet 5.5 output price (Anthropic API)", "AI"),
+    "anthropic_sonnet55_cache_read": ("Sonnet 5.5 cached-input read price", "AI"),
+    "anthropic_sonnet55_cache_write": ("Sonnet 5.5 cache write price", "AI"),
+    "anthropic_haiku55_in": ("Haiku 5.5 input price (Anthropic API)", "AI"),
+    "anthropic_haiku55_out": ("Haiku 5.5 output price (Anthropic API)", "AI"),
+    "anthropic_haiku55_cache_read": ("Haiku 5.5 cached-input read price", "AI"),
+    "anthropic_haiku55_cache_write": ("Haiku 5.5 cache write price", "AI"),
+    "anthropic_haiku45_in": ("Haiku 4.5 input price (Anthropic API)", "AI"),
+    "anthropic_haiku45_out": ("Haiku 4.5 output price (Anthropic API)", "AI"),
+    "tokenizer_factor_5x": ("Extra tokens used by the Claude 5 tokenizer", "AI"),
+    "bedrock_sonnet55_in": ("Sonnet 5.5 input price on AWS Bedrock", "AI"),
+    "bedrock_sonnet55_out": ("Sonnet 5.5 output price on AWS Bedrock", "AI"),
+    "bedrock_haiku55_in": ("Haiku 5.5 input price on AWS Bedrock", "AI"),
+    "bedrock_haiku55_out": ("Haiku 5.5 output price on AWS Bedrock", "AI"),
+    "replit_ai_billing_note": ("How Replit bills AI usage", "AI"),
+    "image_input_tokens_rule": ("How many tokens an image costs", "Voice & attachments"),
+    "pdf_input_tokens_per_page": ("Tokens per PDF page", "Voice & attachments"),
+    "stt_vendor1_name": ("Speech-to-text option 1", "Voice & attachments"),
+    "stt_vendor1_usd_per_min": ("Speech-to-text option 1 price per minute", "Voice & attachments"),
+    "stt_vendor2_name": ("Speech-to-text option 2", "Voice & attachments"),
+    "stt_vendor2_usd_per_min": ("Speech-to-text option 2 price per minute", "Voice & attachments"),
+    "tts_vendor1_name": ("Text-to-speech option 1", "Voice & attachments"),
+    "tts_vendor1_usd_per_min": ("Text-to-speech option 1 price per minute", "Voice & attachments"),
+    "tts_vendor2_name": ("Text-to-speech option 2", "Voice & attachments"),
+    "tts_vendor2_usd_per_min": ("Text-to-speech option 2 price per minute", "Voice & attachments"),
+    "realtime_voice_option_note": ("Note on a realtime voice option", "Voice & attachments"),
+    "replit_core_monthly": ("Replit Core plan, monthly billing", "Hosting"),
+    "replit_core_annual_monthly": ("Replit Core plan, per month on annual billing", "Hosting"),
+    "replit_pro_monthly": ("Replit Pro plan, per month", "Hosting"),
+    "replit_autoscale_base_fee": ("Replit Autoscale base fee per month", "Hosting"),
+    "replit_compute_unit_price_per_million": ("Replit price per million compute units", "Hosting"),
+    "replit_request_price_per_million": ("Replit price per million requests", "Hosting"),
+    "replit_reserved_vm_1vcpu_4gb_monthly": ("Replit reserved server, 1 vCPU / 4 GB, per month", "Hosting"),
+    "replit_reserved_vm_2vcpu_8gb_monthly": ("Replit reserved server, 2 vCPU / 8 GB, per month", "Hosting"),
+    "replit_pg_compute_per_hour": ("Replit database compute price per hour", "Hosting"),
+    "replit_pg_storage_per_gib_month": ("Replit database storage per GiB per month", "Hosting"),
+    "replit_object_storage_per_gib_month": ("Replit file storage per GiB per month", "Hosting"),
+    "replit_egress_per_gib": ("Replit data transfer out per GiB", "Hosting"),
+    "replit_storage_line_covers": ("What the Replit storage line covers", "Hosting"),
+    "implied_storage_gib": ("Database size implied by the Replit bill (GiB)", "Hosting"),
+    "aws_region": ("AWS region priced", "Hosting"),
+    "aws_apprunner_vcpu_hour": ("AWS App Runner price per vCPU-hour", "Hosting"),
+    "aws_apprunner_gb_hour": ("AWS App Runner price per GB-hour of memory", "Hosting"),
+    "aws_fargate_vcpu_hour": ("AWS Fargate price per vCPU-hour", "Hosting"),
+    "aws_fargate_gb_hour": ("AWS Fargate price per GB-hour of memory", "Hosting"),
+    "aws_rds_pg_db_t4g_medium_hour": ("AWS RDS PostgreSQL (t4g.medium) price per hour", "Hosting"),
+    "aws_rds_gp3_per_gb_month": ("AWS RDS storage per GB per month", "Hosting"),
+    "aws_aurora_serverless_acu_hour": ("AWS Aurora Serverless price per ACU-hour", "Hosting"),
+    "aws_aurora_storage_per_gb_month": ("AWS Aurora storage per GB per month", "Hosting"),
+    "aws_s3_standard_per_gb_month": ("AWS S3 Standard storage per GB per month", "Hosting"),
+    "aws_s3_glacier_ir_per_gb_month": ("AWS S3 Glacier Instant Retrieval per GB per month", "Hosting"),
+    "aws_egress_per_gb": ("AWS data transfer out per GB", "Hosting"),
+    "aws_activate_founders_credit_usd": ("AWS Activate Founders credit (USD)", "Hosting"),
+    "aws_activate_portfolio_credit_max_usd": ("AWS Activate Portfolio credit, maximum (USD)", "Hosting"),
+    "aws_activate_eligibility": ("AWS Activate eligibility rules", "Hosting"),
+    "aws_activate_credit_validity_months": ("AWS Activate credit validity (months)", "Hosting"),
+    "aws_bedrock_credit_eligible": ("AWS credits can pay for Bedrock", "Hosting"),
+    "resend_pro_monthly": ("Resend email Pro plan per month", "Hosting"),
+    "resend_free_emails_month": ("Resend free emails per month", "Hosting"),
+    "apple_payout_currency_note": ("Currency Apple pays out in", "Stores & payments"),
+    "google_payout_currency_note": ("Currency and timing of Google payouts", "Stores & payments"),
+    "apple_fee_small_business": ("Apple commission, Small Business Program", "Stores & payments"),
+    "apple_fee_standard": ("Apple commission, standard rate", "Stores & payments"),
+    "apple_fee_subscription_after_year1": ("Apple commission on subscriptions after year 1", "Stores & payments"),
+    "google_fee_subscription": ("Google Play commission on subscriptions", "Stores & payments"),
+    "google_fee_first_1m": ("Google Play commission on the first USD 1M", "Stores & payments"),
+    "apple_payout_lag_days": ("Days until Apple pays out", "Stores & payments"),
+    "google_payout_lag_days": ("Days until Google pays out", "Stores & payments"),
+    "price_grid_rule": ("Store price-grid rule", "Stores & payments"),
+    "revenuecat_free_threshold_usd": ("RevenueCat free until monthly revenue reaches (USD)", "Stores & payments"),
+    "revenuecat_fee_pct": ("RevenueCat fee (share of tracked revenue)", "Stores & payments"),
+    "stripe_fee_pct": ("Stripe card fee (percent)", "Stores & payments"),
+    "stripe_fee_fixed_usd": ("Stripe fixed fee per charge (USD)", "Stores & payments"),
+    "stripe_intl_card_extra_pct": ("Stripe extra fee on international cards (percent)", "Stores & payments"),
+    "stripe_fx_fee_pct": ("Stripe currency conversion fee (percent)", "Stores & payments"),
+    "us_external_link_allowed": ("US apps may link out to web checkout", "Stores & payments"),
+    "cit_rate": ("Singapore corporate income tax rate", "Tax"),
+    "startup_exemption_tier1_cap_sgd": ("Start-up exemption, first tier amount (SGD)", "Tax"),
+    "startup_exemption_tier1_pct": ("Start-up exemption, first tier share exempt", "Tax"),
+    "startup_exemption_tier2_cap_sgd": ("Start-up exemption, second tier amount (SGD)", "Tax"),
+    "startup_exemption_tier2_pct": ("Start-up exemption, second tier share exempt", "Tax"),
+    "startup_exemption_years": ("Start-up exemption, number of years", "Tax"),
+    "startup_exemption_conditions": ("Start-up exemption conditions", "Tax"),
+    "partial_exemption_tier1_cap_sgd": ("Partial exemption, first tier amount (SGD)", "Tax"),
+    "partial_exemption_tier1_pct": ("Partial exemption, first tier share exempt", "Tax"),
+    "partial_exemption_tier2_cap_sgd": ("Partial exemption, second tier amount (SGD)", "Tax"),
+    "partial_exemption_tier2_pct": ("Partial exemption, second tier share exempt", "Tax"),
+    "cit_rebate_ya2027": ("Corporate tax rebate for YA2027 (share)", "Tax"),
+    "cit_rebate_cap_sgd_ya2027": ("Corporate tax rebate cap for YA2027 (SGD)", "Tax"),
+    "first_ya_rule": ("Rule for the first year of assessment", "Tax"),
+    "loss_carry_forward": ("Tax losses can be carried forward", "Tax"),
+    "gst_rate": ("Singapore GST rate", "Tax"),
+    "gst_registration_threshold_sgd": ("Singapore GST registration threshold (SGD)", "Tax"),
+    "gst_threshold_note": ("How the GST threshold test works", "Tax"),
+    "gst_store_proceeds_treatment": ("GST treatment of app-store proceeds", "Tax"),
+    "gst_ovr_marketplace": ("GST under the overseas vendor registration marketplace rule", "Tax"),
+    "gst_api_overseas_b2b": ("GST on API sales to overseas businesses", "Tax"),
+    "withholding_tax_service_fees": ("Withholding tax on service fees to non-residents", "Tax"),
+    "cpf_foreign_employee": ("CPF applies to foreign employees", "Tax"),
+    "bd_income_tax_note": ("Bangladesh income tax note for a resident individual", "Tax"),
+    "bd_employer_registration_note": ("Bangladesh employer registration note", "Team"),
+    "usd_sgd": ("Singapore dollars per US dollar", "Banking"),
+    "usd_bdt": ("Bangladeshi taka per US dollar", "Banking"),
+    "sg_bank_inward_tt_fee_sgd": ("Singapore bank fee per incoming transfer (SGD)", "Banking"),
+    "sg_bank_fx_spread_pct": ("Singapore bank currency spread", "Banking"),
+    "sg_bank_business_account_monthly_fee_sgd": ("Singapore business account fee per month (SGD)", "Banking"),
+    "sg_to_bd_swift_fee_sgd": ("SWIFT transfer fee, Singapore to Bangladesh (SGD)", "Banking"),
+    "sg_to_bd_swift_agent_fee_usd": ("SWIFT intermediary bank fee (USD)", "Banking"),
+    "wise_sg_to_bd_fee_pct": ("Wise fee, Singapore to Bangladesh (percent)", "Banking"),
+    "wise_sg_to_bd_fixed_sgd": ("Wise fixed fee, Singapore to Bangladesh (SGD)", "Banking"),
+    "wise_business_supports_bdt_payout": ("Wise Business can pay out in taka", "Banking"),
+    "bd_inward_remittance_incentive_pct": ("Bangladesh inward remittance cash incentive", "Banking"),
+    "eor_bd_monthly_fee_usd": ("Employer-of-record fee in Bangladesh per employee per month (USD)", "Team"),
+    "conv_install_to_paid_d35": ("Install-to-paid conversion after 35 days, all apps", "Marketing"),
+    "conv_hard_paywall": ("Install-to-paid conversion, hard paywall apps", "Marketing"),
+    "conv_freemium": ("Install-to-paid conversion, freemium apps", "Marketing"),
+    "monthly_churn_benchmark": ("Benchmark monthly churn of subscribers", "Marketing"),
+    "annual_plan_share_benchmark": ("Benchmark share of subscribers on annual plans", "Marketing"),
+    "refund_rate_benchmark": ("Benchmark refund rate", "Marketing"),
+    "competitor_prices": ("Competitor subscription prices", "Marketing"),
+    "islamic_app_category_note": ("Note on the Islamic app category", "Marketing"),
+}
+
+
+def _family(key: str):
+    prefix, _, iso = key.rpartition("_")
+    if prefix in _FAMILIES and iso in COUNTRIES:
+        return _FAMILIES[prefix], iso
+    return None, None
 
 
 def _group(key: str) -> str:
     if key in _EXACT:
         return _EXACT[key][1]
-    for p, g in _PREFIX:
-        if key.startswith(p):
-            return g
-    return "Tax"  # remaining research keys are the Singapore tax / filing records
+    fam, _ = _family(key)
+    if fam:
+        return fam[1]
+    raise ValueError(f"no sheet group for research key {key!r}; add it to _EXACT or _FAMILIES")
 
 
 def _label(key: str) -> str:
     if key in _EXACT:
         return _EXACT[key][0]
-    words = key.split("_")
-    if len(words[-1]) == 2 and words[-1].isalpha() and len(words) > 2:
-        words[-1] = words[-1].upper()  # country suffix
-    return " ".join(words).capitalize().replace("Usd", "USD").replace("Sgd", "SGD")
+    fam, iso = _family(key)
+    if fam:
+        return f"{fam[0]} \u2014 {COUNTRIES[iso]} ({iso.upper()})"
+    raise ValueError(f"no label for research key {key!r}; add it to _EXACT or _FAMILIES")
 
 
 @dataclass
