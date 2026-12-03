@@ -299,7 +299,6 @@ The formulas are pinned here, and Task 4 must write the same ones in Excel:
   - store rejection;
   - AWS Activate eligibility after EraseAI's credits, and how to ask AWS;
   - Haiku quality, which needs a scholar blind test;
-  - AWS credit eligibility;
   - knowledge-base licensing for the API;
   - employer registration in Bangladesh;
   - payout FX risk;
