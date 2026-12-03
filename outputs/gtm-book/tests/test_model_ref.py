@@ -3,7 +3,7 @@ import math
 
 import pytest
 
-from build.inputs import inputs_dict
+from build.inputs import inputs_dict, load_inputs
 from build.model_ref import (
     compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price,
     sustained_month, tax_by_year, trace,
@@ -308,22 +308,81 @@ def test_premium_not_offered_goes_to_plus(inp):
 
 
 def test_funnel_and_organic_weights(inp):
-    s = trace(dict(inp, mkt_base_spend_usd_month_hi=0, mkt_base_spend_usd_month_mid=0,
-                   mkt_base_spend_usd_month_low=0), "haiku")["base"]
-    for b, weight, conv in (("hi", 0.3, 0.05), ("mid", 0.1, 0.04), ("low", 0.6, 0.025)):
+    s = trace(inp, "haiku")["lean"]                          # Lean buys no ads
+    for b, weight, conv in (("hi", 0.3, 0.021), ("mid", 0.1, 0.0168), ("low", 0.6, 0.0105)):
         B = s["band"][b]
         assert B["installs"][13] == pytest.approx(1500 * weight)  # every country live by M12
         assert B["new"][13] == pytest.approx(B["installs"][13] * conv)
     assert sum(s["installs"]) > 0
 
 
-def test_payback_rule_uses_band_conversion_and_full_cost(inp):
-    t = trace(inp, "sonnet")
-    free, cost = _case_costs(inp, "sonnet")
-    B, o = t["base"]["band"]["hi"], t["pricing"]
-    net = (0.75 * o["price_plus_m_hi"] + 0.25 * o["price_premium_m_hi"]) / (1 + B["vat"][13]) * (1 - _fee(inp))
-    full = 0.75 * cost["plus"] + 0.25 * cost["premium"] + _load(inp, "hi", free)
-    assert B["max_cpi"][13] == pytest.approx(0.05 * (net - full) * sum(0.88**k for k in range(6)))
+def _ad_limit(inp, c, case="haiku"):
+    """Most an install may cost in country c, by hand."""
+    b = inp[f"band_{c}"]
+    free, cost = _case_costs(inp, case)
+    pr = trace(inp, case)["pricing"]
+    ps = 0.25 * pr[f"premium_sellable_{b}"]
+    vat = inp[f"vat_rate_{c}"] if inp[f"store_collects_vat_{c}"] else 0
+    net = ((1 - ps) * pr[f"price_plus_m_{b}"] + ps * pr[f"price_premium_m_{b}"]) / (1 + vat) * (1 - _fee(inp))
+    full = (1 - ps) * cost["plus"] + ps * cost["premium"] + _load(inp, b, free)
+    return inp["free_to_paid_conv"] * inp[f"conv_mult_{b}"] * (net - full) * sum(0.88**k for k in range(6))
+
+
+def test_conversion_is_the_researched_freemium_median(inp):
+    i = next(i for i in load_inputs() if i.key == "free_to_paid_conv")
+    assert i.value == inp["conv_freemium"] == 0.021 and i.kind == "sourced"
+
+
+@pytest.mark.parametrize("conv", [0.021, 0.05])
+def test_ads_pass_or_fail_per_country(inp, conv):
+    inp = dict(inp, free_to_paid_conv=conv)
+    rows = {r["iso2"]: r for r in trace(inp)["countries"]["rows"]}
+    for c, r in rows.items():
+        assert r["ad_limit"] == pytest.approx(_ad_limit(inp, c))
+        assert r["ad_pass"] == int(r["wave"] > 0 and r["blended_cpi"] <= r["ad_limit"])
+    if conv == 0.05:                                          # the reviewer's example
+        assert rows["my"]["ad_pass"] == 0 and rows["bd"]["ad_pass"] == 1
+
+
+def test_ad_limit_uses_the_countrys_store_mix(inp):
+    """A lower Apple fee raises a country's limit in proportion to its iPhone share."""
+    limit = lambda i: {r["iso2"]: r["ad_limit"] for r in trace(i)["countries"]["rows"]}
+    rise = limit(dict(inp, apple_fee_small_business=0.14))["ca"] - limit(inp)["ca"]
+    price = 0.75 * 9.99 + 0.25 * 14.99
+    want = 0.021 * price / 1.05 * 0.965 * 0.99 * 0.6475 * 0.01 * sum(0.88**k for k in range(6))
+    assert rise == pytest.approx(want)
+
+
+def test_wave_ad_budget_goes_only_to_passing_countries(inp):
+    inp = dict(inp, free_to_paid_conv=0.05)
+    t = trace(inp)
+    won = [r for r in t["countries"]["rows"] if r["ad_pass"] and r["wave"] == 1]
+    per_install = sum(r["muslim_pop_m"] * r["blended_cpi"] for r in won) / sum(r["muslim_pop_m"] for r in won)
+    extra = sum(t["base"]["installs"][2:3]) - sum(t["lean"]["installs"][2:3])
+    assert won and extra == pytest.approx(inp["ad_budget_wave1_usd_month"] / per_install)
+    assert t["base"]["marketing"][2] == pytest.approx(inp["ad_budget_wave1_usd_month"])
+
+
+def test_spend_levels(inp):
+    """Lean: no ads. Base: countries that pass, plus a test budget in M3. Push: Base plus forced ads from M4."""
+    for case in CASES:
+        t = trace(inp, case)
+        sold = any(r["wave"] for r in t["countries"]["rows"])
+        none_pass = not any(r["ad_pass"] for r in t["countries"]["rows"])
+        assert sum(t["lean"]["marketing"]) == 0
+        if none_pass:
+            assert t["base"]["marketing"] == pytest.approx([0] * 4 + [500 * sold] + [0] * 9)
+            assert t["push"]["marketing"] == pytest.approx([0] * 4 + [500 * sold] + [1500 * sold] * 9)
+            assert t["base"]["installs"] == pytest.approx(t["lean"]["installs"])   # the test credits no installs
+    t = trace(inp)
+    live = [r for r in t["countries"]["rows"] if r["wave"] == 3 or r["wave"] in (1, 2)]
+    best = max(live, key=lambda r: r["ad_limit"] / r["blended_cpi"])
+    assert t["push"]["installs"][13] - t["base"]["installs"][13] == pytest.approx(1500 / best["blended_cpi"])
+
+
+def test_sold_nowhere_is_not_an_error(inp):
+    o = compute(dict(inp, price_ceiling_plus_hi=0.5, price_ceiling_plus_mid=0.5, price_ceiling_plus_low=0.5))
+    assert o["y1_revenue_push"] == 0 and set(o["waves"].values()) == {0}
 
 
 def test_case_drives_team_and_free_costs(inp):
@@ -371,13 +430,12 @@ def test_monthly_plan_churn(inp):
 
 
 def test_organic_installs_scale_with_live_population(inp):
-    t = trace(dict(inp, mkt_base_spend_usd_month_hi=0, mkt_base_spend_usd_month_mid=0,
-                   mkt_base_spend_usd_month_low=0), "sonnet")
+    t = trace(inp)
     waves = t["countries"]["waves"]
     hi = [c for c in ISO if inp[f"band_{c}"] == "hi"]
     share = sum(inp[f"muslim_pop_m_{c}"] for c in hi if waves[c] == 1) / sum(inp[f"muslim_pop_m_{c}"] for c in hi)
     assert 0 < share < 1
-    assert t["base"]["band"]["hi"]["installs"][2] == pytest.approx(1500 * 0.3 * share)
+    assert t["lean"]["band"]["hi"]["installs"][2] == pytest.approx(1500 * 0.3 * share)
 
 
 def test_sustained_month():

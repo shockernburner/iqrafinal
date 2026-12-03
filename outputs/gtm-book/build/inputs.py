@@ -58,11 +58,27 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'aws_credits_usd_scenario': ('AWS credits scenario', 'Hosting'),
  'launch_month': ('Launch month (Ramadan launch = M1)', 'Traffic'),
  'fye': ('Financial year end', 'Tax'),
- 'spend_mult_lean': ('Lean spend multiple', 'Marketing'),
- 'spend_mult_push': ('Push spend multiple', 'Marketing'),
- 'mkt_base_spend_usd_month_hi': ('Base ad spend per month, higher-income countries', 'Marketing'),
- 'mkt_base_spend_usd_month_mid': ('Base ad spend per month, middle-income countries', 'Marketing'),
- 'mkt_base_spend_usd_month_low': ('Base ad spend per month, lower-income countries', 'Marketing'),
+ 'ad_test_budget_usd': ('One-off budget to test ads, month 3', 'Marketing'),
+ 'push_ad_budget_usd_month': ('Push spending: ad budget per month from month 4', 'Marketing'),
+ 'ad_test_max_ratio': ('Test ads where an install costs up to this many times its limit', 'Marketing'),
+ 'ad_budget_wave1_usd_month': ('Ad budget per month, launch wave 1', 'Marketing'),
+ 'ad_budget_wave2_usd_month': ('Ad budget per month, launch wave 2', 'Marketing'),
+ 'ad_budget_wave3_usd_month': ('Ad budget per month, launch wave 3', 'Marketing'),
+ 'ad_share_meta_w1': ('Wave 1 ad spend: Facebook and Instagram', 'Marketing'),
+ 'ad_share_google_app_w1': ('Wave 1 ad spend: Google app ads', 'Marketing'),
+ 'ad_share_tiktok_w1': ('Wave 1 ad spend: TikTok', 'Marketing'),
+ 'ad_share_youtube_w1': ('Wave 1 ad spend: YouTube', 'Marketing'),
+ 'ad_share_apple_search_w1': ('Wave 1 ad spend: Apple Search Ads', 'Marketing'),
+ 'ad_share_meta_w2': ('Wave 2 ad spend: Facebook and Instagram', 'Marketing'),
+ 'ad_share_google_app_w2': ('Wave 2 ad spend: Google app ads', 'Marketing'),
+ 'ad_share_tiktok_w2': ('Wave 2 ad spend: TikTok', 'Marketing'),
+ 'ad_share_youtube_w2': ('Wave 2 ad spend: YouTube', 'Marketing'),
+ 'ad_share_apple_search_w2': ('Wave 2 ad spend: Apple Search Ads', 'Marketing'),
+ 'ad_share_meta_w3': ('Wave 3 ad spend: Facebook and Instagram', 'Marketing'),
+ 'ad_share_google_app_w3': ('Wave 3 ad spend: Google app ads', 'Marketing'),
+ 'ad_share_tiktok_w3': ('Wave 3 ad spend: TikTok', 'Marketing'),
+ 'ad_share_youtube_w3': ('Wave 3 ad spend: YouTube', 'Marketing'),
+ 'ad_share_apple_search_w3': ('Wave 3 ad spend: Apple Search Ads', 'Marketing'),
  'organic_installs_month': ('Organic installs per month', 'Traffic'),
  'legal_setup_usd': ('Legal setup for subscriptions', 'Stores & payments'),
  'scholar_review_usd_month': ('Paid scholar review', 'Team'),
@@ -140,11 +156,6 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'replit_credits_available_to_iqra': ('Replit plan credits left for IQRA each month', 'Hosting'),
  'apple_dev_usd_year': ('Apple developer account, per year', 'Stores & payments'),
  'google_play_usd_once': ('Google Play account, one-off', 'Stores & payments'),
- 'ad_share_meta': ('Share of any ad spend: Facebook and Instagram', 'Marketing'),
- 'ad_share_google_app': ('Share of any ad spend: Google app ads', 'Marketing'),
- 'ad_share_tiktok': ('Share of any ad spend: TikTok', 'Marketing'),
- 'ad_share_youtube': ('Share of any ad spend: YouTube', 'Marketing'),
- 'ad_share_apple_search': ('Share of any ad spend: Apple Search Ads', 'Marketing'),
  'free_share_store_search': ('Share of free installs: app-store search', 'Marketing'),
  'free_share_scholars': ('Share of free installs: scholars and mosques', 'Marketing'),
  'free_share_short_video': ('Share of free installs: short videos', 'Marketing'),
@@ -370,9 +381,9 @@ def load_inputs() -> list[Input]:
     out: list[Input] = []
     for key, r in merged.items():
         if key in extra:
-            kind = "founder" if r["note"].startswith("founder") else "assumption"
+            kind = next((k for k in ("founder", "sourced") if r["note"].startswith(k)), "assumption")
             label, group = META[key]
-            source = r["source_url"] if kind == "founder" else r["note"] + (
+            source = r["source_url"] if kind != "assumption" else r["note"] + (
                 f" (source: {r['source_url']})" if r["source_url"] else "")
         else:
             kind, label, group, source = "sourced", _label(key), _group(key), r["source_url"]

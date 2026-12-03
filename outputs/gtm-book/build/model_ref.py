@@ -72,8 +72,9 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "price_mult_hi", "price_mult_mid", "price_mult_low", "monthly_churn",
     "price_ceiling_plus_hi", "price_ceiling_plus_mid", "price_ceiling_plus_low",
     "price_ceiling_premium_hi", "price_ceiling_premium_mid", "price_ceiling_premium_low",
-    "organic_weight_hi", "organic_weight_mid", "organic_weight_low", "payback_months_target", "spend_mult_lean", "spend_mult_push",
-    "mkt_base_spend_usd_month_hi", "mkt_base_spend_usd_month_mid", "mkt_base_spend_usd_month_low",
+    "organic_weight_hi", "organic_weight_mid", "organic_weight_low", "payback_months_target",
+    "ad_budget_wave1_usd_month", "ad_budget_wave2_usd_month", "ad_budget_wave3_usd_month", "ad_test_budget_usd",
+    "push_ad_budget_usd_month",
     "organic_installs_month", "premium_share_of_subs", "annual_renewal_rate", "free_user_monthly_retention",
     # countries
     "w_muslim_pop", "w_smartphone", "w_ppp", "w_inv_cpi", "wave_size", "wave2_start_month", "wave3_start_month",
@@ -365,6 +366,38 @@ def payback_factor(months: int, churn: float) -> float:
     return (1 - (1 - churn) ** months) / churn if churn > 0 else float(months)
 
 
+def ad_plan(inp: dict, ctry: dict, pr: dict) -> dict:
+    """Which countries ads pay back in (Ruling 30), from each country's own install cost, VAT and store mix.
+    b = price group of c;  ps = premium_share_b;  pass needs wave_c > 0
+    fee_c   = 1 - (1-refund_rate)*((1 - ios_share_c*apple_fee_small_business - (1-ios_share_c)*google_fee_subscription)
+                                   *(1-sg_bank_fx_spread_pct) - revenuecat_fee_pct)
+    net_c   = ((1-ps)*price_plus_m_b + ps*price_premium_m_b)/(1+vat_eff_c)*(1-fee_c)
+    ad_limit_c = conv_b*(net_c - (1-ps)*full_cost_plus_b - ps*full_cost_premium_b)
+                 *payback_factor(payback_months_target, monthly_churn)      (free users count as a cost)
+    ad_pass_c  = IF(AND(wave_c > 0, blended_cpi_c <= ad_limit_c), 1, 0)
+    A wave's monthly budget goes only to its passing countries, installs in proportion to Muslim population:
+    ad_installs_c = IF(ad_pass_c = 1, ad_budget_wave<w>_usd_month*muslim_pop_m_c
+                       /SUMPRODUCT(muslim_pop_m*blended_cpi over passing countries of wave w), 0)
+    ad_spend_c    = ad_installs_c*blended_cpi_c"""
+    payback = payback_factor(inp["payback_months_target"], inp["monthly_churn"])
+    rows = []
+    for r in ctry["rows"]:
+        b, ios = r["band"], r["ios_share"]
+        ps = pr[f"premium_share_{b}"]
+        fee_store = ios * inp["apple_fee_small_business"] + (1 - ios) * inp["google_fee_subscription"]
+        fee = 1 - (1 - inp["refund_rate"]) * ((1 - fee_store) * (1 - inp["sg_bank_fx_spread_pct"])
+                                              - inp["revenuecat_fee_pct"])
+        net = ((1 - ps) * pr[f"price_plus_m_{b}"] + ps * pr[f"price_premium_m_{b}"]) / (1 + r["vat_eff"]) * (1 - fee)
+        limit = pr["conv"][b] * (net - (1 - ps) * pr[f"full_cost_plus_{b}"] - ps * pr[f"full_cost_premium_{b}"]) * payback
+        rows.append({**r, "ad_limit": limit, "ad_pass": int(r["wave"] > 0 and r["blended_cpi"] <= limit)})
+    for r in rows:
+        won = [j for j in rows if j["ad_pass"] and j["wave"] == r["wave"]]
+        r["ad_installs"] = (inp[f"ad_budget_wave{r['wave']}_usd_month"] * r["muslim_pop_m"]
+                            / sum(j["muslim_pop_m"] * j["blended_cpi"] for j in won)) if r["ad_pass"] else 0.0
+        r["ad_spend"] = r["ad_installs"] * r["blended_cpi"]
+    return {**ctry, "rows": rows}
+
+
 def waterfall(inp: dict, uc: dict, pr: dict) -> dict:
     """One Plus monthly subscriber in the hi band (v = vat_band_hi, P = price_plus_m_hi):
     wf_gross = P;  wf_vat = P - P/(1+v);  wf_store_fee = P/(1+v)*fee_store
@@ -402,21 +435,20 @@ def storage(inp: dict, tl: dict) -> dict:
 # ------------------------------------------------------------------------------------- funnel & P&L
 
 def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st: dict) -> dict:
-    """Monthly P&L and cash for one spend level (mult = 1 for base, spend_mult_lean / spend_mult_push).
+    """Monthly P&L and cash for one spend level (lean, base or push).
 
     Live countries and band blends, per band b and month t:
       live_c[t] = AND(wave_c > 0, m[t] >= live_month_c);  pop_b[t] = SUM(muslim_pop_m_c * live_c[t]) over band b
-      vat_b[t], cpi_b[t], ios_b[t] = pop-weighted averages of vat_eff_c, blended_cpi_c, ios_share_c
-                                      over live countries of b (0 if none live)
-    Payback rule (per band, per month):
-      net_<tier>_b[t] = price_<tier>_m_b/(1+vat_b[t])*(1-fee_price)
-      contrib_b[t] = (1-ps)*(net_plus_b - full_cost_plus_b) + ps*(net_premium_b - full_cost_premium_b)
-      max_cpi_b[t] = conv_b*contrib_b[t]*payback_factor(payback_months_target, monthly_churn)
-      (ps = premium_share_b, 0 where Premium is not offered; conv_b and full_cost_* from pricing, so free users count as a cost)
-      spend_b[t] = IF(AND(pop_b[t] > 0, cpi_b[t] <= max_cpi_b[t]), mkt_base_spend_usd_month_b*mult, 0)
+      vat_b[t], ios_b[t] = pop-weighted averages of vat_eff_c, ios_share_c over live countries of b (0 if none live)
+    Advertising (Ruling 30; per-country figures from ad_plan):
+      lean: none
+      base: spend_b[t] = SUM(ad_spend_c*live_c[t]) over band b, installs likewise from ad_installs_c, plus
+            test[t] = IF(AND(m[t] = 3, any country live), ad_test_budget_usd, 0)   (no installs credited)
+      push: as base, plus from M4 push_ad_budget_usd_month in the one live country with the highest
+            ad_limit_c/blended_cpi_c, whether or not it passes; its installs = budget/blended_cpi_c
     Funnel:
       organic_b[t] = organic_installs_month*organic_weight_b*pop_b[t]/pop_total_b   (pop_total_b = all countries of band b)
-      installs_b[t] = IF(spend_b[t] > 0, spend_b[t]/cpi_b[t], 0) + organic_b[t]    (0 before M1)
+      installs_b[t] = ad installs_b[t] + organic_b[t]    (0 before M1)
       new_b[t] = installs_b[t]*conv_b
       mon_b[t] = mon_b[t-1]*(1-monthly_plan_churn) + new_b[t]*(1-annual_share_of_subs)
       annsale_b[t] = new_b[t]*annual_share_of_subs + IF(t >= 12, annsale_b[t-12]*annual_renewal_rate, 0)
@@ -463,7 +495,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
       hired[t] = IF(OR(hired[t-1], subs[t] >= hire_threshold_subs), 1, 0)
       hire[t] = hired[t]*(bd_hire_salary_usd_month + sg_to_bd_swift_fee_sgd/usd_sgd
                           + sg_to_bd_swift_agent_fee_usd)
-      marketing[t] = SUM_b spend_b[t];  
+      marketing[t] = SUM_b spend_b[t] + test[t]
       one_off[t] = IF(t = 0, apple_dev_usd_year + google_play_usd_once + legal_setup_usd, 0)
                    + IF(t = 12, apple_dev_usd_year, 0)      (Dec 2027 renewal)
       costs[t] = sum of the lines above
@@ -472,13 +504,11 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     breakeven_month = sustained_month(profit): first month from which every month through M12 is profitable
     cum_cash_positive_month = sustained_month(cum_cash): first month from which all cash put in is paid back
     (both 0 = not within 12 months)"""
-    mult = 1.0 if level == "base" else inp[f"spend_mult_{level}"]
     m, L = tl["m"], tl["L"]
     rows = ctry["rows"]
     w, a = inp["web_share_of_subs"], inp["annual_share_of_subs"]
-    conv, churn, refund = pr["conv"], inp["monthly_churn"], inp["refund_rate"]
-    payback = payback_factor(inp["payback_months_target"], churn)
-    fee_store, fee_price = pr["fee_store"], pr["fee_price"]
+    conv, refund = pr["conv"], inp["refund_rate"]
+    fee_store = pr["fee_store"]
     cost_plus, cost_prem = uc["cost_plus_sub_m"], uc["cost_premium_sub_m"]
     stripe_pct = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
     usd_sgd = inp["usd_sgd"]
@@ -488,7 +518,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     S = {k: [0.0] * N for k in ["subs", "prem_subs", "free", "team", "mau", "revenue", "mtr", "apple_sale", "google_sale",
                                 "web_net", "marketing", "installs", "gross",
                                 "net_mon", "net_ann"]}
-    band = {b: {k: [0.0] * N for k in ["pop", "vat", "cpi", "ios", "max_cpi", "spend", "installs", "new", "mon",
+    band = {b: {k: [0.0] * N for k in ["pop", "vat", "ios", "spend", "paid", "installs", "new", "mon",
                                        "annsale", "ann", "subs"]} for b in BANDS}
     for t in range(N):
         for b in BANDS:
@@ -497,21 +527,21 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
             B = band[b]
             B["pop"][t] = sum(pops)
             B["vat"][t] = _wavg(pops, [r["vat_eff"] for r in live])
-            B["cpi"][t] = _wavg(pops, [r["blended_cpi"] for r in live])
             B["ios"][t] = _wavg(pops, [r["ios_share"] for r in live])
-            ps = pr[f"premium_share_{b}"]
-            net_plus = pr[f"price_plus_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
-            net_prem = pr[f"price_premium_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
-            contrib = ((1 - ps) * (net_plus - pr[f"full_cost_plus_{b}"])
-                       + ps * (net_prem - pr[f"full_cost_premium_{b}"]))
-            B["max_cpi"][t] = conv[b] * contrib * payback
-            ok = B["pop"][t] > 0 and B["cpi"][t] <= B["max_cpi"][t]
-            B["spend"][t] = inp[f"mkt_base_spend_usd_month_{b}"] * mult if ok else 0.0
+            if level != "lean":
+                B["spend"][t] = sum(r["ad_spend"] for r in live)
+                B["paid"][t] = sum(r["ad_installs"] for r in live)
+        on_sale = [r for r in rows if r["wave"] > 0 and m[t] >= r["live_month"]]
+        if level != "lean" and m[t] == 3 and on_sale:
+            S["marketing"][t] += inp["ad_test_budget_usd"]
+        if level == "push" and m[t] >= 4 and on_sale:
+            best = max(on_sale, key=lambda r: r["ad_limit"] / r["blended_cpi"])  # first listed wins a tie
+            band[best["band"]]["spend"][t] += inp["push_ad_budget_usd_month"]
+            band[best["band"]]["paid"][t] += inp["push_ad_budget_usd_month"] / best["blended_cpi"]
         for b in BANDS:
             B, ps = band[b], pr[f"premium_share_{b}"]
             organic = inp["organic_installs_month"] * inp[f"organic_weight_{b}"] * B["pop"][t] / pop_total[b]
-            paid = B["spend"][t] / B["cpi"][t] if B["spend"][t] > 0 else 0.0
-            B["installs"][t] = paid + organic
+            B["installs"][t] = B["paid"][t] + organic
             B["new"][t] = B["installs"][t] * conv[b]
             prev_mon = B["mon"][t - 1] if t > 0 else 0.0
             B["mon"][t] = prev_mon * (1 - inp["monthly_plan_churn"]) + B["new"][t] * (1 - a)
@@ -737,7 +767,7 @@ def trace(inp: dict, case: str = "haiku") -> dict:
     uc = unit_costs(inp, case)
     scores = countries(inp)
     pr = pricing(inp, uc, scores)
-    ctry = launch_waves(inp, scores, pr)
+    ctry = ad_plan(inp, launch_waves(inp, scores, pr), pr)
     st = storage(inp, tl)
     sims = {lvl: simulate(inp, lvl, tl, uc, pr, ctry, st) for lvl in LEVELS}
     taxes = {lvl: tax_by_year(sims[lvl]["profit"], inp) for lvl in LEVELS}

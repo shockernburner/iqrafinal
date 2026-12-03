@@ -172,12 +172,12 @@
  },
  {
   "key": "free_to_paid_conv",
-  "value": 0.05,
+  "value": 0.021,
   "unit": "share of installs",
   "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
   "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: between RevenueCat freemium 2.1% and hard-paywall 10.7% (State of Subscription Apps 2026), since IQRA gates after 5 messages"
+  "confidence": "high",
+  "note": "sourced: research key conv_freemium, the median for apps with a free tier (35 days after install). 3.5% and 5% are shown as what-ifs; 5% is above the top quarter of such apps (4.5%)"
  },
  {
   "key": "monthly_churn",
@@ -349,51 +349,6 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: assumed financial year end, since the first-year filing date is not yet fixed"
- },
- {
-  "key": "spend_mult_lean",
-  "value": 0.5,
-  "unit": "multiple of Base",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Lean spend level is half of Base"
- },
- {
-  "key": "spend_mult_push",
-  "value": 2,
-  "unit": "multiple of Base",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Push spend level is double Base"
- },
- {
-  "key": "mkt_base_spend_usd_month_hi",
-  "value": 3000,
-  "unit": "USD per month",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Base paid-ads spend for the hi price band once its wave is live; capped by the payback rule"
- },
- {
-  "key": "mkt_base_spend_usd_month_mid",
-  "value": 1500,
-  "unit": "USD per month",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Base paid-ads spend for the mid price band once its wave is live; capped by the payback rule"
- },
- {
-  "key": "mkt_base_spend_usd_month_low",
-  "value": 1500,
-  "unit": "USD per month",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Base paid-ads spend for the low price band once its wave is live; capped by the payback rule"
  },
  {
   "key": "organic_installs_month",
@@ -1080,51 +1035,6 @@
   "note": "assumption: Google Play registration fee; kept as conservative although the account may already be paid"
  },
  {
-  "key": "ad_share_meta",
-  "value": 0.35,
-  "unit": "share of ad spend",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: where Muslim diaspora audiences can be targeted best; only used if ads pass the payback rule"
- },
- {
-  "key": "ad_share_google_app",
-  "value": 0.25,
-  "unit": "share of ad spend",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Google App Campaigns reach Android users across search, Play and YouTube"
- },
- {
-  "key": "ad_share_tiktok",
-  "value": 0.2,
-  "unit": "share of ad spend",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: short video, younger audience"
- },
- {
-  "key": "ad_share_youtube",
-  "value": 0.1,
-  "unit": "share of ad spend",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: ads beside Islamic lectures"
- },
- {
-  "key": "ad_share_apple_search",
-  "value": 0.1,
-  "unit": "share of ad spend",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: people already searching the App Store for Islamic apps"
- },
- {
   "key": "free_share_store_search",
   "value": 0.35,
   "unit": "share of free installs",
@@ -1294,5 +1204,194 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: no market benchmark researched; test with the first customers"
+ },
+ {
+  "key": "ad_test_budget_usd",
+  "value": 500,
+  "unit": "USD one-off",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small paid test in month 3 to learn the real install cost; no installs are credited"
+ },
+ {
+  "key": "push_ad_budget_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: ads bought from month 4 in the country closest to paying back, even if it does not; shows what forcing growth costs"
+ },
+ {
+  "key": "ad_test_max_ratio",
+  "value": 2,
+  "unit": "multiple of the limit",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: install-cost estimates could be off by half, so a country up to this many times over its limit may still pay back and is worth a test"
+ },
+ {
+  "key": "ad_budget_wave1_usd_month",
+  "value": 3000,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_budget_wave2_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_budget_wave3_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_share_meta_w1",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w1",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w1",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w1",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w1",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_meta_w2",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w2",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w2",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w2",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w2",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_meta_w3",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w3",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w3",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w3",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w3",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
  }
 ]
