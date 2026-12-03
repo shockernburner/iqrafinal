@@ -14,16 +14,18 @@ The yearly plan costs about the same as {{in_annual_months_charged|int}} monthly
 
 ## How the prices were set
 
-Each price had to pass two tests.
+Each monthly price had to pass two tests.
 
 1. **Does it cover its costs?** The lowest workable price covers the subscriber, the free users who come along with each subscriber, refunds, store commission, VAT and a {{in_target_margin|pct}} margin.
 2. **Would people pay it?** The highest price is our estimate of what people would pay, based on similar apps in the United States and scaled down for other countries.
 
 IQRA sells in a group of countries only when the lowest price is no higher than the highest. The list price is then the highest one, because a subscription also has to help pay the fixed costs.
 
+**Yearly prices are lower per month, and every one still covers its costs.** The thinnest is yearly Premium in lower-income countries, at {{price_premium_y_low|usd}}. It keeps about {{margin_premium_y_low|pct0}}, less than the {{in_target_margin|pct}} target.
+
 @table floors | Why the AI model decides where IQRA can sell
 
-With Haiku, every price works. With a mix of Haiku and Sonnet, IQRA could not be sold in lower-income countries. With Sonnet, Plus could not be sold anywhere. Sonnet's one near miss is Premium in higher-income countries, where the lowest price is exactly at the limit. IQRA would have to sell Premium with no Plus beside it, so the plan counts Sonnet as not sold.
+With Haiku, every monthly price works. With a mix of Haiku and Sonnet, IQRA could not be sold in lower-income countries. With Sonnet, Plus could not be sold anywhere. Sonnet's one near miss is Premium in higher-income countries, where the lowest price is exactly at the limit. IQRA would have to sell Premium with no Plus beside it, so the plan counts Sonnet as not sold.
 
 ## What similar apps charge
 

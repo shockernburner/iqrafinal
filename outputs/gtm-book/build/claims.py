@@ -43,6 +43,8 @@ CLAIMS = [Claim(*c) for c in (
      lambda v: v["tbl_costs"][0][0].startswith("Company filing") and dict(v["tbl_costs"])["AI, voice and hosting for users"] < 0.2 * sum(x for _, x in v["tbl_costs"])),
     (4, "Monthly and yearly Plus are within what similar apps charge in the United States",
      lambda v: all(min(found) <= v[f"price_plus_{per}_hi"] <= max(found) for per, found in similar(v).items())),
+    (4, "Yearly Premium in lower-income countries is the only plan that keeps less than the target margin",
+     lambda v: [p for per in ("_m_", "_y_") for p in (x.replace("_m_", per) for x in PRICED) if v[f"margin_{p}"] < v["in_target_margin"]] == ["premium_y_low"]),
     (4, "Every plan covers its costs", lambda v: all(v[f"margin_{p.replace('_m_', per)}"] > 0 for p in PRICED for per in ("_m_", "_y_"))),
     (4, "Sonnet can be sold nowhere", lambda v: not any(v[f"sonnet_{p}sellable_{b}"] for b in BANDS for p in ("", "premium_"))),
     (4, "Premium in higher-income countries is Sonnet's one near miss, exactly at the limit",

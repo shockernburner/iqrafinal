@@ -286,7 +286,7 @@ def marketing(book):
     r += 1
     header(ws, r, ["Moment", "Starts", "Ends", "", "", "Campaign"], 18)
     for lab, a, b, how in [
-        ("Before launch", "INDEX(month_name,1)", "INDEX(month_name,MAX(1,launch_pos-1))", "Scholars review Haiku's answers; store pages ready; early access for mosques"),
+        ("Before launch", "INDEX(month_name,1)", "INDEX(month_name,MAX(1,launch_pos-1))", "Scholars finish reviewing Haiku's answers (start now); store pages ready; early access for mosques"),
         ("Ramadan", "in_ramadan_2027_start", "in_ramadan_2027_end", "A question a day for fasting, prayer and zakat; scholars' short videos"),
         ("Eid al-Fitr", "in_eid_al_fitr_2027", None, "Offer the yearly plan to everyone who used IQRA in Ramadan"),
         ("Dhul Hijjah and Eid al-Adha", "in_eid_al_adha_2027", None, "Hajj and sacrifice questions; start about ten days before Eid"),

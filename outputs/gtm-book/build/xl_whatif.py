@@ -38,7 +38,7 @@ def whatif_table(book, ws, r):
                 put(ws, f"{c}{r}", v, fmt, align="left", color=MUTED)
                 book.name(f"what_{n}_{i}_{j}", ws, f"{c}{r}")
     r += 1
-    put(ws, f"A{r}", "Free installs a month for year 1 to break even")
+    put(ws, f"A{r}", "Free installs a month for the 14-month forecast to break even")
     put(ws, f"B{r}", breakeven_installs(), NUM, align="left", color=MUTED)
     book.name("what_breakeven_installs", ws, f"B{r}")
     return r
