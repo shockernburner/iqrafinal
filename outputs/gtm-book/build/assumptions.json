@@ -892,11 +892,65 @@
  },
  {
   "key": "price_covers_free_users",
-  "value": false,
+  "value": true,
   "unit": "flag",
   "source_url": "",
   "checked": "2026-12-03",
   "confidence": "low",
-  "note": "assumption: if true, each price also carries the free users a paying subscriber brings along (free-user load); false follows the plan's pinned price formula. Awaiting controller ruling"
+  "note": "assumption: each price also carries the cost of the free users a paying subscriber brings along; the design forbids prices that look profitable only because free-user costs were left out"
+ },
+ {
+  "key": "price_mult_hi",
+  "value": 1.4,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "price_mult_mid",
+  "value": 1.2,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "price_mult_low",
+  "value": 1.0,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "conv_mult_hi",
+  "value": 1.0,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "conv_mult_mid",
+  "value": 0.8,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "conv_mult_low",
+  "value": 0.5,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
  }
 ]

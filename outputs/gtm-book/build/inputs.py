@@ -118,7 +118,13 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'aws_task_mem_gb': ('AWS scenario: memory per task (GB)', 'Hosting'),
  'aws_hours_month': ('Hours in an average month', 'Hosting'),
  'aws_s3_gb': ('AWS scenario: files kept in S3 (GB)', 'Hosting'),
- 'price_covers_free_users': ('Prices also cover the free users each subscriber brings', 'Marketing')}
+ 'price_covers_free_users': ('Prices also cover the free users each subscriber brings', 'Marketing'),
+ 'price_mult_hi': ('Price multiple over the cost-based price, high band', 'Marketing'),
+ 'price_mult_mid': ('Price multiple over the cost-based price, middle band', 'Marketing'),
+ 'price_mult_low': ('Price multiple over the cost-based price, low band', 'Marketing'),
+ 'conv_mult_hi': ('Paid-conversion multiple, high band', 'Marketing'),
+ 'conv_mult_mid': ('Paid-conversion multiple, middle band', 'Marketing'),
+ 'conv_mult_low': ('Paid-conversion multiple, low band', 'Marketing')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",

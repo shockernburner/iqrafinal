@@ -5,7 +5,7 @@ import pytest
 
 from build.inputs import inputs_dict
 from build.model_ref import (
-    compute, cost_per_answer, delay, payout_lag_months, sg_tax_sgd, store_price, tax_by_year, trace,
+    compute, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price, tax_by_year, trace,
 )
 
 ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "fr", "ca", "sg"]
@@ -140,6 +140,8 @@ def test_output_names_exact(out):
             "wf_gross", "wf_vat", "wf_store_fee", "wf_cost", "wf_tax", "wf_profit",
             "api_price_per_1k", "api_y1_revenue", "storage_cost_m12", "country_scores", "waves"}
     want |= {f"price_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in ["hi", "mid", "low"]}
+    want |= {f"margin_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in ["hi", "mid", "low"]}
+    want |= {f"price_{t}_m_{b}_haiku" for t in ["plus", "premium"] for b in ["hi", "mid", "low"]}
     for lvl in LEVELS:
         want |= {f"peak_cash_{lvl}", f"breakeven_month_{lvl}", f"y1_revenue_{lvl}",
                  f"y1_profit_pre_tax_{lvl}", f"y1_tax_{lvl}", f"y1_profit_after_tax_{lvl}"}
@@ -201,14 +203,97 @@ def test_cum_cash_and_peak(out):
     assert out["y1_revenue_base"] == pytest.approx(sum(out["series_revenue_base"]))
 
 
-def test_price_covers_free_users_flag(inp, out):
-    on = compute(dict(inp, price_covers_free_users=True))
-    c, r = inp["free_to_paid_conv"], inp["free_user_monthly_retention"]
-    load = out["cost_free_user_m"] * (1 - c) / c / (1 - r) * inp["monthly_churn"]
+
+def _load(inp, band, cost_free):
+    """Free-user cost carried by one subscriber-month, with the band's own conversion."""
+    c = inp["free_to_paid_conv"] * inp[f"conv_mult_{band}"]
+    return cost_free * (1 - c) / c / (1 - inp["free_user_monthly_retention"]) * inp["monthly_churn"]
+
+
+def _floor(inp, band, cost):
     fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    return cost / (1 - inp["target_margin"]) / (1 - fee) * (1 + _band_vat(inp, band))
+
+
+def _up99(p):
+    return math.ceil(round(p, 6) + 0.01) - 0.01
+
+
+def test_prices_are_floor_times_band_multiplier(inp, out):
+    assert inp["price_covers_free_users"] is True
+    assert [inp[f"price_mult_{b}"] for b in ("hi", "mid", "low")] == [1.4, 1.2, 1.0]
+    off = compute(dict(inp, price_covers_free_users=False))
+    for tier in ["plus", "premium"]:
+        for band in ["hi", "mid", "low"]:
+            direct = out[f"cost_{tier}_sub_m"]
+            floor = _floor(inp, band, direct + _load(inp, band, out["cost_free_user_m"]))
+            price = out[f"price_{tier}_m_{band}"]
+            assert price == pytest.approx(_up99(floor * inp[f"price_mult_{band}"]))
+            assert price >= floor
+            assert off[f"price_{tier}_m_{band}"] == pytest.approx(
+                _up99(_floor(inp, band, direct) * inp[f"price_mult_{band}"]))
+        assert out[f"price_{tier}_m_low"] == pytest.approx(
+            _up99(_floor(inp, "low", out[f"cost_{tier}_sub_m"] + _load(inp, "low", out["cost_free_user_m"]))))
+        assert out[f"price_{tier}_m_hi"] >= out[f"price_{tier}_m_mid"] >= out[f"price_{tier}_m_low"]
+
+
+def test_margins(inp, out):
+    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    for tier in ["plus", "premium"]:
+        for band in ["hi", "mid", "low"]:
+            cost = out[f"cost_{tier}_sub_m"] + _load(inp, band, out["cost_free_user_m"])
+            for plan, months in (("m", 1), ("y", 12)):
+                net = out[f"price_{tier}_{plan}_{band}"] / (1 + _band_vat(inp, band)) * (1 - fee)
+                assert out[f"margin_{tier}_{plan}_{band}"] == pytest.approx((net - months * cost) / net)
+            assert out[f"margin_{tier}_m_{band}"] >= inp["target_margin"]
+
+
+def test_payback_factor():
+    assert payback_factor(6, 0.12) == pytest.approx(1 + 0.88 + 0.88**2 + 0.88**3 + 0.88**4 + 0.88**5)
+    assert payback_factor(6, 0) == 6
+
+
+def test_payback_rule_uses_band_conversion_and_full_cost(inp, out):
+    t, b = trace(inp)["base"], "low"
+    vat, ps = t["band"][b]["vat"][13], inp["premium_share_of_subs"]
+    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    price = (1 - ps) * out["price_plus_m_low"] + ps * out["price_premium_m_low"]
+    cost = ((1 - ps) * out["cost_plus_sub_m"] + ps * out["cost_premium_sub_m"]
+            + _load(inp, b, out["cost_free_user_m"]))
+    life = sum(0.88**k for k in range(6))
+    want = 0.05 * 0.5 * (price / (1 + vat) * (1 - fee) - cost) * life
+    assert t["band"][b]["max_cpi"][13] == pytest.approx(want)
+
+
+def test_funnel_uses_band_conversion(inp):
+    t = trace(inp)["base"]["band"]
+    for b, conv in (("hi", 0.05), ("mid", 0.04), ("low", 0.025)):
+        assert t[b]["new"][13] == pytest.approx(t[b]["installs"][13] * conv)
+    sim = trace(inp)["base"]
+    assert sim["free"][2] == pytest.approx(sum(t[b]["installs"][2] * (1 - c)
+                                               for b, c in (("hi", 0.05), ("mid", 0.04), ("low", 0.025))))
+
+
+def test_web_sales_bear_the_same_vat(inp):
+    # with every fee at zero, the sales channel must make no difference to revenue
+    free = dict(inp, apple_fee_small_business=0, google_fee_subscription=0, revenuecat_fee_pct=0, stripe_fee_pct=0,
+                stripe_intl_card_extra_pct=0, stripe_fx_fee_pct=0, stripe_fee_fixed_usd=0)
+    store = compute(dict(free, web_share_of_subs=0))["series_revenue_base"]
+    web = compute(dict(free, web_share_of_subs=1))["series_revenue_base"]
+    assert store == pytest.approx(web)
+    assert sum(store) > 0
+
+
+def test_haiku_prices(inp, out):
+    tf = 1.3
+    ans = (((7400 - 1500) * tf * inp["anthropic_haiku55_in"] + 1500 * tf * inp["anthropic_haiku55_cache_read"]
+            + (800 * tf + 150) * inp["anthropic_haiku55_out"]) / 1e6 + 0.3 * 0.0005)
+    host = 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
+    plus = 3 * 30.4 * (ans + host)
+    prem = (4 * 30.4 * (ans + host) + 60 * (0.003 + 0.015)
+            + 20 * (3000 * tf * inp["anthropic_haiku55_in"] / 1e6 + 2 / 1024 * 0.015 * 12))
+    free = 0.4 * 30.4 * (ans + host)
     for band in ["hi", "mid", "low"]:
-        vat = _band_vat(inp, band)
-        for tier in ["plus", "premium"]:
-            p = on[f"price_{tier}_m_{band}"]
-            assert p >= out[f"price_{tier}_m_{band}"]
-            assert p / (1 + vat) * (1 - fee) >= (out[f"cost_{tier}_sub_m"] + load) / (1 - inp["target_margin"])
+        for tier, cost in (("plus", plus), ("premium", prem)):
+            want = _up99(_floor(inp, band, cost + _load(inp, band, free)) * inp[f"price_mult_{band}"])
+            assert out[f"price_{tier}_m_{band}_haiku"] == pytest.approx(want)
