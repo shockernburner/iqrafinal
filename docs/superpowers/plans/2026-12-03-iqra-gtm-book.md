@@ -265,6 +265,12 @@ The formulas are pinned here, and Task 4 must write the same ones in Excel:
   - Waves are assigned by rank: Wave 1 is the top 5 at M1 (Ramadan), Wave 2 the next 5 at M4, and Wave 3 the rest at M7.
   - The Marketing plan sheet has channel splits per wave as inputs, plus a campaign calendar with Ramadan, Eid al-Fitr, Dhul Hijjah/Eid al-Adha and the Islamic New Year, dated from research.
   - The Sources & checks sheet lists every research record, plus a check log that Task 7 fills in.
+  - **The API sheet** has three packages: Starter, Growth and Scale.
+    - **Each package sets:** a monthly answer allowance, a price per 1,000 answers, an overage rate and a rate limit.
+    - **Price per 1,000 answers:** `cost_answer*1000/(1-margin)/(1-stripe_fee_pct)`, plus the fixed fee.
+    - **Target customers:** Islamic finance apps, Quran and prayer apps, halal marketplaces, and Islamic schools and learning platforms.
+    - **Its own P&L** starts at `api_start_month`.
+  - **The Money flow & tax sheet** shows the store payout reaching the SG bank (fees and FX spread), then the costs of salary transfers to Bangladesh. It also lists storage-reduction options with their monthly saving.
 - [ ] **Step 4: Run the tests.** Run: `…/pytest outputs/gtm-book/tests/test_xlsx.py -v`. Expected: PASS.
 - [ ] **Step 5: Commit** the build script, tests and the generated `IQRA_GTM_Book.xlsx` with `"Build the GTM Excel model"`.
 
@@ -291,6 +297,7 @@ The formulas are pinned here, and Task 4 must write the same ones in Excel:
 - **Countries section:** names the launch waves and says why each country is in its wave.
 - **Risks section must cover:**
   - store rejection;
+  - AWS Activate eligibility after EraseAI's credits, and how to ask AWS;
   - Haiku quality, which needs a scholar blind test;
   - AWS credit eligibility;
   - knowledge-base licensing for the API;
