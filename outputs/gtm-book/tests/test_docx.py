@@ -1,0 +1,143 @@
+"""The Word book says only what the workbook says, and is complete and readable."""
+import copy
+import re
+from pathlib import Path
+
+import openpyxl
+import pytest
+from docx import Document
+
+from build.build_docx import NARRATIVE, build_docx
+from build.claims import CLAIMS, stale_claims
+from build.export_values import fmt, load_values, render
+
+ROOT = Path(__file__).resolve().parent.parent
+TITLES = ["Executive summary", "The product and its tiers", "Unit costs", "Pricing", "Money flow, tax and VAT",
+          "The 12-month P&L and break-even", "Cost-down scenarios", "The API business", "Launch countries",
+          "GTM and campaigns", "Risks and mitigations", "Sources"]
+CAVEAT = "confirm with your Singapore accountant"
+
+
+@pytest.fixture(scope="session")
+def values():
+    return load_values()
+
+
+@pytest.fixture(scope="session")
+def doc(values, tmp_path_factory):
+    path = tmp_path_factory.mktemp("docx") / "book.docx"
+    build_docx(path, values)
+    return Document(path)
+
+
+def all_text(doc):
+    return "\n".join(t.text or "" for t in doc.element.body.iter() if t.tag.endswith("}t"))
+
+
+def sections(doc):
+    """{Heading 1 text: all text under it, tables included}"""
+    out, title = {}, None
+    for el in doc.element.body:
+        style = el.find(".//{*}pStyle")
+        text = "".join(t.text or "" for t in el.iter() if t.tag.endswith("}t"))
+        if el.tag.endswith("}p") and style is not None and style.get(style.keys()[0]) == "Heading1":
+            title, out[text] = text, ""
+        elif title:
+            out[title] += text + "\n"
+    return out
+
+
+def test_no_unresolved_placeholders(doc):
+    text = all_text(doc)
+    assert "{{" not in text and "}}" not in text
+    assert not re.search(r"^@|\bNone\b|\bnan\b", text, re.M)
+
+
+def test_unknown_placeholder_raises(values):
+    with pytest.raises(KeyError):
+        render("{{nope|usd}}", values)
+
+
+def test_all_twelve_sections_present(doc):
+    assert [p.text for p in doc.paragraphs if p.style.name == "Heading 1"] == TITLES
+
+
+def test_tax_sections_carry_caveat(doc):
+    s = sections(doc)
+    assert all(CAVEAT in s[TITLES[i]] for i in (4, 5))
+
+
+def test_every_section_opens_with_three_glance_lines():
+    for f in sorted(NARRATIVE.glob("*.md")):
+        blocks = f.read_text().split("\n\n")
+        assert len(re.findall(r"^> ", blocks[1], re.M)) == len(blocks[1].splitlines()) == 3, f.name
+
+
+def test_numbers_are_never_typed():
+    """Digits in the text come from placeholders, apart from product names and section references."""
+    allowed = r"\{\{[^}]*\}\}|https?://\S+|(Haiku|Sonnet) 5\.5|claude-haiku-5-5|[Ss]ections? \d+|^@.*$|^\d+\. "
+    words = r"\b(four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|hundred|thousand|million|half|double|twice)\b"
+    for f in sorted(NARRATIVE.glob("*.md")):
+        left = re.sub(allowed, "", f.read_text().split("\n", 1)[1], flags=re.M)
+        assert re.findall(r".*\d.*", left) == [], f.name
+        assert re.findall(rf".*{words}.*", left, re.I) == [], f.name
+
+
+@pytest.mark.parametrize("value,kind,shown", [
+    (9.99, "usd", "$9.99"), (4374.0889, "usd0", "$4,374"), (-5238.77, "usd0", "-$5,239"), (0.021, "pct", "2.1%"),
+    (0.0105, "pct", "1.1%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
+    (0, "month", "not within 12 months"), ("2027-02", "date", "February 2027"), ("2027-02-08", "date", "8 February 2027"),
+])
+def test_fmt(value, kind, shown):
+    assert fmt("x", kind, {"x": value}) == shown
+
+
+def test_singapore_dollars_use_the_workbook_rate():
+    v = {"x": 100.0, "in_usd_sgd": 1.2942, "limit_sgd": 1_000_000}
+    assert fmt("x", "sgd", v) == "S$129.42"
+    assert fmt("limit_sgd", "sgd0", v) == "S$1,000,000"  # already in Singapore dollars
+
+
+def test_values_match_the_workbook(values):
+    """values.json was exported from the workbook as it is now."""
+    wb = openpyxl.load_workbook(ROOT / "IQRA_GTM_Book.xlsx", data_only=True)
+    off = []
+    for name, d in wb.defined_names.items():
+        (sheet, ref), = d.destinations
+        if ":" in ref:
+            continue
+        want = wb[sheet][ref.replace("$", "")].value
+        got = values[name]
+        same = got == pytest.approx(want) if isinstance(want, (int, float)) else (got or None) == (want or None)
+        if not same:
+            off.append((name, got, want))
+    assert off == []
+
+
+def test_claims_hold_today(values):
+    assert stale_claims(values) == []
+
+
+def test_claims_catch_a_change(values, tmp_path):
+    """If an ad starts to pay back somewhere, the book must not be built with the old sentences."""
+    v = copy.deepcopy(values)
+    v["ad_pass"][0] = 1
+    assert stale_claims(v)
+    with pytest.raises(ValueError, match="no longer true"):
+        build_docx(tmp_path / "x.docx", v)
+
+
+def test_claims_name_real_sections():
+    assert {c.section for c in CLAIMS} <= set(range(1, 13))
+
+
+def test_tables_and_charts_are_accessible(doc):
+    for t in doc.tables:
+        if len(t.columns) > 1:
+            assert t.rows[0]._tr.find(".//{*}tblHeader") is not None, t.rows[0].cells[0].text
+    pics = [e for e in doc.element.body.iter() if e.tag.endswith("}docPr")]
+    assert len(pics) >= 5 and all(len(p.get("descr") or "") > 20 for p in pics)
+
+
+def test_model_unit_wording(doc):
+    assert not re.search(r"concurrent|online at once|\bIQRA's API is counted\b", all_text(doc), re.I)
