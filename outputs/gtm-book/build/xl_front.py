@@ -91,7 +91,7 @@ def dashboard(book):
         ("Income over the 14 months", lambda p: f"{p}y1_revenue_base", USD0, SGD0),
         ("Advertising over the 14 months", lambda p: f"'{CASE[p][0]}'!B{book.rows[CASE[p][0], 'base', 'ads']}", USD0, SGD0),
         (f"Profit after tax over the 14 months. {CONFIRM}", lambda p: f"{p}y1_profit_after_tax_base", USD0, SGD0),
-        ("Extra cost if Sonnet served the same users as the plan, first 12 months", lambda p: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{SCENARIO[p]}", USD0, SGD0),
+        ("Saved compared with Sonnet serving the same users (first 12 months)", lambda p: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{SCENARIO[p]}", USD0, SGD0),
     ]
     r = 4
     for label, f, fmt, sgd in rows:
@@ -177,8 +177,9 @@ def _what_has_to_be_true(ws, r):
     note(ws, r, '=IF(what_breakeven_installs=0,"No number of free installs tried brings the 14 months to zero.","With "&ROUND(what_conv_0_0*100,1)&"% subscribing, '
          'IQRA needs about "&what_breakeven_installs&" free installs a month for the 14 months to break even after tax.")', 7, bold=True)
     r += 1
-    note(ws, r, '="Snapshot of "&what_date&": these figures do not follow the yellow cells. "&IF(MAX(what_profit_0_0-y1_profit_after_tax_base,y1_profit_after_tax_base-what_profit_0_0)<1,'
-         f'"They match the inputs now in the workbook. ","THE INPUTS HAVE CHANGED SINCE, so this table is out of date. ")&"Where ads pay back they are bought, and that money goes out before it comes back, so profit can dip. {CONFIRM}."', 7)
+    changed = 'SUMPRODUCT((inputs_now<>inputs_built)*(inputs_matter="Yes"))'
+    note(ws, r, f'="Snapshot of "&what_date&": these figures do not follow the yellow cells. "&IF({changed}=0,"No input has changed since. ",'
+         f'"INPUTS CHANGED SINCE: "&{changed}&", so this table may be out of date. ")&"Monthly ads are left out, and only the one-off test is paid, so the figures differ only by installs and by how many subscribe. {CONFIRM}."', 7)
     return r
 
 
@@ -206,10 +207,11 @@ def marketing(book):
         ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=6)
         first = f"(99-SUMPRODUCT(MAX({p}ad_pass*(99-{p}ctry_live))))"
         put(ws, f"B{r}", f'=IF(SUM({p}ctry_wave)=0,"No paid ads: with this AI model IQRA cannot be sold anywhere at a price people would pay.",'
-            f'IF(SUM({p}ad_pass)=0,"No paid ads yet: in no country does a new subscriber pay the ad back within "&in_payback_months_target&" months. Use the free channels and the one-off test of $"&in_ad_test_budget_usd&".",'
-            f'"Yes, in "&SUM({p}ad_pass)&" of {len(ISO)} countries. First ads: "&{month(first)}&". Everywhere else, use the free channels."))', wrap=True)
+            f'IF(SUM({p}ad_pass)=0,"No paid ads yet: in no country does a new subscriber pay the ad back within "&in_payback_months_target&" months. Use the free channels.",'
+            f'"Yes, in "&SUM({p}ad_pass)&" of {len(ISO)} countries. First ads: "&{month(first)}&". Everywhere else, use the free channels."))'
+            f'&IF({p}ad_test_where="",""," In "&{month("3")}&", test ads with $"&in_ad_test_budget_usd&" in "&{p}ad_test_where&".")', wrap=True)
     r += 2
-    header(ws, r, ["The plan, country by country (best first)", "An install from ads costs", "It may cost at most", "Verdict", "Ads run", "Why"])
+    header(ws, r, ["The plan, country by country (best first)", "An install from ads costs", "It may cost at most", "Verdict", "When", "Why"])
     for i in range(len(ISO)):
         r += 1
         pos = f"MATCH(Countries!B{5 + i},ctry_rank,0)"
@@ -217,7 +219,8 @@ def marketing(book):
         put(ws, f"B{r}", f"=INDEX(ctry_cpi,{pos})", USD, align="center")
         put(ws, f"C{r}", f"=INDEX(ad_limit,{pos})", USD, align="center")
         put(ws, f"D{r}", f"=INDEX(ad_verdict,{pos})", bold=True, align="center")
-        put(ws, f"E{r}", f'=IF(D{r}="Run ads",{month(f"INDEX(ctry_live,{pos})")}&" to "&INDEX(month_name,14),"no ads")', align="center")
+        put(ws, f"E{r}", f'=IF(D{r}="Run ads",{month(f"INDEX(ctry_live,{pos})")}&" to "&INDEX(month_name,14),'
+            f'IF(D{r}="Not yet: test first",IF(INDEX(ctry_live,{pos})<=3,"test in "&{month("3")},"on sale from "&{month(f"INDEX(ctry_live,{pos})")}),"no ads"))', align="center")
         put(ws, f"F{r}", f'=IF(D{r}="Not sold","Not sold there",IF(D{r}="Run ads","Pays back in time, with "&ROUND((C{r}/B{r}-1)*100,0)&"% to spare",'
             f'IF(C{r}>0,"An install would have to cost "&ROUNDUP((1-C{r}/B{r})*100,0)&"% less","A new subscriber there earns too little to pay for ads")))', color=MUTED)
     r += 1
@@ -226,7 +229,7 @@ def marketing(book):
     r += 2
     section(ws, r, "Ad budget and channels for each launch wave (change them on Inputs)", 6)
     r += 1
-    header(ws, r, ["", "Wave 1", "Wave 2", "Wave 3", "One-off test, month 3", "Use it for"], 18)
+    header(ws, r, ["", "Wave 1", "Wave 2", "Wave 3", "Set aside for a test, month 3", "Use it for"], 18)
     live = {1: "1", 2: "in_wave2_start_month", 3: "in_wave3_start_month"}
     test = f"'{sheet}'!B{book.rows[sheet, 'base', 'adtest']}"
     for lab, f, e, fmt, how in [

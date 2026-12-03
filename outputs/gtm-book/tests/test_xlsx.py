@@ -7,7 +7,7 @@ from pathlib import Path
 import openpyxl
 import pytest
 
-from build.inputs import inputs_dict, load_inputs
+from build.inputs import COUNTRIES, inputs_dict, load_inputs
 from build.model_ref import ISO, compute, trace
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -228,33 +228,41 @@ def test_ad_advice_agrees_with_the_numbers(book, tmp_path, changes):
     assert mismatches(outputs_from(path, cells), compute(inp)) == {}
     text = lambda c, r: cells.get(("Marketing plan", f"{c}{r}"))
     at = {text("A", r): r for r in range(40, 0, -1)}
+    said = " ".join(str(v) for (sheet, _), v in cells.items() if sheet == "Dashboard")
+    assert (f"INPUTS CHANGED SINCE: {len(changes)}," if changes else "No input has changed since") in said
     for case, label in (("haiku", "The plan: Claude Haiku"), ("mixed", "Mix of Haiku and Sonnet"),
                         ("sonnet", "The earlier AI model: Claude Sonnet")):
         n = sum(c["ad_pass"] for c in trace(inp, case)["countries"]["rows"])
-        assert text("B", at[label]).startswith(f"Yes, in {n} of" if n else "No paid ads"), label
+        rows = trace(inp, case)["countries"]["rows"]
+        test = [COUNTRIES[c["iso2"]] for c in rows if 0 < c["wave"] and c["live_month"] <= 3 and not c["ad_pass"]
+                and 0 < c["blended_cpi"] <= inp["ad_test_max_ratio"] * c["ad_limit"]]
+        said = text("B", at[label])
+        assert said.startswith(f"Yes, in {n} of" if n else "No paid ads"), label
+        assert said.endswith(f" in {', '.join(test)}.") if test else "test" not in said, label
     plan = trace(inp, "haiku")
-    from build.inputs import COUNTRIES
     for c in plan["countries"]["rows"]:
         r = at[COUNTRIES[c["iso2"]]]
         assert close([text("B", r), text("C", r)], [c["blended_cpi"], c["ad_limit"]])
         near = c["ad_limit"] > 0 and c["blended_cpi"] <= inp["ad_test_max_ratio"] * c["ad_limit"]
         want = "Not sold" if not c["wave"] else "Run ads" if c["ad_pass"] else "Not yet: test first" if near else "No"
-        assert text("D", r) == want and (text("E", r) == "no ads") == (not c["ad_pass"]), c["iso2"]
+        assert text("D", r) == want and (" to " in text("E", r)) == bool(c["ad_pass"]), c["iso2"]
 
 
 def test_what_has_to_be_true_is_the_models_answer(wb, wb_values):
     from build.xl_whatif import CONVERSIONS, INSTALLS
+    no_ads = inputs_dict() | {f"ad_budget_wave{w}_usd_month": 0 for w in (1, 2, 3)}
     get = lambda n: named_cells(wb_values, n)[0][0].value
     for i, conv in enumerate(CONVERSIONS):
         for j, inst in enumerate(INSTALLS):
-            o = compute(inputs_dict() | {"free_to_paid_conv": conv, "organic_installs_month": inst})
+            o = compute(no_ads | {"free_to_paid_conv": conv, "organic_installs_month": inst})
             assert close([get(f"what_{k}_{i}_{j}") for k in ("conv", "inst", "profit", "month")],
                          [conv, inst, o["y1_profit_after_tax_base"], o["breakeven_month_base"]])
+    assert close(get("what_profit_0_0"), compute(inputs_dict())["y1_profit_after_tax_base"])  # the Dashboard headline
     n = get("what_breakeven_installs")
-    profit = lambda x: compute(inputs_dict() | {"organic_installs_month": x})["y1_profit_after_tax_base"]
+    profit = lambda x: compute(no_ads | {"organic_installs_month": x})["y1_profit_after_tax_base"]
     assert n % 100 == 0 and profit(n) >= 0 > profit(n - 100)
     text = " ".join(str(c.value) for row in wb_values["Dashboard"].iter_rows() for c in row)
-    assert "They match the inputs" in text and f"about {n} free installs" in text
+    assert "No input has changed since" in text and f"about {n} free installs" in text
 
 
 def test_charts_load_and_carry_their_data(book):

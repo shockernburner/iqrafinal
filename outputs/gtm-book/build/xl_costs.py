@@ -239,7 +239,7 @@ def countries(book):
                             ("O", "ios_share", PCT), ("P", "cpi_android", USD), ("Q", "cpi_ios", USD)):
             put(ws, f"{c}{r}", f"=in_{key}_{iso}", fmt)
         put(ws, f"R{r}", f"=O{r}*Q{r}+(1-O{r})*P{r}", USD)
-        put(ws, f"W{r}", langs[f"primary_language_{iso}"].removeprefix("other: "))
+        put(ws, f"W{r}", langs[f"primary_language_{iso}"])
         put(ws, f"S{r}", f"=IF(in_store_collects_vat_{iso},in_vat_rate_{iso},0)", PCT)
     for n, c in {"ctry_name": "A", "ctry_band": "C", "ctry_score": "D", "ctry_rank": "E", "ctry_wave": "F", "ctry_live": "G",
                  "mixed_ctry_wave": "H", "mixed_ctry_live": "I", "sonnet_ctry_wave": "J", "sonnet_ctry_live": "K",
@@ -256,11 +256,11 @@ def countries(book):
 
 def _ad_check(book, ws, r, p, first, last):
     """Do ads pay back in this country? Each country's own install cost, VAT and store mix."""
-    section(ws, r, f"Do ads pay back? {SHORT[p]}", 14)
+    section(ws, r, f"Do ads pay back? {SHORT[p]}", 15)
     r += 1
     header(ws, r, ["Country", "Launch wave", "An install from ads costs", "It may cost at most", "Verdict", "Pays back? (1 = yes)",
                    "Installs from ads a month", "Ad spend a month", "Order, best first", "Limit divided by cost",
-                   "Average price there", "Average full cost there", "Installs that subscribe", "Fees taken from the price"], 46)
+                   "Average price there", "Average full cost there", "Installs that subscribe", "Fees taken from the price", "Countries to test in month 3 (so far)"], 46)
     top, end = r + 1, r + len(ISO)
     pick = lambda n, c: f'IF({c}="hi",{n}_hi,IF({c}="mid",{n}_mid,{n}_low))'
     rng = lambda c: f"${c}${top}:${c}${end}"
@@ -276,9 +276,12 @@ def _ad_check(book, ws, r, p, first, last):
               ("H", f"G{r}*C{r}", USD0), ("I", f"1+SUMPRODUCT(({rng('J')}>J{r})*1){tie}", "0"), ("J", f"D{r}/C{r}", "0.00"),
               ("K", pick(f"{p}avg_price", f"C{src}"), USD), ("L", pick(f"{p}avg_cost", f"C{src}"), USD),
               ("M", pick("conv", f"C{src}"), PCT),
-              ("N", f"1-(1-in_refund_rate)*((1-O{src}*in_apple_fee_small_business-(1-O{src})*in_google_fee_subscription)*(1-in_sg_bank_fx_spread_pct)-in_revenuecat_fee_pct)", PCT)]
+              ("N", f"1-(1-in_refund_rate)*((1-O{src}*in_apple_fee_small_business-(1-O{src})*in_google_fee_subscription)*(1-in_sg_bank_fx_spread_pct)-in_revenuecat_fee_pct)", PCT),
+              ("O", f'O{r - 1}&IF(AND(E{r}="Not yet: test first",INDEX({p}ctry_live,{i + 1})<=3),IF(O{r - 1}="","",", ")&A{r},"")' if i else
+               f'IF(AND(E{r}="Not yet: test first",INDEX({p}ctry_live,1)<=3),A{r},"")', None)]
         for c, f, fmt in fs:
             put(ws, f"{c}{r}", "=" + f, fmt, align="center" if c in "BEFI" else None)
     for n, c in {"ad_limit": "D", "ad_verdict": "E", "ad_pass": "F", "ad_installs": "G", "ad_spend": "H", "ad_order": "I"}.items():
         book.name(p + n, ws, f"{c}{top}:{c}{end}")
+    book.name(p + "ad_test_where", ws, f"O{end}")
     return end

@@ -9,8 +9,11 @@ CONVERSIONS = [0.021, 0.035, 0.05]
 INSTALLS = [1500, 3000, 5000]
 
 
+NO_ADS = {f"ad_budget_wave{w}_usd_month": 0 for w in (1, 2, 3)}  # Ruling 33: rows differ only by conversion and installs
+
+
 def plan(**changes):
-    o = compute_case(inputs_dict() | changes, "haiku")
+    o = compute_case(inputs_dict() | NO_ADS | changes, "haiku")
     return o["y1_profit_after_tax_base"], o["breakeven_month_base"]
 
 
@@ -22,7 +25,7 @@ def breakeven_installs(limit=100_000):
 def whatif_table(book, ws, r):
     """Numbers live here because this sheet may hold fixed values; the Dashboard links to them."""
     section(ws, r, "What has to be true (snapshot for the Dashboard)", 7)
-    put(ws, f"A{r + 1}", "Worked out on this day, with that day's inputs. It does not follow the yellow cells.", wrap=True)
+    put(ws, f"A{r + 1}", "Worked out on this day, with that day's inputs and no monthly ad budget. It does not follow the yellow cells.", wrap=True)
     put(ws, f"B{r + 1}", f"{date.today():%-d %B %Y}", align="left", color=MUTED)
     book.name("what_date", ws, f"B{r + 1}")
     r += 2

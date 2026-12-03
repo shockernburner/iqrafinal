@@ -55,12 +55,12 @@
  },
  {
   "key": "primary_language_id",
-  "value": "other: Indonesian (English for urban)",
+  "value": "Indonesian (English for urban)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_pk",
@@ -118,12 +118,12 @@
  },
  {
   "key": "primary_language_pk",
-  "value": "other: Urdu (English for urban)",
+  "value": "Urdu (English for urban)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_bd",
@@ -186,7 +186,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_eg",
@@ -249,7 +249,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_tr",
@@ -307,12 +307,12 @@
  },
  {
   "key": "primary_language_tr",
-  "value": "other: Turkish (English for urban)",
+  "value": "Turkish (English for urban)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_my",
@@ -370,12 +370,12 @@
  },
  {
   "key": "primary_language_my",
-  "value": "other: Malay (English widely used)",
+  "value": "Malay (English widely used)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_sa",
@@ -438,7 +438,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_ae",
@@ -501,7 +501,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_ng",
@@ -564,7 +564,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_gb",
@@ -627,7 +627,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_us",
@@ -690,7 +690,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_de",
@@ -748,12 +748,12 @@
  },
  {
   "key": "primary_language_de",
-  "value": "other: German (English/Arabic for diaspora)",
+  "value": "German (English/Arabic for diaspora)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_fr",
@@ -811,12 +811,12 @@
  },
  {
   "key": "primary_language_fr",
-  "value": "other: French (Arabic/English for diaspora)",
+  "value": "French (Arabic/English for diaspora)",
   "unit": "text",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_ca",
@@ -879,7 +879,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "muslim_pop_m_sg",
@@ -942,7 +942,7 @@
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
   "checked": "2026-12-03",
   "confidence": "medium",
-  "note": "IQRA supports English, Bengali, Arabic; mapping is a judgement from national/official languages."
+  "note": "Judgement from national and official languages. IQRA answers in the user's own language; only its menus and screens are in English."
  },
  {
   "key": "conv_install_to_paid_d35",

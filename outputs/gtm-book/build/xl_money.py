@@ -360,7 +360,7 @@ def scenarios(book):
         ("Total cost, first 12 months (SGD)", lambda c: f"scen_cost_y1_{names[c - 2]}*in_usd_sgd", SGD0, False, None),
         ("of which advertising", lambda c: ads12, USD0, False, None),
         ("Total cost without advertising, first 12 months", lambda c: f"scen_cost_y1_{names[c - 2]}-{ads12}", USD0, True, None),
-        ("Extra cost if Sonnet served the same users", lambda c: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{names[c - 2]}", USD0, False, None),
+        ("Saved compared with Sonnet serving the same users", lambda c: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{names[c - 2]}", USD0, False, None),
         ("Lowest Plus price, higher-income countries", lambda c: floor.get(names[c - 2], "floor_plus_m_hi"), USD, False, None),
         ("First month that stays profitable", lambda c: month_or_never(f"scen_breakeven_{names[c - 2]}"), None, False, None),
         ("Month the Amazon credits run out", lambda c: month_or_never("aws_credits_runout_month") if names[c - 2] == "aws_credits" else None, None, False, None),
@@ -378,7 +378,7 @@ def scenarios(book):
     note(ws, r, "Here every option serves the plan's users at the plan's prices. On the Dashboard each AI model has its own prices and countries, so its first profitable month can differ. "
          "The lowest price for Amazon assumes its Haiku price equals Anthropic's, as it does today. Work estimates are rough.", 6)
     r += 2
-    section(ws, r, "How much to spend on advertising (14 months: two to prepare, then twelve on sale)", 10)
+    section(ws, r, "How much to spend on advertising (14 months, including preparation)", 10)
     r += 1
     header(ws, r, ["", *[f"{SHORT[p]}, {n}" for p in CASE for _, n in LEVELS3]], 32)
     key = [(p, lvl) for p in CASE for lvl, _ in LEVELS3]
@@ -393,5 +393,5 @@ def scenarios(book):
         ("Income over the 14 months", nm("y1_revenue"), USD0, False, None),
         (f"Profit after tax, 14 months. {CONFIRM}", nm("y1_profit_after_tax"), USD0, True, None),
         (f"Profit after tax, 14 months (SGD). {CONFIRM}", lambda c: nm("y1_profit_after_tax")(c) + "*in_usd_sgd", SGD0, False, None)], range(2, 11))
-    note(ws, r, "Lean: no ads. Base: ads only where they pay back, plus a one-off test in month 3. Push: Base plus a fixed monthly ad budget from month 4 in the country closest to paying back, to show what forcing growth costs.", 10, 18)
+    note(ws, r, "Lean: no ads. Base: ads only where they pay back, plus money set aside for a one-off test in month 3 (the Marketing plan names the countries worth testing, if any). Push: Base plus a fixed monthly ad budget from month 4 in the country closest to paying back, to show what forcing growth costs.", 10, 18)
     ws.freeze_panes = "B4"

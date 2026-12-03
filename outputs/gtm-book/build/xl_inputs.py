@@ -44,8 +44,8 @@ def inputs_sheet(book, used: set):
     ws = book["Inputs"]
     title(ws, "Inputs", "Change only the yellow cells. Every other sheet recalculates from them. Example: type 12.99 in the "
           "highest Plus price for higher-income countries and look at the Dashboard. Percentages are typed as 15%.", 7, 30)
-    widths(ws, 56, 44, 30, 13, 13, 66, 13, 36)
-    header(ws, 4, ["Input", "Value", "Unit", "Changes the results?", "Type", "Source", "Date checked", "Name used in formulas"], 30)
+    widths(ws, 56, 44, 30, 13, 13, 66, 13, 36, 30)
+    header(ws, 4, ["Input", "Value", "Unit", "Changes the results?", "Type", "Source", "Date checked", "Name used in formulas", "Value when built"], 30)
     ws.freeze_panes = "C5"
     lists = {"months": ",".join(MONTHS), "bands": "hi,mid,low", "flags": "TRUE,FALSE", "fye": "12-31"}
     dv = {}
@@ -55,7 +55,7 @@ def inputs_sheet(book, used: set):
         ws.add_data_validation(dv[k])
     r, items = 5, load_inputs()
     for group in GROUPS:
-        section(ws, r, group, 8)
+        section(ws, r, group, 9)
         r += 1
         rows = [i for i in items if i.sheet_group == group]
         for i in sorted(rows, key=lambda i: isinstance(i.value, str) and len(i.value) > 40):  # long notes last
@@ -69,12 +69,15 @@ def inputs_sheet(book, used: set):
             put(ws, f"F{r}", i.source, color=MUTED, wrap=True)
             put(ws, f"G{r}", i.checked, color=MUTED, wrap=True)
             put(ws, f"H{r}", f"in_{i.key}", color=MUTED, size=8, wrap=True)
+            put(ws, f"I{r}", i.value, number_format(i.value, i.unit), color=MUTED, wrap=True, align="left")
             book.name(f"in_{i.key}", ws, f"B{r}")
             kind = "months" if i.key == "launch_month" else "bands" if i.key.startswith("band_") else \
                 "flags" if isinstance(i.value, bool) else "fye" if i.key == "fye" else None
             if kind:
                 dv[kind].add(f"B{r}")
             r += 1
+    for n, c in (("inputs_now", "B"), ("inputs_built", "I"), ("inputs_matter", "D")):  # the Dashboard counts edits since the build
+        book.name(n, ws, f"{c}5:{c}{r - 1}")
 
 
 CHECKS = [
