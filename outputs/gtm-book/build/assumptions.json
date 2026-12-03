@@ -637,5 +637,266 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: country-score weight, weights sum to 1"
+ },
+ {
+  "key": "days_per_month",
+  "value": 30.4,
+  "unit": "days per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: average days in a month (365/12, rounded) used to turn daily usage into monthly"
+ },
+ {
+  "key": "tokens_in_per_answer",
+  "value": 7400,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_out_per_answer",
+  "value": 800,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_cached_per_answer",
+  "value": 1500,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_thinking_per_answer",
+  "value": 150,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x); thinking tokens at low effort are already 5.x tokens, not multiplied"
+ },
+ {
+  "key": "premium_share_of_subs",
+  "value": 0.25,
+  "unit": "fraction of subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one in four payers picks Premium for voice and attachments; check against first paid cohort"
+ },
+ {
+  "key": "annual_renewal_rate",
+  "value": 0.6,
+  "unit": "fraction of annual subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of annual subscribers who renew after 12 months; no renewals fall inside the 14-month window at a Feb 2027 launch"
+ },
+ {
+  "key": "free_user_monthly_retention",
+  "value": 0.4,
+  "unit": "fraction per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of non-paying installs still active the next month (free tier is 1 question a day)"
+ },
+ {
+  "key": "emails_per_mau_month",
+  "value": 2,
+  "unit": "emails per MAU per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: sign-up/login and receipt emails sent through Resend per monthly active user"
+ },
+ {
+  "key": "hosting_active_seconds_per_answer",
+  "value": 20,
+  "unit": "instance-seconds per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance is billed while an answer streams (~20 s); conservative because concurrent answers share an instance"
+ },
+ {
+  "key": "hosting_instance_vcpu",
+  "value": 1,
+  "unit": "vCPU",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance size used to price compute per answer"
+ },
+ {
+  "key": "hosting_instance_ram_gib",
+  "value": 2,
+  "unit": "GiB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance memory used to price compute per answer"
+ },
+ {
+  "key": "replit_cu_per_vcpu_second",
+  "value": 18,
+  "unit": "compute units per vCPU-second",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: rate from Replit usage docs quoted in the replit_compute_unit_price_per_million research note"
+ },
+ {
+  "key": "replit_cu_per_gib_second",
+  "value": 2,
+  "unit": "compute units per GiB-second",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: rate from Replit usage docs quoted in the replit_compute_unit_price_per_million research note"
+ },
+ {
+  "key": "requests_per_answer",
+  "value": 20,
+  "unit": "HTTP requests per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: page, API and streaming requests behind one answer"
+ },
+ {
+  "key": "data_per_answer_mb",
+  "value": 0.5,
+  "unit": "MB transferred out per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: answer text, citations and page assets sent to the user per answer"
+ },
+ {
+  "key": "attachment_size_mb",
+  "value": 2,
+  "unit": "MB per attachment",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: average uploaded file size kept in object storage"
+ },
+ {
+  "key": "attachment_retention_months",
+  "value": 12,
+  "unit": "months",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: attachments kept for a year; a month's uploads are costed for the whole year up front"
+ },
+ {
+  "key": "wave_size",
+  "value": 5,
+  "unit": "countries per wave",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: 15 candidate countries launched in three waves of five, by country score"
+ },
+ {
+  "key": "wave2_start_month",
+  "value": 4,
+  "unit": "model month number",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: second wave goes live three months after the Ramadan launch"
+ },
+ {
+  "key": "wave3_start_month",
+  "value": 7,
+  "unit": "model month number",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: third wave goes live six months after the Ramadan launch"
+ },
+ {
+  "key": "api_customers_by_m12",
+  "value": 3,
+  "unit": "API customers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: conservative B2B pipeline, ramping linearly from api_start_month"
+ },
+ {
+  "key": "api_answers_per_customer_month",
+  "value": 20000,
+  "unit": "answers per customer per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small developer/organisation usage per API customer"
+ },
+ {
+  "key": "aws_fargate_tasks",
+  "value": 1,
+  "unit": "tasks",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one always-on Fargate task serves M12 volume (cheapest; no standby)"
+ },
+ {
+  "key": "aws_task_vcpu",
+  "value": 1,
+  "unit": "vCPU per task",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Fargate task size matching the Replit instance"
+ },
+ {
+  "key": "aws_task_mem_gb",
+  "value": 2,
+  "unit": "GB per task",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Fargate task size matching the Replit instance"
+ },
+ {
+  "key": "aws_hours_month",
+  "value": 730,
+  "unit": "hours per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: always-on hours in an average month (8,760/12)"
+ },
+ {
+  "key": "aws_s3_gb",
+  "value": 5,
+  "unit": "GB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: attachments, backups and static files kept in S3 Standard"
+ },
+ {
+  "key": "price_covers_free_users",
+  "value": false,
+  "unit": "flag",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: if true, each price also carries the free users a paying subscriber brings along (free-user load); false follows the plan's pinned price formula. Awaiting controller ruling"
  }
 ]

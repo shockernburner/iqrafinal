@@ -1,0 +1,652 @@
+"""Plain-Python reference model for the IQRA GTM book.
+
+`compute(inputs_dict())` is the single source of truth: the Excel workbook (Task 4) must reproduce it
+formula for formula, and the Word book and HTML one-pager quote its values. Every block below is a small
+pure function whose docstring states its formulas using input keys; only + - x /, MIN/MAX, IF, ROUND,
+ROUNDUP/CEILING, sums and INDEX/MATCH-style lookups are used, so each line transcribes to Excel.
+
+Timeline: 14 monthly columns, index t = 0..13 = calendar months 2026-12 .. 2028-01 (MONTHS).
+launch index L = position of `launch_month` in MONTHS (Excel: MATCH(launch_month, month_row, 0) - 1).
+Model month number m(t) = t - L + 1, so with launch 2027-02: t=0 -> M-1, t=1 -> M0, t=2 -> M1, t=13 -> M12.
+
+"y1_*" outputs cover all 14 columns (M-1..M12), including the two pre-launch months.
+
+Money conventions (USD unless named _sgd):
+- gross = what customers pay, VAT-inclusive, in the month of sale (annual plans are billed in full at sale).
+- revenue = net proceeds that belong to Vantward: gross - store-collected VAT - store commission -
+  Stripe fees, after refunds. Monthly plans are booked in the month of sale; annual plans are paid
+  (cash) in full at sale but booked as revenue evenly over their 12 months of service.
+- costs = every operating cost (AI, hosting, storage, tools, banking, team, marketing, one-offs),
+  booked in the month it is paid. Store commission and VAT are netted in revenue, not costs.
+- profit = revenue - costs (pre-tax). cash flow = cash receipts (store payouts delayed) - costs.
+  Corporate tax is not in the cash flow: it is paid after the financial year closes, outside the window.
+"""
+import math
+
+ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "fr", "ca", "sg"]
+BANDS = ["hi", "mid", "low"]
+TIERS = ["plus", "premium"]
+LEVELS = ["lean", "base", "push"]
+N = 14
+MONTHS = [f"{2026 + (11 + i) // 12}-{(11 + i) % 12 + 1:02d}" for i in range(N)]  # 2026-12 .. 2028-01
+
+_PER_COUNTRY = ["muslim_pop_m", "smartphone_pen", "gdp_ppp_pc", "ios_share", "cpi_android", "cpi_ios",
+                "store_collects_vat", "vat_rate", "band"]
+
+REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
+    # timeline / usage
+    "launch_month", "fye", "days_per_month", "q_per_day_free_active", "q_per_day_plus", "q_per_day_premium",
+    "fair_use_cap_per_day",
+    # AI
+    "tokens_in_per_answer", "tokens_out_per_answer", "tokens_cached_per_answer", "tokens_thinking_per_answer",
+    "tokenizer_factor_5x", "anthropic_sonnet55_in", "anthropic_sonnet55_out", "anthropic_sonnet55_cache_read",
+    "anthropic_haiku55_in", "anthropic_haiku55_out", "anthropic_haiku55_cache_read",
+    "bedrock_sonnet55_in", "bedrock_sonnet55_out",
+    "cost_per_answer_measured", "non_english_share", "keyword_call_cost", "haiku_share_mixed",
+    # voice & attachments
+    "voice_min_per_month_premium", "stt_vendor1_usd_per_min", "tts_vendor2_usd_per_min",
+    "attachments_per_month_premium", "attachment_extra_input_tokens", "attachment_size_mb",
+    "attachment_retention_months", "replit_object_storage_per_gib_month",
+    # hosting
+    "hosting_active_seconds_per_answer", "hosting_instance_vcpu", "hosting_instance_ram_gib",
+    "replit_cu_per_vcpu_second", "replit_cu_per_gib_second", "replit_compute_unit_price_per_million",
+    "requests_per_answer", "replit_request_price_per_million", "data_per_answer_mb", "replit_egress_per_gib",
+    "replit_core_monthly", "replit_90d_hosting", "replit_90d_traffic", "replit_90d_storage", "replit_90d_answers",
+    "current_users", "storage_gib_now", "storage_growth_gb_month_initial", "storage_growth_gb_month_steady",
+    "replit_pg_storage_per_gib_month", "resend_pro_monthly", "resend_free_emails_month", "emails_per_mau_month",
+    # AWS scenario
+    "aws_fargate_tasks", "aws_task_vcpu", "aws_task_mem_gb", "aws_hours_month", "aws_fargate_vcpu_hour",
+    "aws_fargate_gb_hour", "aws_rds_pg_db_t4g_medium_hour", "aws_rds_gp3_per_gb_month", "aws_s3_gb",
+    "aws_s3_standard_per_gb_month", "aws_egress_per_gb", "aws_credits_usd_scenario",
+    "aws_activate_credit_validity_months", "aws_bedrock_credit_eligible",
+    # stores & payments
+    "target_margin", "annual_months_charged", "apple_fee_small_business", "google_fee_subscription",
+    "revenuecat_fee_pct", "revenuecat_free_threshold_usd", "apple_payout_lag_days", "google_payout_lag_days",
+    "stripe_fee_pct", "stripe_intl_card_extra_pct", "stripe_fx_fee_pct", "stripe_fee_fixed_usd",
+    "web_share_of_subs", "annual_share_of_subs", "refund_rate", "price_covers_free_users", "legal_setup_usd", "store_accounts_usd",
+    # marketing & funnel
+    "free_to_paid_conv", "monthly_churn", "payback_months_target", "spend_mult_lean", "spend_mult_push",
+    "mkt_base_spend_usd_month_hi", "mkt_base_spend_usd_month_mid", "mkt_base_spend_usd_month_low",
+    "organic_installs_month", "premium_share_of_subs", "annual_renewal_rate", "free_user_monthly_retention",
+    # countries
+    "w_muslim_pop", "w_smartphone", "w_ppp", "w_inv_cpi", "wave_size", "wave2_start_month", "wave3_start_month",
+    # team
+    "team_premium_accounts", "hire_threshold_subs", "bd_hire_salary_usd_month", "sg_to_bd_swift_fee_sgd",
+    "sg_to_bd_swift_agent_fee_usd", "scholar_review_usd_month", "founder_salary_usd_month",
+    # banking & admin
+    "usd_sgd", "sg_bank_inward_tt_fee_sgd", "sg_bank_fx_spread_pct", "sg_bank_business_account_monthly_fee_sgd",
+    "acra_annual_return_fee_sgd", "corp_secretary_sgd_year", "accounting_tax_filing_sgd_year",
+    # tax
+    "cit_rate", "startup_exemption_tier1_cap_sgd", "startup_exemption_tier1_pct",
+    "startup_exemption_tier2_cap_sgd", "startup_exemption_tier2_pct", "startup_exemption_years",
+    "partial_exemption_tier1_cap_sgd", "partial_exemption_tier1_pct", "partial_exemption_tier2_cap_sgd",
+    "partial_exemption_tier2_pct", "cit_rebate_ya2027", "cit_rebate_cap_sgd_ya2027",
+    # API
+    "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month",
+}
+
+
+# ----------------------------------------------------------------------------------------------- helpers
+
+def excel_round(x: float, digits: int = 0) -> float:
+    """Excel ROUND: half away from zero (Python's round() is banker's rounding, so 0.5 -> 0)."""
+    f = 10 ** digits
+    return math.copysign(math.floor(abs(x) * f + 0.5), x) / f
+
+
+def roundup_whole(x: float) -> float:
+    """Excel ROUNDUP(ROUND(x,6),0) for x >= 0: next whole number (ROUND first strips float noise)."""
+    return float(math.ceil(round(x, 6)))
+
+
+def roundup_99(p: float) -> float:
+    """Next price ending in .99 at or above p:  CEILING(ROUND(p,6) + 0.01, 1) - 0.01.
+    1.8323 -> 1.99; 1.99 -> 1.99; 2.00 -> 2.99."""
+    return round(math.ceil(round(p, 6) + 0.01) - 0.01, 2)
+
+
+def delay(series: list, months: int) -> list:
+    """Shift a monthly series later by `months` columns: out[t] = IF(t >= months, series[t - months], 0).
+    Amounts pushed past the last column fall outside the window."""
+    return [series[t - months] if t >= months else 0.0 for t in range(len(series))]
+
+
+def payout_lag_months(days: float) -> int:
+    """Store payout lag in whole months: ROUND(days / 30, 0) (Excel rounding: 45 d -> 2, 15 d -> 1)."""
+    return int(excel_round(days / 30))
+
+
+def _wavg(weights: list, values: list) -> float:
+    """SUMPRODUCT(w, v) / SUM(w), or 0 when SUM(w) = 0."""
+    s = sum(weights)
+    return sum(w * v for w, v in zip(weights, values)) / s if s > 0 else 0.0
+
+
+def _num(x) -> float:
+    """Flags (bool) become 1/0; numbers pass through."""
+    return 1.0 if x is True else 0.0 if x is False else float(x)
+
+
+# ------------------------------------------------------------------------------------------- timeline
+
+def timeline(inp: dict) -> dict:
+    """L = MATCH(launch_month, MONTHS, 0) - 1; m(t) = t - L + 1."""
+    if inp["fye"] != "12-31":
+        raise ValueError("model_ref assumes a 31-Dec financial year end (Ruling 6)")
+    L = MONTHS.index(inp["launch_month"])
+    return {"L": L, "m": [t - L + 1 for t in range(N)]}
+
+
+# ----------------------------------------------------------------------------------------- unit costs
+
+def cost_per_answer(in_tok, out_tok, cache_tok, tf, think, p_in, p_out, p_cache,
+                    non_english_share, keyword_call_cost) -> float:
+    """USD per answer:
+    ((in_tok*tf - cache_tok*tf)*p_in + cache_tok*tf*p_cache + (out_tok*tf + think)*p_out) / 1e6
+      + non_english_share * keyword_call_cost
+    Token counts are Sonnet 4.6 tokens (x tf for Claude 5.x); thinking tokens are already 5.x tokens;
+    prices are USD per million tokens."""
+    return (((in_tok * tf - cache_tok * tf) * p_in + cache_tok * tf * p_cache + (out_tok * tf + think) * p_out)
+            / 1e6 + non_english_share * keyword_call_cost)
+
+
+def _answer_cost_for(inp: dict, p_in, p_out, p_cache) -> float:
+    return cost_per_answer(inp["tokens_in_per_answer"], inp["tokens_out_per_answer"],
+                           inp["tokens_cached_per_answer"], inp["tokenizer_factor_5x"],
+                           inp["tokens_thinking_per_answer"], p_in, p_out, p_cache,
+                           inp["non_english_share"], inp["keyword_call_cost"])
+
+
+def unit_costs(inp: dict) -> dict:
+    """Unit costs (USD).
+    sonnet55 (modelled, sensitivity) = cost_per_answer(anthropic_sonnet55_in/out/cache_read)
+    haiku55                          = cost_per_answer(anthropic_haiku55_in/out/cache_read)
+    base (used everywhere)           = cost_per_answer_measured
+    mixed                            = haiku_share_mixed*haiku55 + (1-haiku_share_mixed)*base
+    bedrock = base * cost_per_answer(bedrock_sonnet55_in/out, cache = anthropic_sonnet55_cache_read
+              * bedrock_sonnet55_in/anthropic_sonnet55_in) / sonnet55   (measured cost scaled by price ratio)
+    hosting_per_answer = hosting_active_seconds_per_answer
+                           * (hosting_instance_vcpu*replit_cu_per_vcpu_second
+                              + hosting_instance_ram_gib*replit_cu_per_gib_second)
+                           * replit_compute_unit_price_per_million/1e6
+                         + requests_per_answer*replit_request_price_per_million/1e6
+                         + data_per_answer_mb/1024*replit_egress_per_gib
+    per_answer_all_in = base + hosting_per_answer
+    voice_m  = voice_min_per_month_premium*(stt_vendor1_usd_per_min + tts_vendor2_usd_per_min)
+    attach_m = attachments_per_month_premium*(attachment_extra_input_tokens*tokenizer_factor_5x
+                 *anthropic_sonnet55_in/1e6
+               + attachment_size_mb/1024*replit_object_storage_per_gib_month*attachment_retention_months)
+    cost_free_user_m       = q_per_day_free_active*days_per_month*per_answer_all_in
+    cost_plus_sub_m        = q_per_day_plus*days_per_month*per_answer_all_in
+    cost_premium_sub_m     = q_per_day_premium*days_per_month*per_answer_all_in + voice_m + attach_m
+    cost_plus_sub_at_cap_m = fair_use_cap_per_day*days_per_month*per_answer_all_in
+    RevenueCat is a share of revenue, so it is in the price's fee (see pricing), not in these costs."""
+    sonnet = _answer_cost_for(inp, inp["anthropic_sonnet55_in"], inp["anthropic_sonnet55_out"],
+                              inp["anthropic_sonnet55_cache_read"])
+    haiku = _answer_cost_for(inp, inp["anthropic_haiku55_in"], inp["anthropic_haiku55_out"],
+                             inp["anthropic_haiku55_cache_read"])
+    base = inp["cost_per_answer_measured"]
+    mixed = inp["haiku_share_mixed"] * haiku + (1 - inp["haiku_share_mixed"]) * base
+    bedrock_model = _answer_cost_for(
+        inp, inp["bedrock_sonnet55_in"], inp["bedrock_sonnet55_out"],
+        inp["anthropic_sonnet55_cache_read"] * inp["bedrock_sonnet55_in"] / inp["anthropic_sonnet55_in"])
+    bedrock = base * bedrock_model / sonnet
+    hosting = (inp["hosting_active_seconds_per_answer"]
+               * (inp["hosting_instance_vcpu"] * inp["replit_cu_per_vcpu_second"]
+                  + inp["hosting_instance_ram_gib"] * inp["replit_cu_per_gib_second"])
+               * inp["replit_compute_unit_price_per_million"] / 1e6
+               + inp["requests_per_answer"] * inp["replit_request_price_per_million"] / 1e6
+               + inp["data_per_answer_mb"] / 1024 * inp["replit_egress_per_gib"])
+    all_in = base + hosting
+    d = inp["days_per_month"]
+    voice = inp["voice_min_per_month_premium"] * (inp["stt_vendor1_usd_per_min"] + inp["tts_vendor2_usd_per_min"])
+    attach = inp["attachments_per_month_premium"] * (
+        inp["attachment_extra_input_tokens"] * inp["tokenizer_factor_5x"] * inp["anthropic_sonnet55_in"] / 1e6
+        + inp["attachment_size_mb"] / 1024 * inp["replit_object_storage_per_gib_month"]
+        * inp["attachment_retention_months"])
+    return {
+        "cost_answer_sonnet55": sonnet, "cost_answer_haiku55": haiku, "cost_answer_mixed": mixed,
+        "cost_answer_base": base, "cost_answer_bedrock": bedrock, "hosting_per_answer": hosting,
+        "voice_m": voice, "attach_m": attach,
+        "cost_free_user_m": inp["q_per_day_free_active"] * d * all_in,
+        "cost_plus_sub_m": inp["q_per_day_plus"] * d * all_in,
+        "cost_premium_sub_m": inp["q_per_day_premium"] * d * all_in + voice + attach,
+        "cost_plus_sub_at_cap_m": inp["fair_use_cap_per_day"] * d * all_in,
+    }
+
+
+# -------------------------------------------------------------------------------------------- pricing
+
+def store_price(cost: float, margin: float, fee: float, vat: float) -> float:
+    """VAT-inclusive store price: P = cost/(1-margin) / ((1-fee)/(1+vat)), then rounded up to x.99."""
+    return roundup_99(cost / (1 - margin) / ((1 - fee) / (1 + vat)))
+
+
+def countries(inp: dict) -> dict:
+    """Country score and launch waves (Ruling 9).
+    blended_cpi_c = ios_share_c*cpi_ios_c + (1-ios_share_c)*cpi_android_c
+    score_c = w_muslim_pop*muslim_pop_m_c/MAX(muslim_pop_m) + w_smartphone*smartphone_pen_c/MAX(smartphone_pen)
+            + w_ppp*gdp_ppp_pc_c/MAX(gdp_ppp_pc) + w_inv_cpi*(1/blended_cpi_c)/MAX(1/blended_cpi)
+    rank_c = 1 + COUNT(score_j > score_c) + COUNT(j listed before c with score_j = score_c)
+    wave_c = IF(rank_c <= wave_size, 1, IF(rank_c <= 2*wave_size, 2, 3))
+    live_month_c = 1, wave2_start_month or wave3_start_month for waves 1, 2, 3 (model month number).
+    vat_eff_c = IF(store_collects_vat_c, vat_rate_c, 0)."""
+    cpi = {c: inp[f"ios_share_{c}"] * inp[f"cpi_ios_{c}"] + (1 - inp[f"ios_share_{c}"]) * inp[f"cpi_android_{c}"]
+           for c in ISO}
+    mx = {k: max(inp[f"{k}_{c}"] for c in ISO) for k in ["muslim_pop_m", "smartphone_pen", "gdp_ppp_pc"]}
+    mx_inv = max(1 / cpi[c] for c in ISO)
+    score = {c: inp["w_muslim_pop"] * inp[f"muslim_pop_m_{c}"] / mx["muslim_pop_m"]
+             + inp["w_smartphone"] * inp[f"smartphone_pen_{c}"] / mx["smartphone_pen"]
+             + inp["w_ppp"] * inp[f"gdp_ppp_pc_{c}"] / mx["gdp_ppp_pc"]
+             + inp["w_inv_cpi"] * (1 / cpi[c]) / mx_inv for c in ISO}
+    rank = {c: 1 + sum(score[j] > score[c] for j in ISO)
+            + sum(score[j] == score[c] for j in ISO[:ISO.index(c)]) for c in ISO}
+    ws = inp["wave_size"]
+    wave = {c: 1 if rank[c] <= ws else 2 if rank[c] <= 2 * ws else 3 for c in ISO}
+    start = {1: 1, 2: inp["wave2_start_month"], 3: inp["wave3_start_month"]}
+    rows = [{"iso2": c, "band": inp[f"band_{c}"], "muslim_pop_m": inp[f"muslim_pop_m_{c}"],
+             "blended_cpi": cpi[c], "vat_eff": inp[f"vat_rate_{c}"] if inp[f"store_collects_vat_{c}"] else 0.0,
+             "ios_share": inp[f"ios_share_{c}"], "score": score[c], "rank": rank[c], "wave": wave[c],
+             "live_month": start[wave[c]]} for c in ISO]
+    return {"rows": rows, "waves": {c: wave[c] for c in ISO}}
+
+
+def pricing(inp: dict, uc: dict, ctry: dict) -> dict:
+    """Prices per tier and band.
+    fee_store = MAX(apple_fee_small_business, google_fee_subscription)
+    fee_price = fee_store + revenuecat_fee_pct        (RevenueCat taken on price ex VAT, conservatively always)
+    vat_band_b = SUMPRODUCT(muslim_pop_m, vat_eff) / SUM(muslim_pop_m) over all countries in band b
+    free_load = IF(free_to_paid_conv > 0, cost_free_user_m*(1-free_to_paid_conv)/free_to_paid_conv
+                   /(1-free_user_monthly_retention)*monthly_churn, 0)
+                (cost of the free users each subscriber brings along, per subscriber-month)
+    price_cost_<tier> = cost_<tier>_sub_m + IF(price_covers_free_users, free_load, 0)
+    price_<tier>_m_<b> = store_price(price_cost_<tier>, target_margin, fee_price, vat_band_b)
+    price_<tier>_y_<b> = roundup_99(price_<tier>_m_<b> * annual_months_charged)"""
+    fee_store = max(inp["apple_fee_small_business"], inp["google_fee_subscription"])
+    fee_price = fee_store + inp["revenuecat_fee_pct"]
+    rows = ctry["rows"]
+    vat_band = {b: _wavg([r["muslim_pop_m"] for r in rows if r["band"] == b],
+                         [r["vat_eff"] for r in rows if r["band"] == b]) for b in BANDS}
+    conv, ret = inp["free_to_paid_conv"], inp["free_user_monthly_retention"]
+    free_load = (uc["cost_free_user_m"] * (1 - conv) / conv / (1 - ret) * inp["monthly_churn"]) if conv > 0 else 0.0
+    add = free_load if _num(inp["price_covers_free_users"]) else 0.0
+    out = {"fee_store": fee_store, "fee_price": fee_price, "vat_band": vat_band, "free_load": free_load}
+    for tier in TIERS:
+        out[f"price_cost_{tier}"] = uc[f"cost_{tier}_sub_m"] + add
+        for b in BANDS:
+            pm = store_price(out[f"price_cost_{tier}"], inp["target_margin"], fee_price, vat_band[b])
+            out[f"price_{tier}_m_{b}"] = pm
+            out[f"price_{tier}_y_{b}"] = roundup_99(pm * inp["annual_months_charged"])
+    return out
+
+
+def waterfall(inp: dict, uc: dict, pr: dict) -> dict:
+    """One Plus monthly subscriber in the hi band (v = vat_band_hi, P = price_plus_m_hi):
+    wf_gross = P;  wf_vat = P - P/(1+v);  wf_store_fee = P/(1+v)*fee_store
+    wf_cost  = price_cost_plus + P/(1+v)*revenuecat_fee_pct   (price_cost_plus: see pricing)
+    pre_tax  = P/(1+v) - wf_store_fee - wf_cost
+    wf_tax   = MAX(0, pre_tax)*cit_rate   (headline 17%, before start-up exemption)
+    wf_profit = pre_tax - wf_tax.  Refunds are left out of this one-subscriber view (they are in the P&L)."""
+    P, v = pr["price_plus_m_hi"], pr["vat_band"]["hi"]
+    ex = P / (1 + v)
+    fee = ex * pr["fee_store"]
+    cost = pr["price_cost_plus"] + ex * inp["revenuecat_fee_pct"]
+    pre = ex - fee - cost
+    tax = max(0.0, pre) * inp["cit_rate"]
+    return {"wf_gross": P, "wf_vat": P - ex, "wf_store_fee": fee, "wf_cost": cost, "wf_tax": tax,
+            "wf_profit": pre - tax}
+
+
+# ------------------------------------------------------------------------------------------- storage
+
+def storage(inp: dict, tl: dict) -> dict:
+    """Database storage (Ruling 2).
+    gib[0] = storage_gib_now;  gib[t] = gib[t-1] + IF(t <= L, storage_growth_gb_month_initial,
+                                                        storage_growth_gb_month_steady)
+    (growth during M0 and M1 at the initial rate, M2 onwards at the steady rate)
+    cost[t] = replit_90d_storage/3 + (gib[t] - storage_gib_now)*replit_pg_storage_per_gib_month"""
+    gib = [float(inp["storage_gib_now"])]
+    for t in range(1, N):
+        g = inp["storage_growth_gb_month_initial"] if t <= tl["L"] else inp["storage_growth_gb_month_steady"]
+        gib.append(gib[-1] + g)
+    cost = [inp["replit_90d_storage"] / 3 + (x - inp["storage_gib_now"]) * inp["replit_pg_storage_per_gib_month"]
+            for x in gib]
+    return {"gib": gib, "cost": cost}
+
+
+# ------------------------------------------------------------------------------------- funnel & P&L
+
+def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st: dict) -> dict:
+    """Monthly P&L and cash for one spend level (mult = 1 for base, spend_mult_lean / spend_mult_push).
+
+    Live countries and band blends, per band b and month t:
+      live_c[t] = m[t] >= live_month_c;  pop_b[t] = SUM(muslim_pop_m_c * live_c[t]) over band b
+      vat_b[t], cpi_b[t], ios_b[t] = pop-weighted averages of vat_eff_c, blended_cpi_c, ios_share_c
+                                      over live countries of b (0 if none live)
+    Payback rule (per band, per month):
+      net_<tier>_b[t] = price_<tier>_m_b/(1+vat_b[t])*(1-fee_price)
+      contrib_b[t] = (1-ps)*(net_plus_b - cost_plus_sub_m) + ps*(net_premium_b - cost_premium_sub_m)
+      max_cpi_b[t] = free_to_paid_conv*contrib_b[t]*payback_months_target       (ps = premium_share_of_subs)
+      spend_b[t] = IF(AND(pop_b[t] > 0, cpi_b[t] <= max_cpi_b[t]), mkt_base_spend_usd_month_b*mult, 0)
+    Funnel:
+      organic_b[t] = IF(SUM_b pop_b[t] > 0, organic_installs_month*pop_b[t]/SUM_b pop_b[t], 0)
+      installs_b[t] = IF(spend_b[t] > 0, spend_b[t]/cpi_b[t], 0) + organic_b[t]    (0 before M1)
+      new_b[t] = installs_b[t]*free_to_paid_conv
+      mon_b[t] = mon_b[t-1]*(1-monthly_churn) + new_b[t]*(1-annual_share_of_subs)
+      annsale_b[t] = new_b[t]*annual_share_of_subs + IF(t >= 12, annsale_b[t-12]*annual_renewal_rate, 0)
+      ann_b[t] = SUM(annsale_b[t-11..t]);  subs_b[t] = mon_b[t] + ann_b[t];  subs[t] = SUM_b subs_b[t]
+      free[t] = free[t-1]*free_user_monthly_retention + SUM_b installs_b[t]*(1-free_to_paid_conv)
+      team[t] = IF(m[t] >= 1, team_premium_accounts, 0)
+      mau[t] = subs[t] + free[t] + team[t] + current_users
+    Sales (w = web_share_of_subs; pm_b/py_b = (1-ps)*plus + ps*premium monthly/annual price), computed
+    separately for plan = mon (gross = mon_b*pm_b, charges = mon_b) and plan = ann (gross = annsale_b*py_b,
+    charges = annsale_b):
+      store = (1-w)*gross;  web = w*gross
+      vat_amt = store*vat_b/(1+vat_b);  commission = (store - vat_amt)*fee_store
+      stripe = web*(stripe_fee_pct + stripe_intl_card_extra_pct + stripe_fx_fee_pct) + stripe_fee_fixed_usd*w*charges
+      store_net = (store - vat_amt - commission)*(1-refund_rate);  web_net = web*(1-refund_rate) - stripe
+      net_<plan>[t] = SUM_b (store_net + web_net);  mtr[t] = SUM_b SUM_plan (gross - vat_amt)*(1-refund_rate)
+    Revenue (P&L): monthly plans in the month of sale; annual plans spread evenly over 12 months of service:
+      revenue[t] = net_mon[t] + SUM(net_ann[MAX(0,t-11)..t])/12
+      (deferred revenue left at the end of the window is reported in trace, not in y1 revenue)
+    Cash receipts:
+      apple_sale[t] = SUM_b SUM_plan store_net*ios_b;  google_sale[t] = SUM_b SUM_plan store_net*(1-ios_b)
+      apple_cash = delay(apple_sale, payout_lag_months(apple_payout_lag_days)); google likewise
+      receipts[t] = apple_cash + google_cash + SUM_b SUM_plan web_net   (annual plans: full price at sale;
+                    Stripe settles in the same month)
+    Costs:
+      users[t] = subs[t]*((1-ps)*cost_plus_sub_m + ps*cost_premium_sub_m) + free[t]*cost_free_user_m
+                 + replit_90d_answers/3*(cost_per_answer_measured + hosting_per_answer)   (today's web users)
+      team_cost[t] = team[t]*cost_premium_sub_m
+      platform[t] = replit_core_monthly + (replit_90d_hosting + replit_90d_traffic)/3
+      storage[t]  = storage cost (see storage())
+      resend[t] = IF(mau[t]*emails_per_mau_month > resend_free_emails_month, resend_pro_monthly, 0)
+      revenuecat[t] = IF(mtr[t] >= revenuecat_free_threshold_usd, revenuecat_fee_pct*mtr[t], 0)
+      bank[t] = sg_bank_business_account_monthly_fee_sgd/usd_sgd
+      admin[t] = (acra_annual_return_fee_sgd + corp_secretary_sgd_year + accounting_tax_filing_sgd_year)
+                 /12/usd_sgd
+      payout[t] = sg_bank_fx_spread_pct*(apple_cash + google_cash)
+                  + sg_bank_inward_tt_fee_sgd/usd_sgd*(IF(apple_cash > 0,1,0) + IF(google_cash > 0,1,0))
+      people[t] = scholar_review_usd_month + founder_salary_usd_month
+      hired[t] = IF(OR(hired[t-1], subs[t] >= hire_threshold_subs), 1, 0)
+      hire[t] = hired[t]*(bd_hire_salary_usd_month + sg_to_bd_swift_fee_sgd/usd_sgd
+                          + sg_to_bd_swift_agent_fee_usd)
+      marketing[t] = SUM_b spend_b[t];  one_off[t] = IF(t = 0, store_accounts_usd + legal_setup_usd, 0)
+      costs[t] = sum of the lines above
+    profit[t] = revenue[t] - costs[t];  cash_flow[t] = receipts[t] - costs[t];  cum_cash = running sum
+    peak_cash = -MIN(0, MIN(cum_cash))
+    breakeven: be[t] = IF(AND(be[t-1] = 0, m[t] >= 1, m[t] <= 12, profit[t] >= 0), m[t], be[t-1]);
+               breakeven_month = be[13] (0 = not within 12 months)."""
+    mult = 1.0 if level == "base" else inp[f"spend_mult_{level}"]
+    m, L = tl["m"], tl["L"]
+    rows = ctry["rows"]
+    ps, w, a = inp["premium_share_of_subs"], inp["web_share_of_subs"], inp["annual_share_of_subs"]
+    conv, churn, refund = inp["free_to_paid_conv"], inp["monthly_churn"], inp["refund_rate"]
+    fee_store, fee_price = pr["fee_store"], pr["fee_price"]
+    cost_plus, cost_prem = uc["cost_plus_sub_m"], uc["cost_premium_sub_m"]
+    stripe_pct = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
+    usd_sgd = inp["usd_sgd"]
+
+    S = {k: [0.0] * N for k in ["subs", "free", "team", "mau", "revenue", "mtr", "apple_sale", "google_sale",
+                                "web_net", "marketing", "installs", "gross",
+                                "net_mon", "net_ann"]}
+    band = {b: {k: [0.0] * N for k in ["pop", "vat", "cpi", "ios", "max_cpi", "spend", "installs", "new", "mon",
+                                       "annsale", "ann", "subs"]} for b in BANDS}
+    for t in range(N):
+        for b in BANDS:
+            live = [r for r in rows if r["band"] == b and m[t] >= r["live_month"]]
+            pops = [r["muslim_pop_m"] for r in live]
+            B = band[b]
+            B["pop"][t] = sum(pops)
+            B["vat"][t] = _wavg(pops, [r["vat_eff"] for r in live])
+            B["cpi"][t] = _wavg(pops, [r["blended_cpi"] for r in live])
+            B["ios"][t] = _wavg(pops, [r["ios_share"] for r in live])
+            net_plus = pr[f"price_plus_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
+            net_prem = pr[f"price_premium_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
+            contrib = (1 - ps) * (net_plus - cost_plus) + ps * (net_prem - cost_prem)
+            B["max_cpi"][t] = conv * contrib * inp["payback_months_target"]
+            ok = B["pop"][t] > 0 and B["cpi"][t] <= B["max_cpi"][t]
+            B["spend"][t] = inp[f"mkt_base_spend_usd_month_{b}"] * mult if ok else 0.0
+        pop_all = sum(band[b]["pop"][t] for b in BANDS)
+        for b in BANDS:
+            B = band[b]
+            organic = inp["organic_installs_month"] * B["pop"][t] / pop_all if pop_all > 0 else 0.0
+            paid = B["spend"][t] / B["cpi"][t] if B["spend"][t] > 0 else 0.0
+            B["installs"][t] = paid + organic
+            B["new"][t] = B["installs"][t] * conv
+            prev_mon = B["mon"][t - 1] if t > 0 else 0.0
+            B["mon"][t] = prev_mon * (1 - churn) + B["new"][t] * (1 - a)
+            B["annsale"][t] = B["new"][t] * a + (B["annsale"][t - 12] * inp["annual_renewal_rate"] if t >= 12 else 0)
+            B["ann"][t] = sum(B["annsale"][max(0, t - 11):t + 1])
+            B["subs"][t] = B["mon"][t] + B["ann"][t]
+            pm = (1 - ps) * pr[f"price_plus_m_{b}"] + ps * pr[f"price_premium_m_{b}"]
+            py = (1 - ps) * pr[f"price_plus_y_{b}"] + ps * pr[f"price_premium_y_{b}"]
+            vat = B["vat"][t]
+            for plan, gross, charges in (("mon", B["mon"][t] * pm, B["mon"][t]),
+                                         ("ann", B["annsale"][t] * py, B["annsale"][t])):
+                store, web = (1 - w) * gross, w * gross
+                vat_amt = store * vat / (1 + vat)
+                commission = (store - vat_amt) * fee_store
+                stripe = web * stripe_pct + inp["stripe_fee_fixed_usd"] * w * charges
+                store_net = (store - vat_amt - commission) * (1 - refund)
+                web_net = web * (1 - refund) - stripe
+                S["gross"][t] += gross
+                S["mtr"][t] += (gross - vat_amt) * (1 - refund)
+                S["apple_sale"][t] += store_net * B["ios"][t]
+                S["google_sale"][t] += store_net * (1 - B["ios"][t])
+                S["web_net"][t] += web_net
+                S[f"net_{plan}"][t] += store_net + web_net
+            S["marketing"][t] += B["spend"][t]
+            S["installs"][t] += B["installs"][t]
+            S["subs"][t] += B["subs"][t]
+        S["free"][t] = (S["free"][t - 1] if t > 0 else 0.0) * inp["free_user_monthly_retention"] \
+            + S["installs"][t] * (1 - conv)
+        S["team"][t] = inp["team_premium_accounts"] if m[t] >= 1 else 0.0
+        S["mau"][t] = S["subs"][t] + S["free"][t] + S["team"][t] + inp["current_users"]
+
+    # annual plans: cash at sale, revenue recognised evenly over the 12 months of service
+    S["revenue"] = [S["net_mon"][t] + sum(S["net_ann"][max(0, t - 11):t + 1]) / 12 for t in range(N)]
+    S["deferred_revenue_end"] = sum(S["net_ann"][k] * (k + 12 - N) / 12 for k in range(N) if k + 12 > N)
+    apple_cash = delay(S["apple_sale"], payout_lag_months(inp["apple_payout_lag_days"]))
+    google_cash = delay(S["google_sale"], payout_lag_months(inp["google_payout_lag_days"]))
+    receipts = [apple_cash[t] + google_cash[t] + S["web_net"][t] for t in range(N)]
+
+    existing = inp["replit_90d_answers"] / 3 * (uc["cost_answer_base"] + uc["hosting_per_answer"])
+    lines = {k: [0.0] * N for k in ["users", "team", "platform", "storage", "resend", "revenuecat", "bank",
+                                    "admin", "payout", "people", "hire", "marketing", "one_off"]}
+    hired = 0
+    for t in range(N):
+        lines["users"][t] = (S["subs"][t] * ((1 - ps) * cost_plus + ps * cost_prem)
+                             + S["free"][t] * uc["cost_free_user_m"] + existing)
+        lines["team"][t] = S["team"][t] * cost_prem
+        lines["platform"][t] = inp["replit_core_monthly"] + (inp["replit_90d_hosting"] + inp["replit_90d_traffic"]) / 3
+        lines["storage"][t] = st["cost"][t]
+        lines["resend"][t] = (inp["resend_pro_monthly"]
+                              if S["mau"][t] * inp["emails_per_mau_month"] > inp["resend_free_emails_month"] else 0.0)
+        lines["revenuecat"][t] = (inp["revenuecat_fee_pct"] * S["mtr"][t]
+                                  if S["mtr"][t] >= inp["revenuecat_free_threshold_usd"] else 0.0)
+        lines["bank"][t] = inp["sg_bank_business_account_monthly_fee_sgd"] / usd_sgd
+        lines["admin"][t] = (inp["acra_annual_return_fee_sgd"] + inp["corp_secretary_sgd_year"]
+                             + inp["accounting_tax_filing_sgd_year"]) / 12 / usd_sgd
+        lines["payout"][t] = (inp["sg_bank_fx_spread_pct"] * (apple_cash[t] + google_cash[t])
+                              + inp["sg_bank_inward_tt_fee_sgd"] / usd_sgd
+                              * ((1 if apple_cash[t] > 0 else 0) + (1 if google_cash[t] > 0 else 0)))
+        lines["people"][t] = inp["scholar_review_usd_month"] + inp["founder_salary_usd_month"]
+        hired = 1 if (hired or S["subs"][t] >= inp["hire_threshold_subs"]) else 0
+        lines["hire"][t] = hired * (inp["bd_hire_salary_usd_month"] + inp["sg_to_bd_swift_fee_sgd"] / usd_sgd
+                                    + inp["sg_to_bd_swift_agent_fee_usd"])
+        lines["marketing"][t] = S["marketing"][t]
+        lines["one_off"][t] = inp["store_accounts_usd"] + inp["legal_setup_usd"] if t == 0 else 0.0
+    costs = [sum(lines[k][t] for k in lines) for t in range(N)]
+    profit = [S["revenue"][t] - costs[t] for t in range(N)]
+    cash_flow = [receipts[t] - costs[t] for t in range(N)]
+    cum, run = [], 0.0
+    for x in cash_flow:
+        run += x
+        cum.append(run)
+    be = 0
+    for t in range(N):
+        if be == 0 and 1 <= m[t] <= 12 and profit[t] >= 0:
+            be = m[t]
+    answers = [(S["subs"][t] * ((1 - ps) * inp["q_per_day_plus"] + ps * inp["q_per_day_premium"])
+                + S["free"][t] * inp["q_per_day_free_active"] + S["team"][t] * inp["q_per_day_premium"])
+               * inp["days_per_month"] + inp["replit_90d_answers"] / 3 for t in range(N)]
+    return {**S, "band": band, "lines": lines, "costs": costs, "profit": profit, "receipts": receipts,
+            "apple_cash": apple_cash, "google_cash": google_cash, "cash_flow": cash_flow, "cum_cash": cum,
+            "peak_cash": -min(0.0, min(cum)), "breakeven_month": be, "answers": answers}
+
+
+# ------------------------------------------------------------------------------------------------ tax
+
+def _exempt(ch: float, cap1: float, pct1: float, cap2: float, pct2: float) -> float:
+    return pct1 * min(ch, cap1) + pct2 * min(max(ch - cap1, 0.0), cap2)
+
+
+def sg_tax_sgd(chargeable_sgd: float, inp: dict, ya_index: int) -> float:
+    """Singapore corporate tax in SGD for one Year of Assessment (ya_index 1 = first YA, YA2027).
+    ch = MAX(0, chargeable_sgd)
+    exempt = IF(ya_index <= startup_exemption_years,
+                startup_tier1_pct*MIN(ch, tier1_cap) + startup_tier2_pct*MIN(MAX(ch - tier1_cap, 0), tier2_cap),
+                same with partial_exemption_* tiers)
+    tax = cit_rate*(ch - exempt); for YA2027 only: tax - MIN(tax*cit_rebate_ya2027, cit_rebate_cap_sgd_ya2027)."""
+    ch = max(0.0, chargeable_sgd)
+    pre = "startup" if ya_index <= inp["startup_exemption_years"] else "partial"
+    ex = _exempt(ch, inp[f"{pre}_exemption_tier1_cap_sgd"], inp[f"{pre}_exemption_tier1_pct"],
+                 inp[f"{pre}_exemption_tier2_cap_sgd"], inp[f"{pre}_exemption_tier2_pct"])
+    tax = inp["cit_rate"] * (ch - ex)
+    if ya_index == 1:
+        tax -= min(tax * inp["cit_rebate_ya2027"], inp["cit_rebate_cap_sgd_ya2027"])
+    return tax
+
+
+def tax_by_year(profit: list, inp: dict) -> dict:
+    """Tax per financial year, FYE 31 Dec (Ruling 6). Amounts USD; caps are SGD via usd_sgd.
+    FY2026 = profit[0] (Dec 2026)          -> YA2027 (ya 1): tax26 = sg_tax_sgd(MAX(0,p26)*usd_sgd, 1)/usd_sgd
+    loss26 = MAX(0, -p26)
+    FY2027 = SUM(profit[1..12]) (Jan-Dec 2027) -> YA2028 (ya 2):
+             tax27 = sg_tax_sgd(MAX(0, p27 - loss26)*usd_sgd, 2)/usd_sgd
+    eff27 = IF(p27 > 0, tax27/p27, 0)
+    M12 (index 13, Jan 2028, FY2028) shown at FY2027's effective rate: tax_m12 = MAX(0, profit[13])*eff27
+    total = tax26 + tax27 + tax_m12 (never negative)."""
+    fx = inp["usd_sgd"]
+    p26 = profit[0]
+    tax26 = sg_tax_sgd(max(0.0, p26) * fx, inp, 1) / fx
+    loss26 = max(0.0, -p26)
+    p27 = sum(profit[1:13])
+    tax27 = sg_tax_sgd(max(0.0, p27 - loss26) * fx, inp, 2) / fx
+    eff27 = tax27 / p27 if p27 > 0 else 0.0
+    tax_m12 = max(0.0, profit[13]) * eff27
+    return {"tax_fy2026": tax26, "tax_fy2027": tax27, "eff_fy2027": eff27, "tax_m12": tax_m12,
+            "total": tax26 + tax27 + tax_m12}
+
+
+# ------------------------------------------------------------------------------------------ scenarios
+
+def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
+    """Total monthly running cost at index 13 (M12) on Base volumes, swapping AI and hosting lines.
+    ans[t] = answers served (subs, free, team, today's web users);  replit_ai[t] = ans*cost_per_answer_measured
+    replit_host[t] = ans*hosting_per_answer + platform[t] + storage[t]
+    replit_sonnet = costs[13]
+    haiku = costs[13] - replit_ai[13] + ans[13]*cost_answer_haiku55
+    mixed = costs[13] - replit_ai[13] + ans[13]*cost_answer_mixed
+    aws_host[t] = aws_fargate_tasks*aws_hours_month*(aws_task_vcpu*aws_fargate_vcpu_hour
+                    + aws_task_mem_gb*aws_fargate_gb_hour)
+                  + aws_rds_pg_db_t4g_medium_hour*aws_hours_month + gib[t]*aws_rds_gp3_per_gb_month
+                  + aws_s3_gb*aws_s3_standard_per_gb_month + ans[t]*data_per_answer_mb/1024*aws_egress_per_gb
+    aws_ai[t] = ans[t]*cost_answer_bedrock
+    aws_nocredits = costs[13] - replit_ai[13] - replit_host[13] + aws_ai[13] + aws_host[13]
+    Credits from launch: billable[t] = aws_host[t] + IF(aws_bedrock_credit_eligible, aws_ai[t], 0)
+      left[L-1] = aws_credits_usd_scenario
+      used[t] = IF(AND(m[t] >= 1, m[t] <= aws_activate_credit_validity_months), MIN(left[t-1], billable[t]), 0)
+      left[t] = left[t-1] - used[t]
+    aws_credits = aws_nocredits - used[13]   (floored at 0 by construction while credits last)."""
+    t13 = N - 1
+    ans = base["answers"]
+    L = base["lines"]
+    replit_ai = ans[t13] * uc["cost_answer_base"]
+    replit_host = ans[t13] * uc["hosting_per_answer"] + L["platform"][t13] + L["storage"][t13]
+    c13 = base["costs"][t13]
+
+    def aws_host(t):
+        return (inp["aws_fargate_tasks"] * inp["aws_hours_month"]
+                * (inp["aws_task_vcpu"] * inp["aws_fargate_vcpu_hour"] + inp["aws_task_mem_gb"] * inp["aws_fargate_gb_hour"])
+                + inp["aws_rds_pg_db_t4g_medium_hour"] * inp["aws_hours_month"]
+                + st["gib"][t] * inp["aws_rds_gp3_per_gb_month"]
+                + inp["aws_s3_gb"] * inp["aws_s3_standard_per_gb_month"]
+                + ans[t] * inp["data_per_answer_mb"] / 1024 * inp["aws_egress_per_gb"])
+
+    left, used = inp["aws_credits_usd_scenario"], [0.0] * N
+    for t in range(N):
+        m = tl["m"][t]
+        if 1 <= m <= inp["aws_activate_credit_validity_months"]:
+            billable = aws_host(t) + (ans[t] * uc["cost_answer_bedrock"] if _num(inp["aws_bedrock_credit_eligible"]) else 0)
+            used[t] = min(left, billable)
+            left -= used[t]
+    nocred = c13 - replit_ai - replit_host + ans[t13] * uc["cost_answer_bedrock"] + aws_host(t13)
+    return {"scen_cost_m12_replit_sonnet": c13,
+            "scen_cost_m12_haiku": c13 - replit_ai + ans[t13] * uc["cost_answer_haiku55"],
+            "scen_cost_m12_mixed": c13 - replit_ai + ans[t13] * uc["cost_answer_mixed"],
+            "scen_cost_m12_aws_credits": nocred - used[t13],
+            "scen_cost_m12_aws_nocredits": nocred,
+            "aws_credits_used": used}
+
+
+# ------------------------------------------------------------------------------------------------ API
+
+def api(inp: dict) -> dict:
+    """IQRA API (upside, not in the P&L totals).
+    api_price_per_1k = ROUNDUP(cost_per_answer_measured*1000/(1-target_margin)/(1-stripe_fee_pct), 0)
+    customers(m) = IF(m >= api_start_month, api_customers_by_m12*(m - api_start_month + 1)/(12 - api_start_month + 1), 0)
+    api_y1_revenue = SUM over m = 1..12 of customers(m)*api_answers_per_customer_month*api_price_per_1k/1000
+    (gross billings before Stripe fees)."""
+    price = roundup_whole(inp["cost_per_answer_measured"] * 1000 / (1 - inp["target_margin"])
+                          / (1 - inp["stripe_fee_pct"]))
+    s = inp["api_start_month"]
+    rev = sum((inp["api_customers_by_m12"] * (m - s + 1) / (12 - s + 1) if m >= s else 0.0)
+              * inp["api_answers_per_customer_month"] * price / 1000 for m in range(1, 13))
+    return {"api_price_per_1k": price, "api_y1_revenue": rev}
+
+
+# ------------------------------------------------------------------------------------------------ main
+
+def trace(inp: dict) -> dict:
+    """Every intermediate value, for Task 4's row-by-row checks."""
+    tl = timeline(inp)
+    uc = unit_costs(inp)
+    ctry = countries(inp)
+    pr = pricing(inp, uc, ctry)
+    st = storage(inp, tl)
+    sims = {lvl: simulate(inp, lvl, tl, uc, pr, ctry, st) for lvl in LEVELS}
+    taxes = {lvl: tax_by_year(sims[lvl]["profit"], inp) for lvl in LEVELS}
+    return {"timeline": tl, "unit": uc, "countries": ctry, "pricing": pr, "storage": st, **sims,
+            "tax": taxes, "waterfall": waterfall(inp, uc, pr), "scenarios": scenarios(inp, tl, uc, st, sims["base"]),
+            "api": api(inp)}
+
+
+def compute(inp: dict) -> dict:
+    """The output names (Excel defined names / values.json keys), plus `country_scores` and `waves`."""
+    tr = trace(inp)
+    uc, pr = tr["unit"], tr["pricing"]
+    out = {k: uc[k] for k in ["cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed",
+                              "cost_free_user_m", "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m"]}
+    out |= {f"price_{t}_{p}_{b}": pr[f"price_{t}_{p}_{b}"] for t in TIERS for p in "my" for b in BANDS}
+    out |= tr["waterfall"]
+    for lvl in LEVELS:
+        s, tx = tr[lvl], tr["tax"][lvl]
+        pre = sum(s["profit"])
+        out[f"peak_cash_{lvl}"] = s["peak_cash"]
+        out[f"breakeven_month_{lvl}"] = s["breakeven_month"]
+        out[f"y1_revenue_{lvl}"] = sum(s["revenue"])
+        out[f"y1_profit_pre_tax_{lvl}"] = pre
+        out[f"y1_tax_{lvl}"] = tx["total"]
+        out[f"y1_profit_after_tax_{lvl}"] = pre - tx["total"]
+    b = tr["base"]
+    out |= {"series_revenue_base": b["revenue"], "series_costs_base": b["costs"], "series_profit_base": b["profit"],
+            "series_cum_cash_base": b["cum_cash"], "series_subs_base": b["subs"], "series_mau_base": b["mau"]}
+    out |= {k: v for k, v in tr["scenarios"].items() if k.startswith("scen_")}
+    out |= tr["api"]
+    out["storage_cost_m12"] = tr["storage"]["cost"][N - 1]
+    out["country_scores"] = [{k: r[k] for k in ["iso2", "band", "score", "rank", "wave", "live_month"]}
+                             for r in tr["countries"]["rows"]]
+    out["waves"] = tr["countries"]["waves"]
+    return out
