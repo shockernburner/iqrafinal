@@ -124,7 +124,16 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'price_mult_low': ('Price multiple over the cost-based price, low band', 'Marketing'),
  'conv_mult_hi': ('Paid-conversion multiple, high band', 'Marketing'),
  'conv_mult_mid': ('Paid-conversion multiple, middle band', 'Marketing'),
- 'conv_mult_low': ('Paid-conversion multiple, low band', 'Marketing')}
+ 'conv_mult_low': ('Paid-conversion multiple, low band', 'Marketing'),
+ 'price_ceiling_plus_hi': ('Highest monthly price the market bears, Plus, high band', 'Marketing'),
+ 'price_ceiling_plus_mid': ('Highest monthly price the market bears, Plus, middle band', 'Marketing'),
+ 'price_ceiling_plus_low': ('Highest monthly price the market bears, Plus, low band', 'Marketing'),
+ 'price_ceiling_premium_hi': ('Highest monthly price the market bears, Premium, high band', 'Marketing'),
+ 'price_ceiling_premium_mid': ('Highest monthly price the market bears, Premium, middle band', 'Marketing'),
+ 'price_ceiling_premium_low': ('Highest monthly price the market bears, Premium, low band', 'Marketing'),
+ 'organic_weight_hi': ('Share of organic installs, high band', 'Traffic'),
+ 'organic_weight_mid': ('Share of organic installs, middle band', 'Traffic'),
+ 'organic_weight_low': ('Share of organic installs, low band', 'Traffic')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",

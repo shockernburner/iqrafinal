@@ -952,5 +952,86 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "price_ceiling_plus_hi",
+  "value": 9.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_plus_mid",
+  "value": 5.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_plus_low",
+  "value": 2.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_hi",
+  "value": 14.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_mid",
+  "value": 8.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_low",
+  "value": 4.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "organic_weight_hi",
+  "value": 0.3,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "organic_weight_mid",
+  "value": 0.1,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "organic_weight_low",
+  "value": 0.6,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
  }
 ]

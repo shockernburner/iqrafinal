@@ -5,7 +5,7 @@ import pytest
 
 from build.inputs import inputs_dict
 from build.model_ref import (
-    compute, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price, tax_by_year, trace,
+    compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price, tax_by_year, trace,
 )
 
 ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "fr", "ca", "sg"]
@@ -134,40 +134,6 @@ def test_series_lengths(out):
         assert len(out[k]) == 14, k
 
 
-def test_output_names_exact(out):
-    want = {"cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed",
-            "cost_free_user_m", "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m",
-            "wf_gross", "wf_vat", "wf_store_fee", "wf_cost", "wf_tax", "wf_profit",
-            "api_price_per_1k", "api_y1_revenue", "storage_cost_m12", "country_scores", "waves"}
-    want |= {f"price_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in ["hi", "mid", "low"]}
-    want |= {f"margin_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in ["hi", "mid", "low"]}
-    want |= {f"price_{t}_m_{b}_haiku" for t in ["plus", "premium"] for b in ["hi", "mid", "low"]}
-    for lvl in LEVELS:
-        want |= {f"peak_cash_{lvl}", f"breakeven_month_{lvl}", f"y1_revenue_{lvl}",
-                 f"y1_profit_pre_tax_{lvl}", f"y1_tax_{lvl}", f"y1_profit_after_tax_{lvl}"}
-    want |= {f"series_{s}_base" for s in ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]}
-    want |= {f"scen_cost_m12_{s}" for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
-    assert set(out) == want
-
-
-def test_waves(inp, out):
-    waves = out["waves"]
-    assert sorted(waves) == sorted(ISO)
-    assert [list(waves.values()).count(w) for w in (1, 2, 3)] == [5, 5, 5]
-    ranked = sorted(out["country_scores"], key=lambda r: -r["score"])
-    assert {r["iso2"] for r in ranked[:5]} == {c for c, w in waves.items() if w == 1}
-    # hand-check one score: Indonesia
-    cpi = {c: inp[f"ios_share_{c}"] * inp[f"cpi_ios_{c}"] + (1 - inp[f"ios_share_{c}"]) * inp[f"cpi_android_{c}"]
-           for c in ISO}
-    mx = lambda f: max(f(c) for c in ISO)  # noqa: E731
-    s_id = (inp["w_muslim_pop"] * inp["muslim_pop_m_id"] / mx(lambda c: inp[f"muslim_pop_m_{c}"])
-            + inp["w_smartphone"] * inp["smartphone_pen_id"] / mx(lambda c: inp[f"smartphone_pen_{c}"])
-            + inp["w_ppp"] * inp["gdp_ppp_pc_id"] / mx(lambda c: inp[f"gdp_ppp_pc_{c}"])
-            + inp["w_inv_cpi"] * (1 / cpi["id"]) / mx(lambda c: 1 / cpi[c]))
-    got = next(r["score"] for r in out["country_scores"] if r["iso2"] == "id")
-    assert got == pytest.approx(s_id)
-
-
 def test_api(inp, out):
     raw = inp["cost_per_answer_measured"] * 1000 / (1 - inp["target_margin"]) / (1 - inp["stripe_fee_pct"])
     assert out["api_price_per_1k"] == math.ceil(raw)
@@ -219,24 +185,6 @@ def _up99(p):
     return math.ceil(round(p, 6) + 0.01) - 0.01
 
 
-def test_prices_are_floor_times_band_multiplier(inp, out):
-    assert inp["price_covers_free_users"] is True
-    assert [inp[f"price_mult_{b}"] for b in ("hi", "mid", "low")] == [1.4, 1.2, 1.0]
-    off = compute(dict(inp, price_covers_free_users=False))
-    for tier in ["plus", "premium"]:
-        for band in ["hi", "mid", "low"]:
-            direct = out[f"cost_{tier}_sub_m"]
-            floor = _floor(inp, band, direct + _load(inp, band, out["cost_free_user_m"]))
-            price = out[f"price_{tier}_m_{band}"]
-            assert price == pytest.approx(_up99(floor * inp[f"price_mult_{band}"]))
-            assert price >= floor
-            assert off[f"price_{tier}_m_{band}"] == pytest.approx(
-                _up99(_floor(inp, band, direct) * inp[f"price_mult_{band}"]))
-        assert out[f"price_{tier}_m_low"] == pytest.approx(
-            _up99(_floor(inp, "low", out[f"cost_{tier}_sub_m"] + _load(inp, "low", out["cost_free_user_m"]))))
-        assert out[f"price_{tier}_m_hi"] >= out[f"price_{tier}_m_mid"] >= out[f"price_{tier}_m_low"]
-
-
 def test_margins(inp, out):
     fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
     for tier in ["plus", "premium"]:
@@ -253,27 +201,6 @@ def test_payback_factor():
     assert payback_factor(6, 0) == 6
 
 
-def test_payback_rule_uses_band_conversion_and_full_cost(inp, out):
-    t, b = trace(inp)["base"], "low"
-    vat, ps = t["band"][b]["vat"][13], inp["premium_share_of_subs"]
-    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
-    price = (1 - ps) * out["price_plus_m_low"] + ps * out["price_premium_m_low"]
-    cost = ((1 - ps) * out["cost_plus_sub_m"] + ps * out["cost_premium_sub_m"]
-            + _load(inp, b, out["cost_free_user_m"]))
-    life = sum(0.88**k for k in range(6))
-    want = 0.05 * 0.5 * (price / (1 + vat) * (1 - fee) - cost) * life
-    assert t["band"][b]["max_cpi"][13] == pytest.approx(want)
-
-
-def test_funnel_uses_band_conversion(inp):
-    t = trace(inp)["base"]["band"]
-    for b, conv in (("hi", 0.05), ("mid", 0.04), ("low", 0.025)):
-        assert t[b]["new"][13] == pytest.approx(t[b]["installs"][13] * conv)
-    sim = trace(inp)["base"]
-    assert sim["free"][2] == pytest.approx(sum(t[b]["installs"][2] * (1 - c)
-                                               for b, c in (("hi", 0.05), ("mid", 0.04), ("low", 0.025))))
-
-
 def test_web_sales_bear_the_same_vat(inp):
     # with every fee at zero, the sales channel must make no difference to revenue
     free = dict(inp, apple_fee_small_business=0, google_fee_subscription=0, revenuecat_fee_pct=0, stripe_fee_pct=0,
@@ -284,16 +211,132 @@ def test_web_sales_bear_the_same_vat(inp):
     assert sum(store) > 0
 
 
-def test_haiku_prices(inp, out):
-    tf = 1.3
-    ans = (((7400 - 1500) * tf * inp["anthropic_haiku55_in"] + 1500 * tf * inp["anthropic_haiku55_cache_read"]
-            + (800 * tf + 150) * inp["anthropic_haiku55_out"]) / 1e6 + 0.3 * 0.0005)
-    host = 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
-    plus = 3 * 30.4 * (ans + host)
-    prem = (4 * 30.4 * (ans + host) + 60 * (0.003 + 0.015)
-            + 20 * (3000 * tf * inp["anthropic_haiku55_in"] / 1e6 + 2 / 1024 * 0.015 * 12))
-    free = 0.4 * 30.4 * (ans + host)
-    for band in ["hi", "mid", "low"]:
-        for tier, cost in (("plus", plus), ("premium", prem)):
-            want = _up99(_floor(inp, band, cost + _load(inp, band, free)) * inp[f"price_mult_{band}"])
-            assert out[f"price_{tier}_m_{band}_haiku"] == pytest.approx(want)
+CASES = ["sonnet", "mixed", "haiku"]
+BANDS = ["hi", "mid", "low"]
+
+
+def _case_costs(inp, case):
+    """Free, Plus and Premium monthly cost for a case, by hand from the inputs."""
+    tf, hp = 1.3, inp["anthropic_haiku55_in"]
+    haiku = ((5900 * tf * hp + 1500 * tf * inp["anthropic_haiku55_cache_read"]
+              + (800 * tf + 150) * inp["anthropic_haiku55_out"]) / 1e6 + 0.3 * 0.0005)
+    share = {"sonnet": 0, "mixed": 0.7, "haiku": 1}[case]
+    ans = share * haiku + (1 - share) * 0.0245
+    p_in = share * hp + (1 - share) * 2
+    each = ans + 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
+    prem = 4 * 30.4 * each + 60 * (0.003 + 0.015) + 20 * (3000 * tf * p_in / 1e6 + 2 / 1024 * 0.015 * 12)
+    return 0.4 * 30.4 * each, {"plus": 3 * 30.4 * each, "premium": prem}
+
+
+def _floor99(inp, case, tier, band):
+    free, cost = _case_costs(inp, case)
+    return _up99(_floor(inp, band, cost[tier] + _load(inp, band, free)))
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_price_rule_and_sellable_flags(inp, case):
+    o = compute_case(inp, case)
+    for b in BANDS:
+        fl = {t: _floor99(inp, case, t, b) for t in ("plus", "premium")}
+        sell = fl["plus"] <= inp[f"price_ceiling_plus_{b}"] + 1e-9
+        psell = sell and fl["premium"] <= inp[f"price_ceiling_premium_{b}"] + 1e-9
+        assert (o[f"sellable_{b}"], o[f"premium_sellable_{b}"]) == (int(sell), int(psell)), b
+        for t, ok in (("plus", sell), ("premium", psell)):
+            price, ceiling = o[f"price_{t}_m_{b}"], inp[f"price_ceiling_{t}_{b}"]
+            assert price >= fl[t] - 1e-9
+            if ok:
+                assert price <= ceiling
+                assert price == pytest.approx(min(max(fl[t], _up99(fl[t] * inp[f"price_mult_{b}"])), ceiling))
+            else:
+                assert price == pytest.approx(fl[t])
+
+
+def test_floor_falls_with_cheaper_models(inp):
+    floors = {c: trace(inp, c)["pricing"] for c in CASES}
+    for t in ("plus", "premium"):
+        for b in BANDS:
+            got = [floors[c][f"floor_{t}_{b}"] for c in CASES]
+            assert got == pytest.approx([_floor99(inp, c, t, b) for c in CASES])
+            assert got[2] < got[1] < got[0]
+
+
+def test_unsellable_band_is_not_launched(inp):
+    blocked = dict(inp, price_ceiling_plus_hi=0.5, price_ceiling_plus_mid=0.5, price_ceiling_plus_low=0.5)
+    for case in CASES:
+        t = trace(inp, case)
+        for b in BANDS:
+            if not t["pricing"][f"sellable_{b}"]:
+                assert sum(t["base"]["band"][b]["installs"]) == 0 and sum(t["base"]["band"][b]["subs"]) == 0
+        n = trace(blocked, case)["base"]
+        assert sum(n["free"]) == 0 and sum(n["subs"]) == 0 and sum(n["revenue"]) == 0
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_waves_only_in_sellable_bands(inp, case):
+    o = compute_case(inp, case)
+    ranked = [r["iso2"] for r in sorted(o["country_scores"], key=lambda r: -r["score"])
+              if o[f"sellable_{r['band']}"]]
+    want = {c: 0 for c in ISO} | {c: min(i // 5, 2) + 1 for i, c in enumerate(ranked)}
+    assert o["waves"] == want
+
+
+def test_country_score_indonesia(inp, out):
+    cpi = {c: inp[f"ios_share_{c}"] * inp[f"cpi_ios_{c}"] + (1 - inp[f"ios_share_{c}"]) * inp[f"cpi_android_{c}"]
+           for c in ISO}
+    want = (0.4 * 1 + 0.2 * inp["smartphone_pen_id"] / 1.0 + 0.25 * inp["gdp_ppp_pc_id"] / inp["gdp_ppp_pc_sg"]
+            + 0.15 * min(cpi.values()) / cpi["id"])
+    assert next(r["score"] for r in out["country_scores"] if r["iso2"] == "id") == pytest.approx(want)
+
+
+def test_premium_not_offered_goes_to_plus(inp):
+    none = compute(dict(inp, price_ceiling_premium_hi=1, price_ceiling_premium_mid=1, price_ceiling_premium_low=1))
+    zero = compute(dict(inp, premium_share_of_subs=0))
+    assert none["series_profit_base"] == pytest.approx(zero["series_profit_base"])
+    assert sum(none["series_subs_base"]) > 0
+
+
+def test_funnel_and_organic_weights(inp):
+    s = trace(dict(inp, mkt_base_spend_usd_month_hi=0, mkt_base_spend_usd_month_mid=0,
+                   mkt_base_spend_usd_month_low=0), "haiku")["base"]
+    for b, weight, conv in (("hi", 0.3, 0.05), ("mid", 0.1, 0.04), ("low", 0.6, 0.025)):
+        B = s["band"][b]
+        assert B["installs"][13] == pytest.approx(1500 * weight if B["pop"][13] > 0 else 0)
+        assert B["new"][13] == pytest.approx(B["installs"][13] * conv)
+    assert sum(s["installs"]) > 0
+
+
+def test_payback_rule_uses_band_conversion_and_full_cost(inp):
+    t = trace(inp, "sonnet")
+    free, cost = _case_costs(inp, "sonnet")
+    B, o = t["base"]["band"]["hi"], t["pricing"]
+    net = (0.75 * o["price_plus_m_hi"] + 0.25 * o["price_premium_m_hi"]) / (1 + B["vat"][13]) * (1 - 0.16)
+    full = 0.75 * cost["plus"] + 0.25 * cost["premium"] + _load(inp, "hi", free)
+    assert B["max_cpi"][13] == pytest.approx(0.05 * (net - full) * sum(0.88**k for k in range(6)))
+
+
+def test_case_drives_team_and_free_costs(inp):
+    for case in CASES:
+        free, cost = _case_costs(inp, case)
+        t = trace(inp, case)
+        assert t["base"]["lines"]["team"][13] == pytest.approx(20 * cost["premium"])
+        assert t["unit"]["cost_free_user_m"] == pytest.approx(free)
+
+
+def test_output_names_exact(out, inp):
+    prices = {f"price_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in BANDS}
+    flags = {f"{k}_{b}" for k in ("sellable", "premium_sellable") for b in BANDS}
+    series = {f"series_{s}_base" for s in ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]}
+    per_case = prices | flags | series | {f"{k}_{lvl}" for lvl in LEVELS for k in
+                                          ("peak_cash", "breakeven_month", "y1_revenue", "y1_profit_after_tax")}
+    want = per_case | {f"{c}_{k}" for c in ("mixed", "haiku") for k in per_case}
+    want |= {f"{k}_{lvl}" for lvl in LEVELS for k in ("y1_profit_pre_tax", "y1_tax")}
+    want |= {p.replace("price", "margin") for p in prices}
+    want |= {"cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed", "cost_free_user_m",
+             "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m", "wf_gross", "wf_vat",
+             "wf_store_fee", "wf_cost", "wf_tax", "wf_profit", "api_price_per_1k", "api_y1_revenue",
+             "storage_cost_m12", "country_scores", "waves"}
+    want |= {f"scen_cost_m12_{s}" for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
+    assert set(out) == want
+    for c in ("mixed", "haiku"):
+        alone = compute_case(inp, c)
+        assert all(out[f"{c}_{k}"] == alone[k] for k in per_case)

@@ -27,6 +27,7 @@ ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "
 BANDS = ["hi", "mid", "low"]
 TIERS = ["plus", "premium"]
 LEVELS = ["lean", "base", "push"]
+CASES = ["sonnet", "mixed", "haiku"]  # which model answers; "sonnet" is the base case
 N = 14
 MONTHS = [f"{2026 + (11 + i) // 12}-{(11 + i) % 12 + 1:02d}" for i in range(N)]  # 2026-12 .. 2028-01
 
@@ -66,7 +67,10 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "web_share_of_subs", "annual_share_of_subs", "refund_rate", "price_covers_free_users", "legal_setup_usd", "store_accounts_usd",
     # marketing & funnel
     "free_to_paid_conv", "conv_mult_hi", "conv_mult_mid", "conv_mult_low",
-    "price_mult_hi", "price_mult_mid", "price_mult_low", "monthly_churn", "payback_months_target", "spend_mult_lean", "spend_mult_push",
+    "price_mult_hi", "price_mult_mid", "price_mult_low", "monthly_churn",
+    "price_ceiling_plus_hi", "price_ceiling_plus_mid", "price_ceiling_plus_low",
+    "price_ceiling_premium_hi", "price_ceiling_premium_mid", "price_ceiling_premium_low",
+    "organic_weight_hi", "organic_weight_mid", "organic_weight_low", "payback_months_target", "spend_mult_lean", "spend_mult_push",
     "mkt_base_spend_usd_month_hi", "mkt_base_spend_usd_month_mid", "mkt_base_spend_usd_month_low",
     "organic_installs_month", "premium_share_of_subs", "annual_renewal_rate", "free_user_monthly_retention",
     # countries
@@ -158,11 +162,14 @@ def _answer_cost_for(inp: dict, p_in, p_out, p_cache) -> float:
                            inp["non_english_share"], inp["keyword_call_cost"])
 
 
-def unit_costs(inp: dict) -> dict:
-    """Unit costs (USD).
+def unit_costs(inp: dict, case: str = "sonnet") -> dict:
+    """Unit costs (USD) for one case.
+    cost_answer_case = cost_per_answer_measured (sonnet), cost_answer_mixed or cost_answer_haiku55
+    p_in_case (attachment reading) = anthropic_sonnet55_in, anthropic_haiku55_in, or for mixed
+              haiku_share_mixed*anthropic_haiku55_in + (1-haiku_share_mixed)*anthropic_sonnet55_in
     sonnet55 (modelled, sensitivity) = cost_per_answer(anthropic_sonnet55_in/out/cache_read)
     haiku55                          = cost_per_answer(anthropic_haiku55_in/out/cache_read)
-    base (used everywhere)           = cost_per_answer_measured
+    base (Sonnet as measured)        = cost_per_answer_measured
     mixed                            = haiku_share_mixed*haiku55 + (1-haiku_share_mixed)*base
     bedrock = base * cost_per_answer(bedrock_sonnet55_in/out, cache = anthropic_sonnet55_cache_read
               * bedrock_sonnet55_in/anthropic_sonnet55_in) / sonnet55   (measured cost scaled by price ratio)
@@ -172,10 +179,10 @@ def unit_costs(inp: dict) -> dict:
                            * replit_compute_unit_price_per_million/1e6
                          + requests_per_answer*replit_request_price_per_million/1e6
                          + data_per_answer_mb/1024*replit_egress_per_gib
-    per_answer_all_in = base + hosting_per_answer
+    per_answer_all_in = cost_answer_case + hosting_per_answer
     voice_m  = voice_min_per_month_premium*(stt_vendor1_usd_per_min + tts_vendor2_usd_per_min)
     attach_m = attachments_per_month_premium*(attachment_extra_input_tokens*tokenizer_factor_5x
-                 *anthropic_sonnet55_in/1e6
+                 *p_in_case/1e6
                + attachment_size_mb/1024*replit_object_storage_per_gib_month*attachment_retention_months)
     cost_free_user_m       = q_per_day_free_active*days_per_month*per_answer_all_in
     cost_plus_sub_m        = q_per_day_plus*days_per_month*per_answer_all_in
@@ -198,12 +205,14 @@ def unit_costs(inp: dict) -> dict:
                * inp["replit_compute_unit_price_per_million"] / 1e6
                + inp["requests_per_answer"] * inp["replit_request_price_per_million"] / 1e6
                + inp["data_per_answer_mb"] / 1024 * inp["replit_egress_per_gib"])
-    users = user_costs(inp, base, hosting, inp["anthropic_sonnet55_in"])
+    hs, s_in, h_in = inp["haiku_share_mixed"], inp["anthropic_sonnet55_in"], inp["anthropic_haiku55_in"]
+    answer, p_in = {"sonnet": (base, s_in), "mixed": (mixed, hs * h_in + (1 - hs) * s_in), "haiku": (haiku, h_in)}[case]
+    users = user_costs(inp, answer, hosting, p_in)
     return {
         "cost_answer_sonnet55": sonnet, "cost_answer_haiku55": haiku, "cost_answer_mixed": mixed,
-        "cost_answer_base": base, "cost_answer_bedrock": bedrock, "hosting_per_answer": hosting, **users,
-        "cost_plus_sub_at_cap_m": inp["fair_use_cap_per_day"] * inp["days_per_month"] * (base + hosting),
-        "haiku": user_costs(inp, haiku, hosting, inp["anthropic_haiku55_in"]),
+        "cost_answer_base": base, "cost_answer_bedrock": bedrock, "hosting_per_answer": hosting,
+        "cost_answer_case": answer, **users,
+        "cost_plus_sub_at_cap_m": inp["fair_use_cap_per_day"] * inp["days_per_month"] * (answer + hosting),
     }
 
 
@@ -216,7 +225,7 @@ def attach_tokens_m(inp: dict, p_in: float) -> float:
 
 def user_costs(inp: dict, answer_cost: float, hosting: float, p_in: float) -> dict:
     """Monthly cost per user when an answer costs `answer_cost` and the model's input price is p_in
-    (formulas in unit_costs). Called for the base case, and again for "all answers on Haiku 5.5"."""
+    (formulas in unit_costs)."""
     per_answer, d = answer_cost + hosting, inp["days_per_month"]
     voice = inp["voice_min_per_month_premium"] * (inp["stt_vendor1_usd_per_min"] + inp["tts_vendor2_usd_per_min"])
     attach = attach_tokens_m(inp, p_in) + (
@@ -230,19 +239,18 @@ def user_costs(inp: dict, answer_cost: float, hosting: float, p_in: float) -> di
 
 # -------------------------------------------------------------------------------------------- pricing
 
-def store_price(cost: float, margin: float, fee: float, vat: float, mult: float = 1.0) -> float:
-    """VAT-inclusive store price: floor = cost/(1-margin) / ((1-fee)/(1+vat)); price = floor*mult, up to x.99."""
-    return roundup_99(cost / (1 - margin) / ((1 - fee) / (1 + vat)) * mult)
+def store_price(cost: float, margin: float, fee: float, vat: float) -> float:
+    """VAT-inclusive cost-based price: cost/(1-margin) / ((1-fee)/(1+vat)), rounded up to x.99."""
+    return roundup_99(cost / (1 - margin) / ((1 - fee) / (1 + vat)))
 
 
 def countries(inp: dict) -> dict:
-    """Country score and launch waves (Ruling 9).
+    """Country scores (Ruling 9).
     blended_cpi_c = ios_share_c*cpi_ios_c + (1-ios_share_c)*cpi_android_c
     score_c = w_muslim_pop*muslim_pop_m_c/MAX(muslim_pop_m) + w_smartphone*smartphone_pen_c/MAX(smartphone_pen)
             + w_ppp*gdp_ppp_pc_c/MAX(gdp_ppp_pc) + w_inv_cpi*(1/blended_cpi_c)/MAX(1/blended_cpi)
-    rank_c = 1 + COUNT(score_j > score_c) + COUNT(j listed before c with score_j = score_c)
-    wave_c = IF(rank_c <= wave_size, 1, IF(rank_c <= 2*wave_size, 2, 3))
-    live_month_c = 1, wave2_start_month or wave3_start_month for waves 1, 2, 3 (model month number).
+    rank_c = 1 + COUNT(score_j > score_c) + COUNT(j listed before c with score_j = score_c)   (all 15)
+    Waves are assigned afterwards by launch_waves(), because they need the sellable flags.
     vat_eff_c = IF(store_collects_vat_c, vat_rate_c, 0)."""
     cpi = {c: inp[f"ios_share_{c}"] * inp[f"cpi_ios_{c}"] + (1 - inp[f"ios_share_{c}"]) * inp[f"cpi_android_{c}"]
            for c in ISO}
@@ -254,14 +262,26 @@ def countries(inp: dict) -> dict:
              + inp["w_inv_cpi"] * (1 / cpi[c]) / mx_inv for c in ISO}
     rank = {c: 1 + sum(score[j] > score[c] for j in ISO)
             + sum(score[j] == score[c] for j in ISO[:ISO.index(c)]) for c in ISO}
-    ws = inp["wave_size"]
-    wave = {c: 1 if rank[c] <= ws else 2 if rank[c] <= 2 * ws else 3 for c in ISO}
-    start = {1: 1, 2: inp["wave2_start_month"], 3: inp["wave3_start_month"]}
     rows = [{"iso2": c, "band": inp[f"band_{c}"], "muslim_pop_m": inp[f"muslim_pop_m_{c}"],
              "blended_cpi": cpi[c], "vat_eff": inp[f"vat_rate_{c}"] if inp[f"store_collects_vat_{c}"] else 0.0,
-             "ios_share": inp[f"ios_share_{c}"], "score": score[c], "rank": rank[c], "wave": wave[c],
-             "live_month": start[wave[c]]} for c in ISO]
-    return {"rows": rows, "waves": {c: wave[c] for c in ISO}}
+             "ios_share": inp[f"ios_share_{c}"], "score": score[c], "rank": rank[c]} for c in ISO]
+    return {"rows": rows}
+
+
+def launch_waves(inp: dict, ctry: dict, pr: dict) -> dict:
+    """Waves among countries in sellable bands only (Ruling 17); wave 0 = not launched in this case.
+    order_c = 1 + COUNT(j in a sellable band with rank_j < rank_c)
+    wave_c = IF(sellable_<band of c> = 0, 0, IF(order_c <= wave_size, 1, IF(order_c <= 2*wave_size, 2, 3)))
+    live_month_c = INDEX({1, wave2_start_month, wave3_start_month}, wave_c); 0 when wave_c = 0."""
+    ws = inp["wave_size"]
+    start = {0: 0, 1: 1, 2: inp["wave2_start_month"], 3: inp["wave3_start_month"]}
+    selling = [r for r in ctry["rows"] if pr[f"sellable_{r['band']}"]]
+    rows = []
+    for r in ctry["rows"]:
+        order = 1 + sum(j["rank"] < r["rank"] for j in selling)
+        wave = 0 if not pr[f"sellable_{r['band']}"] else 1 if order <= ws else 2 if order <= 2 * ws else 3
+        rows.append({**r, "wave": wave, "live_month": start[wave]})
+    return {"rows": rows, "waves": {r["iso2"]: r["wave"] for r in rows}}
 
 
 def free_load(inp: dict, cost_free: float, conv: float) -> float:
@@ -281,11 +301,14 @@ def pricing(inp: dict, uc: dict, ctry: dict) -> dict:
     load_b = free_load(cost_free_user_m, conv_b)
     full_cost_<tier>_b  = cost_<tier>_sub_m + load_b
     price_cost_<tier>_b = cost_<tier>_sub_m + IF(price_covers_free_users, load_b, 0)
-    price_<tier>_m_b = store_price(price_cost_<tier>_b, target_margin, fee_price, vat_band_b, price_mult_b)
+    floor_<tier>_b = store_price(price_cost_<tier>_b, target_margin, fee_price, vat_band_b)
+    sellable_b         = IF(floor_plus_b <= price_ceiling_plus_b, 1, 0)
+    premium_sellable_b = IF(AND(sellable_b = 1, floor_premium_b <= price_ceiling_premium_b), 1, 0)
+    price_<tier>_m_b = IF(tier sellable, MIN(MAX(floor, roundup_99(floor*price_mult_b)), price_ceiling_<tier>_b), floor)
+    premium_share_b = premium_share_of_subs*premium_sellable_b   (Premium not offered -> those buyers take Plus)
     price_<tier>_y_b = roundup_99(price_<tier>_m_b*annual_months_charged)
     net = price/(1+vat_band_b)*(1-fee_price)
-    margin_<tier>_m_b = (net - full_cost)/net;  margin_<tier>_y_b = (net - 12*full_cost)/net
-    price_<tier>_m_b_haiku = price_<tier>_m_b formula with user costs on Haiku 5.5 (including load_b)."""
+    margin_<tier>_m_b = (net - full_cost)/net;  margin_<tier>_y_b = (net - 12*full_cost)/net"""
     fee_store = max(inp["apple_fee_small_business"], inp["google_fee_subscription"])
     fee_price = fee_store + inp["revenuecat_fee_pct"]
     rows = ctry["rows"]
@@ -293,21 +316,23 @@ def pricing(inp: dict, uc: dict, ctry: dict) -> dict:
                          [r["vat_eff"] for r in rows if r["band"] == b]) for b in BANDS}
     conv = {b: inp["free_to_paid_conv"] * inp[f"conv_mult_{b}"] for b in BANDS}
     load = {b: free_load(inp, uc["cost_free_user_m"], conv[b]) for b in BANDS}
-    load_haiku = {b: free_load(inp, uc["haiku"]["cost_free_user_m"], conv[b]) for b in BANDS}
     covers = _num(inp["price_covers_free_users"])
     out = {"fee_store": fee_store, "fee_price": fee_price, "vat_band": vat_band, "conv": conv, "free_load": load}
-    for tier in TIERS:
-        for b in BANDS:
-            def price(cost):
-                return store_price(cost, inp["target_margin"], fee_price, vat_band[b], inp[f"price_mult_{b}"])
-
-            direct = uc[f"cost_{tier}_sub_m"]
-            full = direct + load[b]
-            pm = price(direct + covers * load[b])
+    for b in BANDS:
+        fl = {t: store_price(uc[f"cost_{t}_sub_m"] + covers * load[b], inp["target_margin"], fee_price, vat_band[b])
+              for t in TIERS}
+        sell = int(fl["plus"] <= inp[f"price_ceiling_plus_{b}"])
+        psell = int(sell and fl["premium"] <= inp[f"price_ceiling_premium_{b}"])
+        out[f"sellable_{b}"], out[f"premium_sellable_{b}"] = sell, psell
+        out[f"premium_share_{b}"] = inp["premium_share_of_subs"] * psell
+        for tier, offered in (("plus", sell), ("premium", psell)):
+            floor = fl[tier]
+            full = uc[f"cost_{tier}_sub_m"] + load[b]
+            pm = (min(max(floor, roundup_99(floor * inp[f"price_mult_{b}"])), inp[f"price_ceiling_{tier}_{b}"])
+                  if offered else floor)
             py = roundup_99(pm * inp["annual_months_charged"])
-            out[f"full_cost_{tier}_{b}"] = full
+            out[f"floor_{tier}_{b}"], out[f"full_cost_{tier}_{b}"] = floor, full
             out[f"price_{tier}_m_{b}"], out[f"price_{tier}_y_{b}"] = pm, py
-            out[f"price_{tier}_m_{b}_haiku"] = price(uc["haiku"][f"cost_{tier}_sub_m"] + covers * load_haiku[b])
             for plan, p, months in (("m", pm, 1), ("y", py, 12)):
                 net = p / (1 + vat_band[b]) * (1 - fee_price)
                 out[f"margin_{tier}_{plan}_{b}"] = (net - months * full) / net
@@ -360,17 +385,17 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     """Monthly P&L and cash for one spend level (mult = 1 for base, spend_mult_lean / spend_mult_push).
 
     Live countries and band blends, per band b and month t:
-      live_c[t] = m[t] >= live_month_c;  pop_b[t] = SUM(muslim_pop_m_c * live_c[t]) over band b
+      live_c[t] = AND(wave_c > 0, m[t] >= live_month_c);  pop_b[t] = SUM(muslim_pop_m_c * live_c[t]) over band b
       vat_b[t], cpi_b[t], ios_b[t] = pop-weighted averages of vat_eff_c, blended_cpi_c, ios_share_c
                                       over live countries of b (0 if none live)
     Payback rule (per band, per month):
       net_<tier>_b[t] = price_<tier>_m_b/(1+vat_b[t])*(1-fee_price)
       contrib_b[t] = (1-ps)*(net_plus_b - full_cost_plus_b) + ps*(net_premium_b - full_cost_premium_b)
       max_cpi_b[t] = conv_b*contrib_b[t]*payback_factor(payback_months_target, monthly_churn)
-      (ps = premium_share_of_subs; conv_b and full_cost_* from pricing, so free users count as a cost)
+      (ps = premium_share_b, 0 where Premium is not offered; conv_b and full_cost_* from pricing, so free users count as a cost)
       spend_b[t] = IF(AND(pop_b[t] > 0, cpi_b[t] <= max_cpi_b[t]), mkt_base_spend_usd_month_b*mult, 0)
     Funnel:
-      organic_b[t] = IF(SUM_b pop_b[t] > 0, organic_installs_month*pop_b[t]/SUM_b pop_b[t], 0)
+      organic_b[t] = IF(pop_b[t] > 0, organic_installs_month*organic_weight_b, 0)
       installs_b[t] = IF(spend_b[t] > 0, spend_b[t]/cpi_b[t], 0) + organic_b[t]    (0 before M1)
       new_b[t] = installs_b[t]*conv_b
       mon_b[t] = mon_b[t-1]*(1-monthly_churn) + new_b[t]*(1-annual_share_of_subs)
@@ -398,8 +423,9 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
       receipts[t] = apple_cash + google_cash + SUM_b SUM_plan web_net   (annual plans: full price at sale;
                     Stripe settles in the same month)
     Costs:
-      users[t] = subs[t]*((1-ps)*cost_plus_sub_m + ps*cost_premium_sub_m) + free[t]*cost_free_user_m
-                 + replit_90d_answers/3*(cost_per_answer_measured + hosting_per_answer)   (today's web users)
+      prem_subs[t] = SUM_b subs_b[t]*premium_share_b
+      users[t] = (subs[t]-prem_subs[t])*cost_plus_sub_m + prem_subs[t]*cost_premium_sub_m + free[t]*cost_free_user_m
+                 + replit_90d_answers/3*(cost_answer_case + hosting_per_answer)   (today's web users)
       team_cost[t] = team[t]*cost_premium_sub_m
       platform[t] = replit_core_monthly + (replit_90d_hosting + replit_90d_traffic)/3
       storage[t]  = storage cost (see storage())
@@ -423,7 +449,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     mult = 1.0 if level == "base" else inp[f"spend_mult_{level}"]
     m, L = tl["m"], tl["L"]
     rows = ctry["rows"]
-    ps, w, a = inp["premium_share_of_subs"], inp["web_share_of_subs"], inp["annual_share_of_subs"]
+    w, a = inp["web_share_of_subs"], inp["annual_share_of_subs"]
     conv, churn, refund = pr["conv"], inp["monthly_churn"], inp["refund_rate"]
     payback = payback_factor(inp["payback_months_target"], churn)
     fee_store, fee_price = pr["fee_store"], pr["fee_price"]
@@ -431,20 +457,21 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     stripe_pct = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
     usd_sgd = inp["usd_sgd"]
 
-    S = {k: [0.0] * N for k in ["subs", "free", "team", "mau", "revenue", "mtr", "apple_sale", "google_sale",
+    S = {k: [0.0] * N for k in ["subs", "prem_subs", "free", "team", "mau", "revenue", "mtr", "apple_sale", "google_sale",
                                 "web_net", "marketing", "installs", "gross",
                                 "net_mon", "net_ann"]}
     band = {b: {k: [0.0] * N for k in ["pop", "vat", "cpi", "ios", "max_cpi", "spend", "installs", "new", "mon",
                                        "annsale", "ann", "subs"]} for b in BANDS}
     for t in range(N):
         for b in BANDS:
-            live = [r for r in rows if r["band"] == b and m[t] >= r["live_month"]]
+            live = [r for r in rows if r["band"] == b and r["wave"] > 0 and m[t] >= r["live_month"]]
             pops = [r["muslim_pop_m"] for r in live]
             B = band[b]
             B["pop"][t] = sum(pops)
             B["vat"][t] = _wavg(pops, [r["vat_eff"] for r in live])
             B["cpi"][t] = _wavg(pops, [r["blended_cpi"] for r in live])
             B["ios"][t] = _wavg(pops, [r["ios_share"] for r in live])
+            ps = pr[f"premium_share_{b}"]
             net_plus = pr[f"price_plus_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
             net_prem = pr[f"price_premium_m_{b}"] / (1 + B["vat"][t]) * (1 - fee_price)
             contrib = ((1 - ps) * (net_plus - pr[f"full_cost_plus_{b}"])
@@ -452,10 +479,9 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
             B["max_cpi"][t] = conv[b] * contrib * payback
             ok = B["pop"][t] > 0 and B["cpi"][t] <= B["max_cpi"][t]
             B["spend"][t] = inp[f"mkt_base_spend_usd_month_{b}"] * mult if ok else 0.0
-        pop_all = sum(band[b]["pop"][t] for b in BANDS)
         for b in BANDS:
-            B = band[b]
-            organic = inp["organic_installs_month"] * B["pop"][t] / pop_all if pop_all > 0 else 0.0
+            B, ps = band[b], pr[f"premium_share_{b}"]
+            organic = inp["organic_installs_month"] * inp[f"organic_weight_{b}"] if B["pop"][t] > 0 else 0.0
             paid = B["spend"][t] / B["cpi"][t] if B["spend"][t] > 0 else 0.0
             B["installs"][t] = paid + organic
             B["new"][t] = B["installs"][t] * conv[b]
@@ -484,6 +510,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
             S["marketing"][t] += B["spend"][t]
             S["installs"][t] += B["installs"][t]
             S["subs"][t] += B["subs"][t]
+            S["prem_subs"][t] += B["subs"][t] * ps
         S["free"][t] = (S["free"][t - 1] if t > 0 else 0.0) * inp["free_user_monthly_retention"] \
             + sum(band[b]["installs"][t] * (1 - conv[b]) for b in BANDS)
         S["team"][t] = inp["team_premium_accounts"] if m[t] >= 1 else 0.0
@@ -496,12 +523,12 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     google_cash = delay(S["google_sale"], payout_lag_months(inp["google_payout_lag_days"]))
     receipts = [apple_cash[t] + google_cash[t] + S["web_net"][t] for t in range(N)]
 
-    existing = inp["replit_90d_answers"] / 3 * (uc["cost_answer_base"] + uc["hosting_per_answer"])
+    existing = inp["replit_90d_answers"] / 3 * (uc["cost_answer_case"] + uc["hosting_per_answer"])
     lines = {k: [0.0] * N for k in ["users", "team", "platform", "storage", "resend", "revenuecat", "bank",
                                     "admin", "payout", "people", "hire", "marketing", "one_off"]}
     hired = 0
     for t in range(N):
-        lines["users"][t] = (S["subs"][t] * ((1 - ps) * cost_plus + ps * cost_prem)
+        lines["users"][t] = ((S["subs"][t] - S["prem_subs"][t]) * cost_plus + S["prem_subs"][t] * cost_prem
                              + S["free"][t] * uc["cost_free_user_m"] + existing)
         lines["team"][t] = S["team"][t] * cost_prem
         lines["platform"][t] = inp["replit_core_monthly"] + (inp["replit_90d_hosting"] + inp["replit_90d_traffic"]) / 3
@@ -533,7 +560,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     for t in range(N):
         if be == 0 and 1 <= m[t] <= 12 and profit[t] >= 0:
             be = m[t]
-    answers = [(S["subs"][t] * ((1 - ps) * inp["q_per_day_plus"] + ps * inp["q_per_day_premium"])
+    answers = [((S["subs"][t] - S["prem_subs"][t]) * inp["q_per_day_plus"] + S["prem_subs"][t] * inp["q_per_day_premium"]
                 + S["free"][t] * inp["q_per_day_free_active"] + S["team"][t] * inp["q_per_day_premium"])
                * inp["days_per_month"] + inp["replit_90d_answers"] / 3 for t in range(N)]
     return {**S, "band": band, "lines": lines, "costs": costs, "profit": profit, "receipts": receipts,
@@ -588,12 +615,14 @@ def tax_by_year(profit: list, inp: dict) -> dict:
 # ------------------------------------------------------------------------------------------ scenarios
 
 def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
-    """Total monthly running cost at index 13 (M12) on Base volumes, swapping AI and hosting lines.
+    """Infrastructure comparison: total monthly running cost at index 13 (M12), swapping AI and hosting lines.
+    Every scenario uses the sonnet case's Base volumes, so they compare like for like. (The mixed_/haiku_ outputs
+    of compute() are different: there prices, launched bands and volumes change with the model too.)
     ans[t] = answers served (subs, free, team, today's web users)
     replit_ai = ai(cost_per_answer_measured, anthropic_sonnet55_in)
     replit_host[t] = ans*hosting_per_answer + platform[t] + storage[t]
     replit_sonnet = costs[13]
-    ai(c, p) = ans[13]*c + prem[13]*attach_tokens_m(p), with prem = subs*premium_share_of_subs + team
+    ai(c, p) = ans[13]*c + prem[13]*attach_tokens_m(p), with prem = prem_subs + team
     haiku = costs[13] - replit_ai + ai(cost_answer_haiku55, anthropic_haiku55_in)
     mixed = costs[13] - replit_ai + ai(cost_answer_mixed, haiku_share_mixed*anthropic_haiku55_in
                                                               + (1-haiku_share_mixed)*anthropic_sonnet55_in)
@@ -613,7 +642,7 @@ def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
     L = base["lines"]
 
     def ai(t, answer_cost, p_in):
-        prem = base["subs"][t] * inp["premium_share_of_subs"] + base["team"][t]
+        prem = base["prem_subs"][t] + base["team"][t]
         return ans[t] * answer_cost + prem * attach_tokens_m(inp, p_in)
 
     def aws_ai(t):
@@ -666,30 +695,33 @@ def api(inp: dict) -> dict:
 
 # ------------------------------------------------------------------------------------------------ main
 
-def trace(inp: dict) -> dict:
-    """Every intermediate value, for Task 4's row-by-row checks."""
+def trace(inp: dict, case: str = "sonnet") -> dict:
+    """Every intermediate value of one case, for Task 4's row-by-row checks."""
     tl = timeline(inp)
-    uc = unit_costs(inp)
-    ctry = countries(inp)
-    pr = pricing(inp, uc, ctry)
+    uc = unit_costs(inp, case)
+    scores = countries(inp)
+    pr = pricing(inp, uc, scores)
+    ctry = launch_waves(inp, scores, pr)
     st = storage(inp, tl)
     sims = {lvl: simulate(inp, lvl, tl, uc, pr, ctry, st) for lvl in LEVELS}
     taxes = {lvl: tax_by_year(sims[lvl]["profit"], inp) for lvl in LEVELS}
-    return {"timeline": tl, "unit": uc, "countries": ctry, "pricing": pr, "storage": st, **sims,
-            "tax": taxes, "waterfall": waterfall(inp, uc, pr), "scenarios": scenarios(inp, tl, uc, st, sims["base"]),
-            "api": api(inp)}
+    return {"timeline": tl, "unit": uc, "countries": ctry, "pricing": pr, "storage": st, **sims, "tax": taxes}
 
 
-def compute(inp: dict) -> dict:
-    """The output names (Excel defined names / values.json keys), plus `country_scores` and `waves`."""
-    tr = trace(inp)
+_PRICES = [f"price_{t}_{p}_{b}" for t in TIERS for p in "my" for b in BANDS]
+_FLAGS = [f"{k}_{b}" for k in ("sellable", "premium_sellable") for b in BANDS]
+_SERIES = ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]
+# outputs repeated for the mixed and haiku cases with a mixed_ / haiku_ prefix
+PER_CASE = (_PRICES + _FLAGS + [f"series_{k}_base" for k in _SERIES]
+            + [f"{k}_{lvl}" for k in ("peak_cash", "breakeven_month", "y1_revenue", "y1_profit_after_tax")
+               for lvl in LEVELS])
+
+
+def _case_outputs(tr: dict) -> dict:
     uc, pr = tr["unit"], tr["pricing"]
     out = {k: uc[k] for k in ["cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed",
                               "cost_free_user_m", "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m"]}
-    out |= {f"price_{t}_{p}_{b}": pr[f"price_{t}_{p}_{b}"] for t in TIERS for p in "my" for b in BANDS}
-    out |= {f"margin_{t}_{p}_{b}": pr[f"margin_{t}_{p}_{b}"] for t in TIERS for p in "my" for b in BANDS}
-    out |= {f"price_{t}_m_{b}_haiku": pr[f"price_{t}_m_{b}_haiku"] for t in TIERS for b in BANDS}
-    out |= tr["waterfall"]
+    out |= {k: pr[k] for k in _PRICES + _FLAGS + [k.replace("price", "margin") for k in _PRICES]}
     for lvl in LEVELS:
         s, tx = tr[lvl], tr["tax"][lvl]
         pre = sum(s["profit"])
@@ -699,13 +731,27 @@ def compute(inp: dict) -> dict:
         out[f"y1_profit_pre_tax_{lvl}"] = pre
         out[f"y1_tax_{lvl}"] = tx["total"]
         out[f"y1_profit_after_tax_{lvl}"] = pre - tx["total"]
-    b = tr["base"]
-    out |= {"series_revenue_base": b["revenue"], "series_costs_base": b["costs"], "series_profit_base": b["profit"],
-            "series_cum_cash_base": b["cum_cash"], "series_subs_base": b["subs"], "series_mau_base": b["mau"]}
-    out |= {k: v for k, v in tr["scenarios"].items() if k.startswith("scen_")}
-    out |= tr["api"]
+    out |= {f"series_{k}_base": tr["base"][k] for k in _SERIES}
     out["storage_cost_m12"] = tr["storage"]["cost"][N - 1]
     out["country_scores"] = [{k: r[k] for k in ["iso2", "band", "score", "rank", "wave", "live_month"]}
                              for r in tr["countries"]["rows"]]
     out["waves"] = tr["countries"]["waves"]
+    return out
+
+
+def compute_case(inp: dict, case: str) -> dict:
+    """Prices, launch plan and P&L when `case` (sonnet, mixed or haiku) answers every user."""
+    return _case_outputs(trace(inp, case))
+
+
+def compute(inp: dict) -> dict:
+    """The output names (Excel defined names / values.json keys): the sonnet case unprefixed, the PER_CASE
+    names again as mixed_* and haiku_*, plus the waterfall, infrastructure scenarios and API."""
+    tr = trace(inp)
+    out = _case_outputs(tr) | waterfall(inp, tr["unit"], tr["pricing"]) | api(inp)
+    sc = scenarios(inp, tr["timeline"], tr["unit"], tr["storage"], tr["base"])
+    out |= {k: v for k, v in sc.items() if k.startswith("scen_")}
+    for case in ("mixed", "haiku"):
+        o = compute_case(inp, case)
+        out |= {f"{case}_{k}": o[k] for k in PER_CASE}
     return out
