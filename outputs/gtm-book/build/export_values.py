@@ -19,8 +19,9 @@ from build.recalc import evaluate, outputs_from
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "IQRA_GTM_Book.xlsx"
 VALUES = Path(__file__).with_name("values.json")
-Kind = Literal["usd", "sgd", "pct", "int", "month", "usd0", "sgd0", "num", "date", "text"]
+Kind = Literal["usd", "sgd", "pct", "int", "month", "pct0", "usd0", "sgd0", "num", "date", "text"]
 PLAN = "P&L Haiku"
+CODE_CHECKED = "2026-12-03"  # the day the live app's code was read for section 2; change it only after reading the code again
 
 
 # ------------------------------------------------------------------------------------------ formatting
@@ -44,6 +45,8 @@ def fmt(name: str, kind: Kind, values: dict | None = None) -> str:
         return _money(v if name.endswith("_sgd") else v * values["in_usd_sgd"], "S$", 0 if kind == "sgd0" else 2)
     if kind == "pct":
         return f"{_round(v * 100, 1):f}".removesuffix(".0") + "%"
+    if kind == "pct0":
+        return f"{_round(v * 100, 0)}%"
     if kind == "int":
         return f"{_round(v, 0):,}"
     if kind == "num":
@@ -143,6 +146,8 @@ def derived(v: dict, sh: Sheets) -> dict:
     base = sh.row(PLAN, "Base spending (ads only where they pay back): users")
     line = lambda label: sh.line(PLAN, label, col, base)
     total = lambda label: sh.line(PLAN, label, after=base)[0]
+    costs = sh.row(PLAN, "Base spending (ads only where they pay back): costs")  # some cost lines share a label with the users block
+    cost = lambda label: sh.line(PLAN, label, col, costs)
     name = lambda m: v["month_name"][months.index(m)]
     full = lambda m: fmt("x", "date", {"x": v["month_code"][months.index(m)]})
     d = {"n_months": len(months), "n_prep": launch, "launch_name": full(1), "last_month_name": full(months[-1]),
@@ -166,7 +171,7 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["low_share_m1"] = line("Installs, lower-income countries")[launch] / installs[launch]
     sales_costs = total("Currency and bank fees on store payouts")
     d["cost_if_no_sales"] = total("Total costs") - sales_costs
-    d["fixed_m12"] = v["series_costs_base"][-1] - sum(line(x)[-1] for x in (
+    d["fixed_m12"] = v["series_costs_base"][-1] - sum(cost(x)[-1] for x in (
         "AI, voice and hosting for users", "Free accounts for the team and scholars",
         "Currency and bank fees on store payouts", "Advertising"))
     d["setup_cost"] = v["in_legal_setup_usd"] + v["in_apple_dev_usd_year"] + v["in_google_play_usd_once"]
@@ -179,23 +184,26 @@ def derived(v: dict, sh: Sheets) -> dict:
     d |= {"replit_90d_total": sum(used.values()), "replit_storage_share": used["storage"] / sum(used.values()),
           "db_size_end": v["storage_gib"][-1], "annual_free_months": 12 - v["in_annual_months_charged"]}
     d["wf_lands_share"] = (v["wf_gross"] - v["wf_vat"] - v["wf_store_fee"]) / v["wf_gross"]
-    d["gst_share"] = v["gst_sales"] * v["in_usd_sgd"] / v["in_gst_registration_threshold_sgd"]
+    d["gst_share"] = v["gst_sales"] / v["in_gst_registration_threshold_sgd"]  # both in Singapore dollars
     d["aws_saving_nocredits"] = v["scen_cost_y1_haiku"] - v["scen_cost_y1_aws_nocredits"]
     d["aws_saving_credits"] = v["scen_cost_y1_haiku"] - v["scen_cost_y1_aws_credits"]
     d["sonnet_extra"] = v["scen_cost_y1_replit_sonnet"] - v["scen_cost_y1_haiku"]
+    d["users_cost"] = total("AI, voice and hosting for users")
+    d["team_cost_m"] = cost("Free accounts for the team and scholars")[-1]
+    d["voice_hour"] = v["in_tts_vendor2_usd_per_min"] * 60
+    d["fye_name"] = fmt("x", "date", {"x": f"2027-{v['in_fye']}"}).rsplit(" ", 1)[0]
     d["hire_cost"] = sh.line("Money flow & tax", "Total, as in the profit forecast")[0]
     d["payout_share"] = sh.line("Money flow & tax", "Share of the customer's payment that lands")[0]
 
-    names, where = v["ctry_name"], v["ctry_wave"]
+    names, where = [f"the {n}" if n.startswith("United") else n for n in v["ctry_name"]], v["ctry_wave"]
     for w in (1, 2, 3):
         rows = sorted((r, n) for r, n, x in zip(v["ctry_rank"], names, where) if x == w)
         d[f"wave{w}_countries"] = listed(n for _, n in rows)
     d |= {"wave1_when": full(1), "wave2_when": full(v["in_wave2_start_month"]), "wave3_when": full(v["in_wave3_start_month"])}
     d["n_countries"] = sum(x > 0 for x in where)
-    d["n_ads_pay"] = sum(v["ad_pass"])
-    d["ads_advice"] = sh.line("Marketing plan", "The plan: Claude Haiku")[0]
     d["ad_test_candidates"] = listed(n for n, x in zip(names, v["ad_verdict"]) if x == "Not yet: test first")
     d["ad_test_when"] = full(3)
+    d["ad_test_limits"] = listed(f"{_money(x, '$', 2)} in {n}" for n, x in zip(v["ctry_name"], v["ad_limit"]) if n in (v["ad_test_where"] or ""))
 
     # Tables the book shows as the workbook has them
     d["tbl_ads"] = sh.table("Marketing plan", "The plan, country by country (best first)", "ABCDE")
@@ -229,7 +237,7 @@ def derived(v: dict, sh: Sheets) -> dict:
 
     iso = [r["iso2"] for r in v["country_scores"]]
     group = {"hi": "Higher", "mid": "Middle", "low": "Lower"}
-    d["tbl_countries"] = [[v["ctry_rank"][i], names[i], where[i], group[v["ctry_band"][i]], v["ctry_pop"][i], v["ctry_lang"][i],
+    d["tbl_countries"] = [[v["ctry_rank"][i], v["ctry_name"][i], where[i], group[v["ctry_band"][i]], v["ctry_pop"][i], v["ctry_lang"][i],
                            *country_reason(v, i, iso)] for i in sorted(range(len(iso)), key=lambda i: v["ctry_rank"][i])]
     return d
 
@@ -251,7 +259,8 @@ def export(path: Path = BOOK) -> dict:
     clash = derived(v, Sheets(cells))
     assert not set(clash) & set(v), set(clash) & set(v)
     v |= clash
-    v["sources"] = sources(path)
+    v |= {"sources": sources(path), "code_checked": CODE_CHECKED}
+    v["sources_checked"] = max(s[6] for s in v["sources"] if str(s[5]).startswith("http"))
     every = with_inputs(path, {"in_wave2_start_month": 1, "in_wave3_start_month": 1})  # all countries on sale at launch
     v |= {"all_open_loss": -every["y1_profit_after_tax_base"], "all_open_cash": every["peak_cash_base"],
           "all_open_breakeven": every["breakeven_month_base"]}

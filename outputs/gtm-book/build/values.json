@@ -84,7 +84,8 @@
   0.0,
   0.0
  ],
- "ad_test_candidates": "Turkey and United Arab Emirates",
+ "ad_test_candidates": "Turkey and the United Arab Emirates",
+ "ad_test_limits": "$0.28 in Turkey",
  "ad_test_when": "April 2027",
  "ad_test_where": "Turkey",
  "ad_verdict": [
@@ -104,7 +105,6 @@
   "No",
   "No"
  ],
- "ads_advice": "No paid ads yet: in no country does a new subscriber pay the ad back within 6 months. Use the free channels. In Apr 2027, test ads with $500 in Turkey.",
  "ads_base": 500.0,
  "ads_lean": 0.0,
  "ads_push": 14000.0,
@@ -133,6 +133,7 @@
  "breakeven_month_push": 0,
  "breakeven_when": "January 2028 (month 12)",
  "checks_open": 0.0,
+ "code_checked": "2026-12-03",
  "conv_all": 0.014280000000000001,
  "conv_hi": 0.021,
  "conv_low": 0.0105,
@@ -469,7 +470,7 @@
  "fee_price": 0.19760250000000001,
  "fee_store": 0.15,
  "first_month_name": "December 2026",
- "fixed_m12": 413.17918380755157,
+ "fixed_m12": 406.83707180755164,
  "floor_plus_m_hi": 0.99,
  "floor_plus_m_low": 1.99,
  "floor_plus_m_mid": 0.99,
@@ -485,8 +486,9 @@
  "full_cost_premium_hi": 1.5243499701428571,
  "full_cost_premium_low": 1.736039827285714,
  "full_cost_premium_mid": 1.5772724344285711,
+ "fye_name": "31 December",
  "gst_sales": 7958.189794441617,
- "gst_share": 0.010299489231966342,
+ "gst_share": 0.007958189794441618,
  "hire_cost": 643.1803430690775,
  "hosting_per_answer": 0.0002964140625,
  "in_accounting_tax_filing_sgd_year": 2250,
@@ -2597,7 +2599,6 @@
   11.0,
   12.0
  ],
- "n_ads_pay": 0,
  "n_countries": 15,
  "n_months": 14,
  "n_prep": 2,
@@ -7250,6 +7251,7 @@
    "in_current_users"
   ]
  ],
+ "sources_checked": "2026-12-03",
  "storage_cost": [
   28.036666666666665,
   29.786666666666665,
@@ -7878,19 +7880,22 @@
    "Only as part of a full move to Amazon, which adds server costs (see Scenarios)."
   ]
  ],
+ "team_cost_m": 26.342111999999997,
  "tok_cached": 1950.0,
  "tok_fresh": 7670.0,
  "tok_out": 1190.0,
+ "users_cost": 921.1839498682604,
  "vat_band_hi": 0.13471558687059632,
  "vat_band_low": 0.08621329211746522,
  "vat_band_mid": 0.17527065527065527,
+ "voice_hour": 0.8999999999999999,
  "voice_m": 1.0799999999999998,
  "voice_share_premium": 0.8199798102748936,
  "wave1_countries": "Indonesia, Pakistan, Bangladesh, Singapore and Turkey",
  "wave1_when": "February 2027",
- "wave2_countries": "Egypt, Nigeria, Saudi Arabia, United Arab Emirates and United States",
+ "wave2_countries": "Egypt, Nigeria, Saudi Arabia, the United Arab Emirates and the United States",
  "wave2_when": "May 2027",
- "wave3_countries": "Germany, Malaysia, United Kingdom, Canada and France",
+ "wave3_countries": "Germany, Malaysia, the United Kingdom, Canada and France",
  "wave3_when": "August 2027",
  "waves": {
   "ae": 2,

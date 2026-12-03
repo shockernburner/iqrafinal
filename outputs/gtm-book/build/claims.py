@@ -16,7 +16,7 @@ CLAIMS = [Claim(*c) for c in (
     (1, "Monthly costs are covered only near the end of the forecast", lambda v: v["breakeven_month_base"] >= 10),
     (1, "Breaking even takes more free installs than the plan assumes", lambda v: v["what_breakeven_installs"] > v["in_organic_installs_month"]),
     (1, "Cash is not paid back within the forecast", lambda v: v["cum_cash_positive_month_base"] == 0),
-    (1, "Ads pay back in no country, and at least one country is worth a test", lambda v: v["n_ads_pay"] == 0 and bool(v["ad_test_where"])),
+    (1, "Ads pay back in no country, and at least one country is worth a test", lambda v: sum(v["ad_pass"]) == 0 and bool(v["ad_test_where"])),
     (1, "Every input check passes", lambda v: v["checks_open"] == 0),
     (1, "Better conversion turns the plan's loss into a profit only with more installs",
      lambda v: v["what_profit_2_0"] < 0 < v["what_profit_1_1"] and v["what_profit_0_1"] < 0 < v["what_profit_0_2"]),

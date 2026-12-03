@@ -143,7 +143,7 @@ def whatif_png(values: dict, out: Path) -> Path:
     ax.spines[["left", "bottom"]].set_visible(False)
     ax.yaxis.set_major_formatter(FuncFormatter(lambda t, _: usd(t)))
     ax.set_xlabel("Free installs a month")
-    ax.set_title("Profit after tax over the forecast (US dollars)")
+    ax.set_ylabel("Profit after tax, US dollars")
     return save(fig, out)
 
 

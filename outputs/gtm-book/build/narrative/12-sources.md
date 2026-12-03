@@ -1,0 +1,26 @@
+# Sources
+
+> Every figure in this book comes from the Excel workbook, IQRA_GTM_Book.xlsx.
+> Prices, fees and tax rates come from the sources below. The estimates are listed first, so you can see what is a guess.
+> To change a number, edit the workbook's yellow cells and build the book again. Do not edit it here.
+
+## The estimates that matter most
+
+@table assumptions | What the forecast assumes, and where each figure comes from
+
+Every input has a source or a reason beside it on the workbook's Inputs sheet.
+
+## Facts from the founder
+
+These come from the founder: the free limit, the unpaid team, Vantward's details, the launch plan, the Replit bill and the figures from IQRA's admin page.
+
+## Where the researched figures come from
+
+@table sources | Sources by topic, all checked by {{sources_checked|date}}
+
+## What has not been checked yet
+
+- Haiku's cost is worked out from price lists. Measure it once real users arrive.
+- The cost of an install in each country is an estimate, because no public report gives one for every country.
+- "People online" counts internet users. It stands in for smartphone owners.
+- Store rules, taxes and fees can change. Check them again before launch.

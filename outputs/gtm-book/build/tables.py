@@ -2,7 +2,7 @@
 from itertools import groupby
 from urllib.parse import urlparse
 
-from build.export_values import fmt, listed
+from build.export_values import fmt
 
 BANDS = ("hi", "mid", "low")
 GROUPS = ["Higher-income countries", "Middle-income countries", "Lower-income countries"]
@@ -19,7 +19,7 @@ def prices(v):
     for tier in ("plus", "premium"):
         rows += [[f"{tier.capitalize()}, per month", *(cell(tier, "m", b, "price") for b in BANDS)],
                  [f"{tier.capitalize()}, per year", *(cell(tier, "y", b, "price") for b in BANDS)]]
-    return ["", *GROUPS], rows
+    return ["Plan", *GROUPS], rows
 
 
 def floors(v):
@@ -58,7 +58,7 @@ def payout(v):
 
 def pnl(v):
     kinds = {"New installs": "int", "Paying subscribers": "int"}
-    return (["", *v["pnl_months"]],
+    return (["Month", *v["pnl_months"]],
             [[a.replace(" (yearly plans spread over 12 months)", ""), *(show(x, kinds.get(a, "usd0")) for x in xs)] for a, *xs in v["tbl_pnl"]])
 
 
@@ -87,7 +87,7 @@ def scenarios(v):
 
 def api_packages(v):
     kinds = {"Answers included per month": "int", "Requests allowed per minute": "int", "Monthly price": "usd0"}
-    return ["", "Starter", "Growth", "Scale"], [[a, *(show(x, kinds.get(a, "usd")) for x in xs)] for a, *xs in v["tbl_api"]]
+    return ["Package", "Starter", "Growth", "Scale"], [[a, *(show(x, kinds.get(a, "usd")) for x in xs)] for a, *xs in v["tbl_api"]]
 
 
 def api_buyers(v):
@@ -158,9 +158,9 @@ def sources(v):
         for site, used in sites.items():
             urls = list(dict.fromkeys(s[5] for s in used))
             links = f"[{site}]({urls[0]})" if len(urls) == 1 else f"{site}: " + (
-                ", ".join(f"[page {i}]({u})" for i, u in enumerate(urls, 1)) if topic != "Countries" else "one page for each country, listed in the workbook")
-            rows.append([topic, links, str(len(used)), listed(sorted({show(s[6], "date") for s in used}))])
-    return ["Topic", "Source", "Figures used", "Checked"], rows
+                ", ".join(f"[page {i}]({u})" for i, u in enumerate(urls, 1)) if topic != "Countries" else "several pages, listed in the workbook")
+            rows.append([topic, links, str(len(used))])
+    return ["Topic", "Source", "Figures used"], rows
 
 
 TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, pnl, costs, spend, whatif, scenarios, api_packages,

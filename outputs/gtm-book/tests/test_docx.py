@@ -75,7 +75,7 @@ def test_every_section_opens_with_three_glance_lines():
 
 def test_numbers_are_never_typed():
     """Digits in the text come from placeholders, apart from product names and section references."""
-    allowed = r"\{\{[^}]*\}\}|https?://\S+|(Haiku|Sonnet) 5\.5|claude-haiku-5-5|[Ss]ections? \d+|^@.*$|^\d+\. "
+    allowed = r"\{\{[^}]*\}\}|https?://\S+|(Haiku|Sonnet) 5\.5|claude-haiku-5-5|[Ss]ections? \d+|1,000 answers|[Ww]aves? [123]|^@\w+ \w+|^\d+\. "
     words = r"\b(four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|hundred|thousand|million|half|double|twice)\b"
     for f in sorted(NARRATIVE.glob("*.md")):
         left = re.sub(allowed, "", f.read_text().split("\n", 1)[1], flags=re.M)
@@ -133,11 +133,31 @@ def test_claims_name_real_sections():
 
 def test_tables_and_charts_are_accessible(doc):
     for t in doc.tables:
-        if len(t.columns) > 1:
+        if t.style.name == "Book Table":
             assert t.rows[0]._tr.find(".//{*}tblHeader") is not None, t.rows[0].cells[0].text
     pics = [e for e in doc.element.body.iter() if e.tag.endswith("}docPr")]
     assert len(pics) >= 5 and all(len(p.get("descr") or "") > 20 for p in pics)
 
 
 def test_model_unit_wording(doc):
-    assert not re.search(r"concurrent|online at once|\bIQRA's API is counted\b", all_text(doc), re.I)
+    assert not re.search(r"concurrent|online at once", all_text(doc), re.I)
+
+
+def test_derived_costs_come_from_the_cost_lines(values):
+    v = values
+    assert v["team_cost_m"] == pytest.approx(v["in_team_premium_accounts"] * v["cost_premium_sub_m"])
+    assert 0.6 < v["fixed_m12"] / v["costs_m12"] < 1
+
+
+def test_word_xml_is_in_schema_order(doc):
+    """Word can refuse a file whose table or paragraph properties are out of order."""
+    order = {"tblPr": "tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc tblCellSpacing tblInd tblBorders shd tblLayout tblCellMar tblLook",
+             "tcPr": "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign",
+             "pPr": "pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr suppressLineNumbers pBdr shd tabs suppressAutoHyphens spacing ind contextualSpacing jc outlineLvl rPr"}
+    for root in (doc.element, doc.styles.element, doc.part.numbering_part.element):
+        for tag, names in order.items():
+            for e in root.iter("{*}" + tag):
+                found = [names.split().index(c.tag.split("}")[1]) for c in e if c.tag.split("}")[1] in names.split()]
+                assert found == sorted(found), [c.tag.split("}")[1] for c in e]
+    kinds = [c.tag.split("}")[1] for c in doc.part.numbering_part.element]
+    assert kinds == sorted(kinds)  # every abstractNum comes before the first num

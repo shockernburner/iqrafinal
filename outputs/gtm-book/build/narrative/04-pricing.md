@@ -1,0 +1,36 @@
+# Pricing
+
+> Plus costs {{price_plus_m_hi|usd}} a month in higher-income countries, {{price_plus_m_mid|usd}} in middle-income and {{price_plus_m_low|usd}} in lower-income ones.
+> Prices sit at what people already pay for similar apps, which is above IQRA's lowest workable price everywhere.
+> Haiku makes this possible. On Sonnet, IQRA cannot be sold anywhere at market prices.
+
+## The price list
+
+@table prices | Prices in US dollars, including VAT (sales tax)
+
+The yearly plan charges for {{in_annual_months_charged|int}} months and gives {{annual_free_months|int}} free. Offer it to people who already use IQRA every week. The stores convert these prices into local currency.
+
+**In Singapore,** Plus comes to about {{price_plus_m_hi|sgd}} a month and Premium to {{price_premium_m_hi|sgd}}.
+
+## How the prices were set
+
+Each price had to pass two tests.
+
+1. **Does it cover its costs?** The lowest workable price covers the subscriber, the free users who come along with each subscriber, refunds, store commission, VAT and a {{in_target_margin|pct}} margin.
+2. **Would people pay it?** The highest price is our estimate of what people would pay, based on similar apps in the United States and scaled down for other countries.
+
+IQRA sells in a group of countries only when the lowest price is no higher than the highest. The list price is then the highest one, because a subscription also has to help pay the fixed costs.
+
+@table floors | Why the AI model decides where IQRA can sell
+
+With Haiku, every price works. With a mix of Haiku and Sonnet, IQRA could not be sold in lower-income countries. With Sonnet, Plus could not be sold anywhere. Sonnet's one near miss is Premium in higher-income countries, where the lowest price is exactly at the limit. IQRA would have to sell Premium with no Plus beside it, so the plan counts Sonnet as not sold.
+
+## What similar apps charge
+
+@table competitors | Prices of similar apps, from their store pages and websites
+
+## Where one payment goes
+
+@chart waterfall | One month of Plus in a higher-income country: {{wf_gross|usd}} paid, {{wf_profit|usd}} left | Waterfall chart. Of {{wf_gross|usd}} paid, {{wf_vat|usd}} is VAT, {{wf_store_fee|usd}} goes to Apple or Google, {{wf_cost|usd}} is running cost and fees, {{wf_tax|usd}} is company tax at the full rate, and {{wf_profit|usd}} is left.
+
+Each subscriber is profitable. What IQRA lacks is enough of them to pay the fixed costs, about {{fixed_m12|usd0}} a month.
