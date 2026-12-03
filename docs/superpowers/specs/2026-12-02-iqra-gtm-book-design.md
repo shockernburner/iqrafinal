@@ -2,6 +2,18 @@
 
 Date: 2 December 2026 · Status: draft for approval
 
+
+## Changes since approval (3 Dec 2026)
+
+These replace anything below that disagrees with them.
+
+- **Haiku 5.5 is the main plan** (founder's decision). Sonnet 5.5 and a mix are comparisons. Scholars still need to check a sample of Haiku's answers. The live app now asks Haiku first (PR #16); whether Replit offers it is confirmed from the logs after republishing.
+- **List prices sit at the market price** wherever that is above the lowest price that covers costs. Prices built from cost alone never paid back the fixed costs. Both prices are shown.
+- **2.1% of installs become subscribers**, the published median for apps with a free version. The first model assumed 5%.
+- **Ads are judged per country.** Lean has none. Base runs ads only where they pay back within 6 months, plus a one-off $500 test. Push runs them anyway, to show the cost of forcing growth.
+- **IQRA answers in the user's own language.** Only the menus are English.
+- **The API list price** is an assumption ($20 per 1,000 answers), shown beside its cost.
+
 ## Intent
 
 IQRA is moving from a free, donation-funded web app to a **self-sustaining paid app** on Google Play and the Apple App Store, published by Vantward Solutions Pte Ltd (Singapore). The goal is for subscription and API income to pay all running costs with a profit after Singapore tax. The goal is not investor-style growth.
