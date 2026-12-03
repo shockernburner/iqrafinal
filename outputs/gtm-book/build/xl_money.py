@@ -386,7 +386,7 @@ def scenarios(book):
     for c, t in zip("BCDEF", ["The code already asks for Haiku first. After publishing, check the logs: if Replit does not offer it, IQRA needs its own Anthropic account (about a day). Scholars should review Haiku's answers now.",
                               "Nothing: this is how IQRA ran before the switch to Haiku, and still the fallback.",
                               "The same as the plan, plus rules that send hard questions to Sonnet (about a week of work).",
-                              '="Move the app and database to Amazon (several weeks). Vantward already had credits for another product, so ask Amazon first. The full amount is for selected companies; self-funded ones start at $"&TEXT(in_aws_activate_self_funded_start_usd,"#,##0")&"."',
+                              '="Move the app and database to Amazon (several weeks). Vantward already had credits for another product, so ask Amazon first. The full amount is for selected companies; self-funded ones start at $"&in_aws_activate_self_funded_start_usd&"."',
                               "The same move, without help from credits."]):
         put(ws, f"{c}{r}", t, color=MUTED, wrap=True)
     ws.row_dimensions[r].height = 150
