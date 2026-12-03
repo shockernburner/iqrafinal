@@ -63,6 +63,6 @@ Replit only lets you change the deployment type by **unpublishing and publishing
 5. **Check:**
    - The homepage loads.
    - Google and email sign-in work. Update the Google redirect URIs if the address changed.
-   - A chat question gets an answer (logs: `Answered with claude-sonnet-5-5`).
+   - A chat question gets an answer (logs: `Answered with claude-haiku-5-5`, or a Sonnet model if it fell back).
    - The admin dashboard opens.
 6. **Over the next days:** search the logs for `database connection dropped`. Those lines are expected and harmless. Also search for `Uncaught exception`, which should never appear.

@@ -115,10 +115,11 @@ function asConfidence(value: unknown): "high" | "medium" | "low" {
   return value === "high" || value === "medium" || value === "low" ? value : "medium";
 }
 
-// Claude Sonnet 5.5 first; Claude Sonnet 5 (same price) as the fallback for when
-// Replit AI Integrations doesn't offer 5.5 yet, or 5.5 declines a request.
+// Claude Haiku 5.5 first (about a twentieth of Sonnet's price). The Sonnet models
+// are the fallback for when Replit AI Integrations doesn't offer Haiku 5.5, or it
+// declines a request. The "Answered with" log line shows which model replied.
 // Low effort suits chat: the model skips extended thinking on most questions.
-export const CHAT_MODELS = ["claude-sonnet-5-5", "claude-sonnet-5"] as const;
+export const CHAT_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5"] as const;
 const UNAVAILABLE_RETRY_MS = 60 * 60 * 1000;
 const unavailableUntil = new Map<string, number>();
 
