@@ -111,7 +111,7 @@ LIVE = {
                    cost_per_answer_measured=0.004, hire_threshold_subs=500, apple_payout_lag_days=20,
                    google_payout_lag_days=50, scholar_review_usd_month=250, team_premium_accounts=45,
                    startup_exemption_years=1, cit_rebate_ya2027=0.5, cit_rebate_cap_sgd_ya2027=40000,
-                   monthly_churn=0.05, storage_gib_now=60, spend_mult_push=3),
+                   monthly_churn=0.05, storage_gib_now=60, push_ad_budget_usd_month=4000, ad_budget_wave2_usd_month=2500),
     # every switch flipped, countries regrouped, later launch, credits on
     "switches": dict(launch_month="2027-04", price_at_market=False, price_covers_free_users=False,
                      aws_bedrock_credit_eligible=False, aws_credits_usd_scenario=900,
@@ -214,13 +214,47 @@ def test_founder_sheets_use_plain_english(wb_values):
                     assert not re.search(r"\b(hi|mid|low|floor|MAU|ARPU|LTV)\b|_[a-z]", c.value), (sheet, c.value)
 
 
-def test_marketing_plan_is_honest_about_ads(wb_values):
-    """Ads pay back only in some cases; the others say so instead of showing a budget."""
-    rows = {r[0].value: r for r in wb_values["Marketing plan"].iter_rows() if r[0].value}
+CPI_UP = {k: v * 1.15 for k, v in inputs_dict().items() if re.fullmatch(r"cpi_(android|ios)_..", k)}
+
+
+@pytest.mark.parametrize("changes", [{}, {"free_to_paid_conv": 0.05}, {"free_to_paid_conv": 0.05, **CPI_UP}],
+                         ids=["today", "conversion 5%", "conversion 5%, ads 15% dearer"])
+def test_ad_advice_agrees_with_the_numbers(book, tmp_path, changes):
+    """Every verdict on Marketing plan is the one the model acts on, also after the founder changes inputs."""
+    from build.recalc import evaluate, outputs_from
+    path = with_inputs(book, tmp_path / "copy.xlsx", changes)
+    cells = evaluate(path)
+    inp = inputs_dict() | changes
+    assert mismatches(outputs_from(path, cells), compute(inp)) == {}
+    text = lambda c, r: cells.get(("Marketing plan", f"{c}{r}"))
+    at = {text("A", r): r for r in range(40, 0, -1)}
     for case, label in (("haiku", "The plan: Claude Haiku"), ("mixed", "Mix of Haiku and Sonnet"),
-                        ("sonnet", "Today's AI model: Claude Sonnet")):
-        spend = sum(trace(inputs_dict(), case)["base"]["marketing"])
-        assert rows[label][1].value.startswith("No paid ads") == (spend == 0), label
+                        ("sonnet", "The earlier AI model: Claude Sonnet")):
+        n = sum(c["ad_pass"] for c in trace(inp, case)["countries"]["rows"])
+        assert text("B", at[label]).startswith(f"Yes, in {n} of" if n else "No paid ads"), label
+    plan = trace(inp, "haiku")
+    from build.inputs import COUNTRIES
+    for c in plan["countries"]["rows"]:
+        r = at[COUNTRIES[c["iso2"]]]
+        assert close([text("B", r), text("C", r)], [c["blended_cpi"], c["ad_limit"]])
+        near = c["ad_limit"] > 0 and c["blended_cpi"] <= inp["ad_test_max_ratio"] * c["ad_limit"]
+        want = "Not sold" if not c["wave"] else "Run ads" if c["ad_pass"] else "Not yet: test first" if near else "No"
+        assert text("D", r) == want and (text("E", r) == "no ads") == (not c["ad_pass"]), c["iso2"]
+
+
+def test_what_has_to_be_true_is_the_models_answer(wb, wb_values):
+    from build.xl_whatif import CONVERSIONS, INSTALLS
+    get = lambda n: named_cells(wb_values, n)[0][0].value
+    for i, conv in enumerate(CONVERSIONS):
+        for j, inst in enumerate(INSTALLS):
+            o = compute(inputs_dict() | {"free_to_paid_conv": conv, "organic_installs_month": inst})
+            assert close([get(f"what_{k}_{i}_{j}") for k in ("conv", "inst", "profit", "month")],
+                         [conv, inst, o["y1_profit_after_tax_base"], o["breakeven_month_base"]])
+    n = get("what_breakeven_installs")
+    profit = lambda x: compute(inputs_dict() | {"organic_installs_month": x})["y1_profit_after_tax_base"]
+    assert n % 100 == 0 and profit(n) >= 0 > profit(n - 100)
+    text = " ".join(str(c.value) for row in wb_values["Dashboard"].iter_rows() for c in row)
+    assert "They match the inputs" in text and f"about {n} free installs" in text
 
 
 def test_charts_load_and_carry_their_data(book):

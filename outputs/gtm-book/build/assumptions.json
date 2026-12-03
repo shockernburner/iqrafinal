@@ -762,7 +762,7 @@
   "source_url": "",
   "checked": "2026-12-03",
   "confidence": "low",
-  "note": "assumption: second wave goes live three months after the Ramadan launch"
+  "note": "assumption: second wave goes live three months after launch"
  },
  {
   "key": "wave3_start_month",
@@ -771,7 +771,7 @@
   "source_url": "",
   "checked": "2026-12-03",
   "confidence": "low",
-  "note": "assumption: third wave goes live six months after the Ramadan launch"
+  "note": "assumption: third wave goes live six months after launch"
  },
  {
   "key": "api_customers_by_m12",

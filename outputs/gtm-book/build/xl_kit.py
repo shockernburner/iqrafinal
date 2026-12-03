@@ -11,8 +11,10 @@ from build.model_ref import BANDS, N
 CASE = {  # prefix of the output names -> (sheet, plain name)
     "": ("P&L Haiku", "The plan: Claude Haiku"),
     "mixed_": ("P&L Mixed", "Mix of Haiku and Sonnet"),
-    "sonnet_": ("P&L Sonnet", "Today's AI model: Claude Sonnet"),
+    "sonnet_": ("P&L Sonnet", "The earlier AI model: Claude Sonnet"),
 }
+SHORT = {"": "Haiku (the plan)", "mixed_": "Mix", "sonnet_": "Sonnet (earlier)"}
+CONFIRM = "Confirm with your Singapore accountant"
 GROUP = {"hi": "Higher-income countries", "mid": "Middle-income countries", "low": "Lower-income countries"}
 TIER = {"plus": "Plus", "premium": "Premium"}
 

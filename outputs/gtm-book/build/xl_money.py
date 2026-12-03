@@ -1,18 +1,17 @@
 """Sheets: Money flow & tax, API, Scenarios, Scenario working."""
 from openpyxl.utils import get_column_letter as L
 
-from build.xl_kit import (CASE, MONTH, MUTED, NUM, NUM1, PCT, SGD, SGD0, USD, USD0, Grid, header, note, put, section,
+from build.xl_kit import (CASE, CONFIRM, MONTH, MUTED, NUM, NUM1, PCT, SGD, SGD0, SHORT, USD, USD0, Grid, header, note, put, section,
                           title, widths)
 
 ACCOUNTANT = "Confirm with your Singapore accountant. This is a planning estimate, not tax advice."
 LEVELS3 = [("lean", "Lean"), ("base", "Base"), ("push", "Push")]
-SHORT = {"": "Haiku (the plan)", "mixed_": "Mix", "sonnet_": "Sonnet (today)"}
 
 
 def rows_table(book, ws, r, rows, cols, fmt=USD):
     """rows = [(label, {col: formula} or function(col), format, bold, name function)]"""
     for label, f, rfmt, bold, name in rows:
-        put(ws, f"A{r}", label, bold=bold)
+        put(ws, f"A{r}", label, bold=bold, wrap=True)
         for c in cols:
             v = f(c)
             put(ws, f"{L(c)}{r}", None if v is None else "=" + v, rfmt or fmt, bold=bold, align="right")
@@ -56,7 +55,7 @@ def money_flow(book):
     labels = ["Customers pay in the app stores", "less VAT, which Apple and Google pay to governments", "less Apple and Google commission",
               "less refunds", "Apple and Google pay out", "less the bank's currency margin", "less the bank's fee for incoming transfers",
               "Lands in the Singapore bank account"]
-    r = rows_table(book, ws, r0, [(t, flow(i), USD if i != 99 else None, i in (0, 4, 7), None) for i, t in enumerate(labels)], range(2, 8))
+    r = rows_table(book, ws, r0, [(t, flow(i), USD, i in (0, 4, 7), None) for i, t in enumerate(labels)], range(2, 8))
     for c in range(2, 8, 2):
         ws_fmt = SGD
         for k in range(8):
@@ -291,7 +290,7 @@ def api_sheet(book):
     ws.freeze_panes = "B4"
 
 
-SCEN = [("haiku", "The plan: Replit and Claude Haiku", "plan"), ("replit_sonnet", "Today: Replit and Claude Sonnet", "today"),
+SCEN = [("haiku", "The plan: Replit and Claude Haiku", "plan"), ("replit_sonnet", "Earlier: Replit and Claude Sonnet", "today"),
         ("mixed", "Replit, mix of Haiku and Sonnet", "mixed"), ("aws_credits", "Amazon and Haiku, with credits", "aws_cr"),
         ("aws_nocredits", "Amazon and Haiku, no credits", "aws")]
 
@@ -353,42 +352,46 @@ def scenarios(book):
     header(ws, 5, ["", *[lab for _, lab, _ in SCEN]], 32)
     names = [n for n, *_ in SCEN]
     floor = {"replit_sonnet": "sonnet_floor_plus_m_hi", "mixed": "mixed_floor_plus_m_hi"}
-    w = "Scenario working"
+    w, pl = "Scenario working", CASE[""][0]
+    ads12 = f"SUMPRODUCT('{w}'!$D${book.rows[w, '', 'in12']}:$Q${book.rows[w, '', 'in12']}*'{pl}'!$D${book.rows[pl, 'base', 'ads']}:$Q${book.rows[pl, 'base', 'ads']})"
     rows = [
-        ("Total running cost in month 12", lambda c: f"INDEX('{w}'!$D${book.rows[w, '', SCEN[c - 2][2]]}:$Q${book.rows[w, '', SCEN[c - 2][2]]},MIN(14,launch_pos+11))", USD0, True, lambda c: f"scen_cost_m12_{names[c - 2]}"),
-        ("Total running cost, first 12 months", lambda c: f"scen_cost_y1_{names[c - 2]}", USD0, True, None),
-        ("Total running cost, first 12 months (SGD)", lambda c: f"scen_cost_y1_{names[c - 2]}*in_usd_sgd", SGD0, False, None),
-        ("Saved against staying on today's setup", lambda c: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{names[c - 2]}", USD0, False, None),
+        ("Total cost in month 12, fixed costs and ads included", lambda c: f"INDEX('{w}'!$D${book.rows[w, '', SCEN[c - 2][2]]}:$Q${book.rows[w, '', SCEN[c - 2][2]]},MIN(14,launch_pos+11))", USD0, True, lambda c: f"scen_cost_m12_{names[c - 2]}"),
+        ("Total cost, first 12 months", lambda c: f"scen_cost_y1_{names[c - 2]}", USD0, True, None),
+        ("Total cost, first 12 months (SGD)", lambda c: f"scen_cost_y1_{names[c - 2]}*in_usd_sgd", SGD0, False, None),
+        ("of which advertising", lambda c: ads12, USD0, False, None),
+        ("Total cost without advertising, first 12 months", lambda c: f"scen_cost_y1_{names[c - 2]}-{ads12}", USD0, True, None),
+        ("Extra cost if Sonnet served the same users", lambda c: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{names[c - 2]}", USD0, False, None),
         ("Lowest Plus price, higher-income countries", lambda c: floor.get(names[c - 2], "floor_plus_m_hi"), USD, False, None),
         ("First month that stays profitable", lambda c: month_or_never(f"scen_breakeven_{names[c - 2]}"), None, False, None),
         ("Month the Amazon credits run out", lambda c: month_or_never("aws_credits_runout_month") if names[c - 2] == "aws_credits" else None, None, False, None),
     ]
     r = rows_table(book, ws, 6, rows, range(2, 7))
     put(ws, f"A{r}", "What it takes", wrap=True)
-    for c, t in zip("BCDEF", ["IQRA's own Anthropic account (about a day of work). Scholars should review Haiku's answers before launch.",
-                              "Nothing: this is how IQRA runs today.",
+    for c, t in zip("BCDEF", ["The code already asks for Haiku first. After publishing, check the logs: if Replit does not offer it, IQRA needs its own Anthropic account (about a day). Scholars should review Haiku's answers before launch.",
+                              "Nothing: this is how IQRA ran before the switch to Haiku, and still the fallback.",
                               "The same as the plan, plus rules that send hard questions to Sonnet (about a week of work).",
                               "Move the app and database to Amazon (several weeks). Vantward already had credits for another product, so ask Amazon first.",
                               "The same move, without help from credits."]):
         put(ws, f"{c}{r}", t, color=MUTED, wrap=True)
-    ws.row_dimensions[r].height = 110
+    ws.row_dimensions[r].height = 150
     r += 1
-    note(ws, r, "The lowest price for Amazon assumes its Haiku price equals Anthropic's, as it does today. Work estimates are rough.", 6, 18)
+    note(ws, r, "Here every option serves the plan's users at the plan's prices. On the Dashboard each AI model has its own prices and countries, so its first profitable month can differ. "
+         "The lowest price for Amazon assumes its Haiku price equals Anthropic's, as it does today. Work estimates are rough.", 6)
     r += 2
-    section(ws, r, "How much to spend on advertising", 10)
+    section(ws, r, "How much to spend on advertising (14 months: two to prepare, then twelve on sale)", 10)
     r += 1
     header(ws, r, ["", *[f"{SHORT[p]}, {n}" for p in CASE for _, n in LEVELS3]], 32)
     key = [(p, lvl) for p in CASE for lvl, _ in LEVELS3]
     nm = lambda k: (lambda c: f"{key[c - 2][0]}{k}_{key[c - 2][1]}")
     ads = lambda c: f"'{CASE[key[c - 2][0]][0]}'!B{book.rows[CASE[key[c - 2][0]][0], key[c - 2][1], 'ads']}"
     r = rows_table(book, ws, r + 1, [
-        ("Advertising over the forecast", ads, USD0, False, None),
+        ("Advertising over the 14 months", ads, USD0, False, None),
         ("Cash needed", nm("peak_cash"), USD0, True, None),
         ("Cash needed (SGD)", lambda c: nm("peak_cash")(c) + "*in_usd_sgd", SGD0, False, None),
         ("First month that stays profitable", lambda c: month_or_never(nm("breakeven_month")(c)), None, False, None),
         ("Month all cash is paid back", lambda c: month_or_never(nm("cum_cash_positive_month")(c)), None, False, None),
-        ("Income", nm("y1_revenue"), USD0, False, None),
-        ("Profit after tax", nm("y1_profit_after_tax"), USD0, True, None),
-        ("Profit after tax (SGD)", lambda c: nm("y1_profit_after_tax")(c) + "*in_usd_sgd", SGD0, False, None)], range(2, 11))
-    note(ws, r, "Advertising is bought only where a new subscriber pays it back in time. Where nothing is spent, the three levels are the same.", 10, 18)
+        ("Income over the 14 months", nm("y1_revenue"), USD0, False, None),
+        (f"Profit after tax, 14 months. {CONFIRM}", nm("y1_profit_after_tax"), USD0, True, None),
+        (f"Profit after tax, 14 months (SGD). {CONFIRM}", lambda c: nm("y1_profit_after_tax")(c) + "*in_usd_sgd", SGD0, False, None)], range(2, 11))
+    note(ws, r, "Lean: no ads. Base: ads only where they pay back, plus a one-off test in month 3. Push: Base plus a fixed monthly ad budget from month 4 in the country closest to paying back, to show what forcing growth costs.", 10, 18)
     ws.freeze_panes = "B4"

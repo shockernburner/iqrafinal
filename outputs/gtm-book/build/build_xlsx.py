@@ -1,5 +1,7 @@
 """Build the GTM workbook:  .venv/bin/python -m build.build_xlsx   (from outputs/gtm-book)"""
 import re
+import shutil
+import tempfile
 from pathlib import Path
 
 from build.recalc import evaluate, store_values
@@ -33,11 +35,14 @@ def build_workbook(path: Path) -> None:
             for n in re.findall(r"\bin_\w+", c.value)}
     inputs_sheet(book, used)
     book.wb.calculation.fullCalcOnLoad = True
-    book.wb.save(path)
-    cells = evaluate(path)
-    fit_rows(book.wb, lambda sheet, c: cells.get((sheet, c.coordinate)))
-    book.wb.save(path)
-    store_values(path, cells)
+    with tempfile.TemporaryDirectory() as d:  # a failed build never replaces the good workbook
+        tmp = Path(d) / path.name
+        book.wb.save(tmp)
+        cells = evaluate(tmp)
+        fit_rows(book.wb, lambda sheet, c: cells.get((sheet, c.coordinate)))
+        book.wb.save(tmp)
+        store_values(tmp, cells)
+        shutil.move(tmp, path)
 
 
 if __name__ == "__main__":

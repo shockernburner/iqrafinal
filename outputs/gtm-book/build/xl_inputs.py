@@ -1,5 +1,4 @@
 """Sheets: Inputs, Sources & checks."""
-import math
 import re
 
 from openpyxl.worksheet.datavalidation import DataValidation
@@ -7,6 +6,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from build.inputs import GROUPS, RESEARCH_DIR, load_inputs
 from build.model_ref import MONTHS
 from build.research_schema import load_research
+from build.xl_whatif import whatif_table
 from build.xl_kit import MUTED, fill, header, note, put, section, title, widths
 
 KIND = {"sourced": "Researched", "assumption": "Assumption", "founder": "Your figure"}
@@ -30,18 +30,13 @@ def unit_text(unit):
 
 def number_format(value, unit):
     if isinstance(value, bool) or isinstance(value, str):
-        return "@" if isinstance(value, str) else "General"
+        return "@" if isinstance(value, str) and len(value) < 40 else "General"  # Excel shows #### for long Text cells
     if is_share(unit):
         return "0.0##%"
     money = '"S$"' if unit.startswith("SGD") and "per USD" not in unit else "$" if unit.lower().startswith("usd") else ""
     if money:
         return f"{money}#,##0.00" + ("####" if value and abs(value) < 0.1 else "##" if value and round(value, 2) != value else "")
     return "#,##0" if isinstance(value, int) and abs(value) >= 1000 else "General"
-
-
-def lines(text, width):
-    """Rough number of wrapped lines at Arial 10."""
-    return sum(max(1, math.ceil(len(p) * 1.12 / width)) for p in str(text).split("\n")) if text else 1
 
 
 def inputs_sheet(book, used: set):
@@ -74,8 +69,6 @@ def inputs_sheet(book, used: set):
             put(ws, f"F{r}", i.source, color=MUTED, wrap=True)
             put(ws, f"G{r}", i.checked, color=MUTED, wrap=True)
             put(ws, f"H{r}", f"in_{i.key}", color=MUTED, size=8, wrap=True)
-            n = max(lines(i.label, 56), lines(i.value, 44), lines(unit_text(i.unit), 30), lines(i.source, 66))
-            ws.row_dimensions[r].height = max(16, 13.5 * n + 3)
             book.name(f"in_{i.key}", ws, f"B{r}")
             kind = "months" if i.key == "launch_month" else "bands" if i.key.startswith("band_") else \
                 "flags" if isinstance(i.value, bool) else "fye" if i.key == "fye" else None
@@ -87,7 +80,7 @@ def inputs_sheet(book, used: set):
 CHECKS = [
     ("The country score weights add up to 100%", "ROUND(in_w_muslim_pop+in_w_smartphone+in_w_ppp+in_w_inv_cpi,4)=1"),
     ("The shares of free installs by country group add up to 100%", "ROUND(in_organic_weight_hi+in_organic_weight_mid+in_organic_weight_low,4)=1"),
-    ("The advertising channel shares add up to 100%", "ROUND(in_ad_share_meta+in_ad_share_google_app+in_ad_share_tiktok+in_ad_share_youtube+in_ad_share_apple_search,4)=1"),
+    *[(f"The advertising shares of wave {w} add up to 100%", "ROUND(" + "+".join(f"in_ad_share_{k}_w{w}" for k in ("meta", "google_app", "tiktok", "youtube", "apple_search")) + ",4)=1") for w in (1, 2, 3)],
     ("The free channel shares add up to 100%", "ROUND(in_free_share_store_search+in_free_share_scholars+in_free_share_short_video+in_free_share_referrals,4)=1"),
     ("Every country group has at least one country", "MIN(pop_total_hi,pop_total_mid,pop_total_low)>0"),
     ("The launch leaves 12 months in the forecast window", "launch_pos<=3"),
@@ -106,12 +99,11 @@ def sources_sheet(book):
     for label, test in CHECKS:
         r += 1
         put(ws, f"A{r}", label, wrap=True)
-        ws.row_dimensions[r].height = 28 if len(label) > 52 else 16
         put(ws, f"B{r}", f'=IF({test},"OK","Check this")', bold=True)
     put(ws, f"A{r + 1}", "Checks that need a look", bold=True)
     put(ws, f"B{r + 1}", f'=SUMPRODUCT((B{first}:B{r}<>"OK")*1)', "0", bold=True, align="left")
     book.name("checks_open", ws, f"B{r + 1}")
-    r += 3
+    r = whatif_table(book, ws, r + 3) + 2
     section(ws, r, "Check log (filled in during the final review)", 7)
     r += 1
     header(ws, r, ["Check", "Result", "Date", "Notes"], 18)
@@ -134,9 +126,7 @@ def sources_sheet(book):
             v = "; ".join(f"{k.replace('_', ' ')}: {x}" for k, x in v.items())
         vals = [labels.get(key, "Yearly company filing costs (SGD)"), v, unit_text(rec["unit"]), rec["source_url"],
                 rec["checked"], rec["confidence"], rec["note"]]
-        for c, val, w in zip("ABCDEFG", vals, (56, 34, 24, 60, 13, 12, 70)):
+        for c, val in zip("ABCDEFG", vals):
             fmt = number_format(v, rec["unit"]) if c == "B" else None
             put(ws, f"{c}{r}", val, fmt, wrap=True, align="left", color=MUTED if c in "CEFG" else "FF191919")
-        ws.row_dimensions[r].height = min(405, max(16, 13.5 * max(
-            lines(x, w) for x, w in zip(vals, (56, 34, 24, 60, 13, 12, 70))) + 3))
     ws.freeze_panes = "B4"

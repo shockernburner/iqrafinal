@@ -56,7 +56,7 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'incorporation': ('Vantward incorporation month', 'Tax'),
  'gst_registered': ('Registered for Singapore GST', 'Tax'),
  'aws_credits_usd_scenario': ('AWS credits scenario', 'Hosting'),
- 'launch_month': ('Launch month (Ramadan launch = M1)', 'Traffic'),
+ 'launch_month': ('Launch month (M1)', 'Traffic'),
  'fye': ('Financial year end', 'Tax'),
  'ad_test_budget_usd': ('One-off budget to test ads, month 3', 'Marketing'),
  'push_ad_budget_usd_month': ('Push spending: ad budget per month from month 4', 'Marketing'),

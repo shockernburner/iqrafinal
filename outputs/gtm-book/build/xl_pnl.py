@@ -1,19 +1,18 @@
 """Sheets: one monthly profit-and-loss forecast per AI case, each with Base, Lean and Push spending."""
 from build.model_ref import BANDS, N
-from build.xl_kit import CASE, GROUP, MONTH, NUM, PCT, SGD0, USD, Grid, by_band, header, title, widths
+from build.xl_kit import CASE, CONFIRM, GROUP, MONTH, NUM, PCT, SGD0, SHORT, Grid, by_band, header, title, widths
 from openpyxl.utils import get_column_letter as L
 
-LEVEL = {"base": ("Base spending", "1"), "lean": ("Lean spending (less advertising)", "in_spend_mult_lean"),
-         "push": ("Push spending (more advertising)", "in_spend_mult_push")}
+LEVEL = {"base": "Base spending (ads only where they pay back)", "lean": "Lean spending (no ads)",
+         "push": "Push spending (extra ads, even where they do not pay back)"}
 SERIES = ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]
 
 
 def pnl(book, p):
-    sheet, nm = CASE[p]
+    sheet, _ = CASE[p]
     ws = book[sheet]
-    title(ws, f"Profit and loss by month: {nm}", "US dollars. M1 is the launch month; the two months before it are preparation. "
-          "Yearly plans count as income over their 12 months, but the cash arrives at sale. If no advertising pays back, "
-          "Lean, Base and Push are the same.", 12, 30)
+    title(ws, f"Profit and loss by month, {SHORT[p]}", "US dollars. M1 is the launch month; the two months before it are preparation. "
+          "Yearly plans count as income over their 12 months, but the cash arrives at sale.", 12, 30)
     widths(ws, 60, 14, 2, *[10.5] * N)
     header(ws, 3, ["", "Total or result", "", *[None] * N], 18)
     header(ws, 4, ["Month number", "", "", *[None] * N], 18)
@@ -27,14 +26,14 @@ def pnl(book, p):
     g.heading("Calendar")
     g.row("pos", "Position in the 14-month window", "[pos-1]+1", fmt=NUM)
     g.row("m", "Month number (M1 = launch)", "INDEX(month_no,[pos])", fmt=MONTH)
-    for lvl, (label, mult) in LEVEL.items():
-        _level(g, p, lvl, label, mult)
+    for lvl, label in LEVEL.items():
+        _level(g, p, lvl, label)
     _markets(g, p)
     g.write()
     book.rows |= {(sheet, *k): r for k, r in g.at.items()}
 
 
-def _level(g, p, lvl, label, mult):
+def _level(g, p, lvl, label):
     out = lambda name: f"{p}{name}_{lvl}"
     series = lambda k: [f"{p}series_{k}_base"] if lvl == "base" else []
     ps, web = f"{p}premium_share_{{b}}", "in_web_share_of_subs"
@@ -48,8 +47,8 @@ def _level(g, p, lvl, label, mult):
     g.row("r_back", "Month all cash is paid back (0 = not within 12 months)", total="IF(MIN([cash_first$])=99,0,MIN([cash_first$]))", total_name=out("cum_cash_positive_month"), fmt="0")
     g.row("r_rev", "Income over the 14 months", total="SUM([revenue$])", total_name=out("y1_revenue"))
     g.row("r_pre", "Profit before tax", total="SUM([profit$])", total_name=out("y1_profit_pre_tax"))
-    g.row("r_tax", "Singapore company tax (see Money flow & tax)", total=f"{p}tax_total_{lvl}", total_name=out("y1_tax"))
-    g.row("r_net", "Profit after tax", total="[r_pre]-[r_tax]", total_name=out("y1_profit_after_tax"), bold=True)
+    g.row("r_tax", f"Company tax. {CONFIRM}", total=f"{p}tax_total_{lvl}", total_name=out("y1_tax"))
+    g.row("r_net", f"Profit after tax. {CONFIRM}", total="[r_pre]-[r_tax]", total_name=out("y1_profit_after_tax"), bold=True)
     g.row("r_net_sgd", "Profit after tax, Singapore dollars", total="[r_net]*in_usd_sgd", fmt=SGD0)
 
     g.heading(f"{label}: users")
@@ -90,7 +89,7 @@ def _level(g, p, lvl, label, mult):
         ("payout", "Currency and bank fees on store payouts", f"in_sg_bank_fx_spread_pct*([apple]+[google])+in_sg_bank_inward_tt_fee_sgd{sgd}*(IF([apple]>0,1,0)+IF([google]>0,1,0))"),
         ("people", "Paid scholar review and founder salary", "in_scholar_review_usd_month+in_founder_salary_usd_month"),
         ("hire", "Bangladesh hire, with transfer fees", f"[hired]*(in_bd_hire_salary_usd_month+in_sg_to_bd_swift_fee_sgd{sgd}+in_sg_to_bd_swift_agent_fee_usd)"),
-        ("ads", "Advertising", "SUM([spend:])"),
+        ("ads", "Advertising", "SUM([spend:])+[adtest]"),
         ("oneoff", "Store accounts and legal set-up", "IF([pos]=1,in_apple_dev_usd_year+in_google_play_usd_once+in_legal_setup_usd,0)+IF([pos]=13,in_apple_dev_usd_year,0)"),
     ]
     for k, lab, f in costs:
@@ -111,9 +110,12 @@ def _level(g, p, lvl, label, mult):
 
     g.heading(f"{label}: working by country group")
     for b in BANDS:
-        g.row(f"spend.{b}", f"Ad spend, {GROUP[b].lower()}", f"IF(AND([pop.{b}]>0,[cpi.{b}]<=[maxcpi.{b}]),in_mkt_base_spend_usd_month_{b}*{mult},0)", tot(f"spend.{b}"))
+        g.row(f"spend.{b}", f"Ad spend, {GROUP[b].lower()}", _ads(lvl, b, "adspend", "in_push_ad_budget_usd_month"), tot(f"spend.{b}"))
     for b in BANDS:
-        g.row(f"installs.{b}", f"Installs, {GROUP[b].lower()}", f"IF([spend.{b}]>0,[spend.{b}]/[cpi.{b}],0)+[organic.{b}]", tot(f"installs.{b}"), NUM)
+        g.row(f"paid.{b}", f"Installs from ads, {GROUP[b].lower()}", _ads(lvl, b, "adinst", "in_push_ad_budget_usd_month/INDEX(ctry_cpi,MAX(1,[best]))"), tot(f"paid.{b}"), NUM)
+    g.row("adtest", "One-off ad test", "0" if lvl == "lean" else "IF(AND([m]=3,[best]>0),in_ad_test_budget_usd,0)", tot("adtest"))
+    for b in BANDS:
+        g.row(f"installs.{b}", f"Installs, {GROUP[b].lower()}", f"[paid.{b}]+[organic.{b}]", tot(f"installs.{b}"), NUM)
     for b in BANDS:
         g.row(f"mon.{b}", f"Monthly-plan subscribers, {GROUP[b].lower()}", f"[mon.{b}-1]*(1-in_monthly_plan_churn)+[installs.{b}]*conv_{b}*(1-in_annual_share_of_subs)", fmt="#,##0.0")
     for b in BANDS:
@@ -131,21 +133,30 @@ def _level(g, p, lvl, label, mult):
         g.row(f"{k}_first", "Month number if none are left (99 = some left)", f"IF(AND([{k}_bad]=0,[m]>=1,[m]<=12),[m],99)", fmt="0")
 
 
+def _ads(lvl, b, row, push):
+    """Ad spend or ad installs of one country group: countries that pay back, plus Push's extra country from M4."""
+    if lvl == "lean":
+        return "0"
+    extra = f'+IF(AND([m]>=4,[best]>0),IF(INDEX(ctry_band,MAX(1,[best]))="{b}",{push},0),0)' if lvl == "push" else ""
+    return f"[{row}.{b}]{extra}"
+
+
 def _markets(g, p):
-    """Which countries are live each month, and what advertising may cost there (same for all spend levels)."""
-    g.heading("Live countries and the advertising limit (all spending levels)", "")
-    live = f'(ctry_band="{{b}}")*({p}ctry_wave>0)*([m]>={p}ctry_live)*ctry_pop'
+    """Which countries are live each month and where ads run (same for all spend levels)."""
+    g.heading("Live countries and advertising (all spending levels)", "")
+    on = f'(ctry_band="{{b}}")*({p}ctry_wave>0)*([m]>={p}ctry_live)'
+    live = f"{on}*ctry_pop"
     avg = lambda arr: f"IF([pop.{{b}}]>0,SUMPRODUCT({live}*{arr})/[pop.{{b}}],0)"
-    net = f"{p}price_{{t}}_m_{{b}}/(1+[vat.{{b}}])*(1-fee_price)-{p}full_cost_{{t}}_{{b}}"
-    ps = f"{p}premium_share_{{b}}"
     rows = [
         ("pop", "Muslim population live (millions)", f"SUMPRODUCT({live})", "#,##0.0"),
         ("vat", "VAT", avg("ctry_vat"), PCT),
-        ("cpi", "Cost per install from ads", avg("ctry_cpi"), USD),
         ("ios", "iPhone share", avg("ctry_ios"), PCT),
-        ("maxcpi", "Most an install may cost to pay back in time", f"conv_{{b}}*((1-{ps})*({net.replace('{t}', 'plus')})+{ps}*({net.replace('{t}', 'premium')}))*payback_factor", USD),
+        ("adspend", "Ad spend where ads pay back", f"SUMPRODUCT({on}*{p}ad_spend)", "$#,##0"),
+        ("adinst", "Installs from those ads", f"SUMPRODUCT({on}*{p}ad_installs)", NUM),
         ("organic", "Free installs", "IF(pop_total_{b}>0,in_organic_installs_month*in_organic_weight_{b}*[pop.{b}]/pop_total_{b},0)", NUM),
     ]
     for k, lab, f, fmt in rows:
         for b in BANDS:
             g.row(f"{k}.{b}", f"{lab}, {GROUP[b].split()[0].lower()}", f.replace("{b}", b), fmt=fmt)
+    top = f"SUMPRODUCT(MAX(({p}ctry_wave>0)*([m]>={p}ctry_live)*(100-{p}ad_order)))"
+    g.row("best", "Live country closest to paying back (position on Countries)", f"IF({top}=0,0,MATCH(100-{top},{p}ad_order,0))", fmt="0")

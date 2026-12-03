@@ -5,7 +5,7 @@ from openpyxl.utils import get_column_letter as L
 
 from build.inputs import COUNTRIES, inputs_dict
 from build.model_ref import BANDS, ISO, MONTHS, N, TIERS
-from build.xl_kit import (CASE, GROUP, MONTH, MUTED, NUM, NUM1, NUM3, PCT, TIER, USD, USD0, USD4, header, note,
+from build.xl_kit import (CASE, GROUP, MONTH, MUTED, NUM, NUM1, NUM3, PCT, SHORT, TIER, USD, USD0, USD4, header, note,
                           put, section, title, widths)
 
 NAMES3 = [n for _, n in CASE.values()]
@@ -25,7 +25,7 @@ def unit_costs(book):
         ("Re-used (cached) input tokens per answer", "tok_cached", "in_tokens_cached_per_answer*in_tokenizer_factor_5x", NUM, "Fixed instructions, read at a much lower price"),
         ("Output tokens per answer", "tok_out", "in_tokens_out_per_answer*in_tokenizer_factor_5x+in_tokens_thinking_per_answer", NUM, "The answer plus the model's short thinking"),
         ("Keyword search for non-English questions", "keyword_cost", "in_non_english_share*in_keyword_call_cost", "$0.000000", "Average over all answers"),
-        ("Claude Sonnet (today), measured on IQRA", "cost_answer_base", "in_cost_per_answer_measured", USD4, "From IQRA's own usage logs"),
+        ("Claude Sonnet (earlier), measured on IQRA", "cost_answer_base", "in_cost_per_answer_measured", USD4, "From IQRA's own usage logs"),
         ("Claude Sonnet, worked out from token prices", "cost_answer_sonnet55", tokens.format(i="in_anthropic_sonnet55_in", c="in_anthropic_sonnet55_cache_read", o="in_anthropic_sonnet55_out"), USD4, "A check on the measured cost; not used in the forecasts"),
         ("Claude Haiku", "cost_answer_haiku55", tokens.format(i="in_anthropic_haiku55_in", c="in_anthropic_haiku55_cache_read", o="in_anthropic_haiku55_out"), USD4, "The plan. Worked out from list prices: nothing has been measured on Haiku yet"),
         ("Mix of Haiku and Sonnet", "cost_answer_mixed", "in_haiku_share_mixed*cost_answer_haiku55+(1-in_haiku_share_mixed)*cost_answer_base", USD4, "Haiku for everyday questions, Sonnet for hard ones"),
@@ -148,7 +148,7 @@ def pricing(book):
 
     for p, (_, nm) in CASE.items():
         r += 2
-        section(ws, r, f"{nm}: how the price is worked out", 7)
+        section(ws, r, f"How the price is worked out, {SHORT[p]}", 7)
         r0 = r
         net = "{price}/(1+vat_band_{b})*(1-fee_price)"
         rows = [
@@ -165,6 +165,8 @@ def pricing(book):
             ("Profit margin, monthly plan", "margin_{t}_m", "1-{c}%d/(%s)" % (r0 + 3, net.replace("{price}", "{c}%d" % (r0 + 8))), PCT),
             ("Profit margin, yearly plan", "margin_{t}_y", "1-12*{c}%d/(%s)" % (r0 + 3, net.replace("{price}", "{c}%d" % (r0 + 9))), PCT),
             ("Share of subscribers who take Premium", "premium_share", "in_premium_share_of_subs*{c}%d" % (r0 + 6), PCT),
+            ("Average monthly price, Plus and Premium", "avg_price", "(1-{p}premium_share_{b})*{p}price_plus_m_{b}+{p}premium_share_{b}*{p}price_premium_m_{b}", USD),
+            ("Average full cost, Plus and Premium", "avg_cost", "(1-{p}premium_share_{b})*{p}full_cost_plus_{b}+{p}premium_share_{b}*{p}full_cost_premium_{b}", USD),
         ]
         for label, name, f, fmt in rows:
             r += 1
@@ -175,7 +177,7 @@ def pricing(book):
                 if name == "{sell}":
                     ok = f"{c}{r0 + 4}<={c}{r0 + 5}"
                     form = f"IF({ok},1,0)" if t == "plus" else f"IF(AND({p}sellable_{b}=1,{ok}),1,0)"
-                if name == "premium_share" and t == "plus":
+                if (name, t) in (("premium_share", "plus"), ("avg_price", "premium"), ("avg_cost", "premium")):
                     put(ws, f"{c}{r}", None)
                     continue
                 form = form.replace("{p}", p).replace("{t}", t).replace("{b}", b).replace("{c}", c)
@@ -186,7 +188,7 @@ def pricing(book):
                     pass
                 else:
                     book.name(f"{p}{name.replace('{t}', t)}_{b}", ws, f"{c}{r}")
-        ws.conditional_formatting.add(f"B{r0 + 7}:G{r0 + 13}", FormulaRule(formula=[f"B${r0 + 6}=0"], font=Font(color="FFA6A6A6")))
+        ws.conditional_formatting.add(f"B{r0 + 7}:G{r0 + 15}", FormulaRule(formula=[f"B${r0 + 6}=0"], font=Font(color="FFA6A6A6")))
     ws.freeze_panes = "B5"
 
 
@@ -196,7 +198,7 @@ def countries(book):
           "The weights are on Inputs. A country launches only if IQRA can sell there at a profit.", 9, 30)
     widths(ws, 24, 16, 18, 18, 18, 18, 18, 18, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15)
     header(ws, 4, ["Country", "Rank", "Price group", "Score (0 to 1)", "Muslim population (millions)",
-                   "Cost per install from ads", *[f"Launch: {n}" for n in NAMES3]], 46)
+                   "Cost per install from ads", *[f"Launch, {SHORT[p]}" for p in CASE]], 46)
     base = 24  # header row of the working table
     first, last = base + 1, base + len(ISO)
     cols = ["Country", "Country code", "Price group code", "Score", "Rank", "Launch wave, Haiku plan", "Goes live in month, Haiku plan",
@@ -246,4 +248,37 @@ def countries(book):
     book.name("country_scores", ws, f"B{first}:G{last}")
     note(ws, 21, "Wave 1 goes live at launch (M1); the later waves start in the months shown. "
          "The cost per install is an estimate that could be off by half either way.", 9, 18)
+    r = last + 2
+    for p in CASE:
+        r = _ad_check(book, ws, r, p, first, last) + 2
     ws.freeze_panes = "B5"
+
+
+def _ad_check(book, ws, r, p, first, last):
+    """Do ads pay back in this country? Each country's own install cost, VAT and store mix."""
+    section(ws, r, f"Do ads pay back? {SHORT[p]}", 14)
+    r += 1
+    header(ws, r, ["Country", "Launch wave", "An install from ads costs", "It may cost at most", "Verdict", "Pays back? (1 = yes)",
+                   "Installs from ads a month", "Ad spend a month", "Order, best first", "Limit divided by cost",
+                   "Average price there", "Average full cost there", "Installs that subscribe", "Fees taken from the price"], 46)
+    top, end = r + 1, r + len(ISO)
+    pick = lambda n, c: f'IF({c}="hi",{n}_hi,IF({c}="mid",{n}_mid,{n}_low))'
+    rng = lambda c: f"${c}${top}:${c}${end}"
+    for i in range(len(ISO)):
+        r, src = top + i, first + i
+        wave = f"IF(B{r}=1,in_ad_budget_wave1_usd_month,IF(B{r}=2,in_ad_budget_wave2_usd_month,in_ad_budget_wave3_usd_month))"
+        tie = f"+SUMPRODUCT((J${top}:J{r - 1}=J{r})*1)" if i else ""
+        fs = [("A", f"A{src}", None), ("B", f"INDEX({p}ctry_wave,{src - first + 1})", "0"), ("C", f"R{src}", USD),
+              ("D", f"M{r}*(K{r}/(1+S{src})*(1-N{r})-L{r})*payback_factor", USD),
+              ("E", f'IF(B{r}=0,"Not sold",IF(F{r}=1,"Run ads",IF(AND(D{r}>0,C{r}<=in_ad_test_max_ratio*D{r}),"Not yet: test first","No")))', None),
+              ("F", f"IF(AND(B{r}>0,C{r}<=D{r}),1,0)", "0"),
+              ("G", f"IF(F{r}=1,{wave}*L{src}/SUMPRODUCT({rng('F')}*({rng('B')}=B{r})*ctry_pop*ctry_cpi),0)", NUM),
+              ("H", f"G{r}*C{r}", USD0), ("I", f"1+SUMPRODUCT(({rng('J')}>J{r})*1){tie}", "0"), ("J", f"D{r}/C{r}", "0.00"),
+              ("K", pick(f"{p}avg_price", f"C{src}"), USD), ("L", pick(f"{p}avg_cost", f"C{src}"), USD),
+              ("M", pick("conv", f"C{src}"), PCT),
+              ("N", f"1-(1-in_refund_rate)*((1-O{src}*in_apple_fee_small_business-(1-O{src})*in_google_fee_subscription)*(1-in_sg_bank_fx_spread_pct)-in_revenuecat_fee_pct)", PCT)]
+        for c, f, fmt in fs:
+            put(ws, f"{c}{r}", "=" + f, fmt, align="center" if c in "BEFI" else None)
+    for n, c in {"ad_limit": "D", "ad_verdict": "E", "ad_pass": "F", "ad_installs": "G", "ad_spend": "H", "ad_order": "I"}.items():
+        book.name(p + n, ws, f"{c}{top}:{c}{end}")
+    return end

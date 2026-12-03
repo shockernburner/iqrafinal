@@ -9,7 +9,7 @@ from openpyxl.drawing.text import CharacterProperties, Font as DFont, Paragraph,
 from openpyxl.utils import get_column_letter as L
 
 from build.model_ref import BANDS, ISO, N, TIERS
-from build.xl_kit import (CASE, GROUP, MUTED, NUM, PCT, SGD, SGD0, TIER, USD, USD0, header, note, put, section,
+from build.xl_kit import (CASE, CONFIRM, GROUP, MUTED, NUM, PCT, SGD, SGD0, TIER, USD, USD0, header, note, put, section,
                           title, widths)
 from build.xl_money import month_or_never
 
@@ -85,15 +85,18 @@ def dashboard(book):
         ws.cell(4, c).value = CASE[p][1]
     rows = [
         ("Where IQRA can sell", sold_where, None, None),
-        ("Cash needed until sales cover the costs", lambda p: f"{p}peak_cash_base", USD0, SGD0),
+        ("Cash needed (lowest point in the 14 months)", lambda p: f"{p}peak_cash_base", USD0, SGD0),
         ("First month that stays profitable", lambda p: month_or_never(f"{p}breakeven_month_base"), None, None),
         ("Month all the cash is paid back", lambda p: month_or_never(f"{p}cum_cash_positive_month_base"), None, None),
-        ("Year-1 profit after tax (with preparation months)", lambda p: f"{p}y1_profit_after_tax_base", USD0, SGD0),
+        ("Income over the 14 months", lambda p: f"{p}y1_revenue_base", USD0, SGD0),
+        ("Advertising over the 14 months", lambda p: f"'{CASE[p][0]}'!B{book.rows[CASE[p][0], 'base', 'ads']}", USD0, SGD0),
+        (f"Profit after tax over the 14 months. {CONFIRM}", lambda p: f"{p}y1_profit_after_tax_base", USD0, SGD0),
+        ("Extra cost if Sonnet served the same users as the plan, first 12 months", lambda p: f"scen_cost_y1_replit_sonnet-scen_cost_y1_{SCENARIO[p]}", USD0, SGD0),
     ]
     r = 4
     for label, f, fmt, sgd in rows:
         r += 1
-        put(ws, f"A{r}", label, bold=True)
+        put(ws, f"A{r}", label, bold=True, wrap=True)
         for c, p in cols:
             put(ws, f"{L(c)}{r}", "=" + f(p), fmt, bold=True, align="center")
             if sgd:
@@ -118,7 +121,7 @@ def dashboard(book):
     put(ws, f"A{r}", "Input checks")
     put(ws, f"B{r}", '=IF(checks_open=0,"All fine",checks_open&" to look at: see Sources & checks")', bold=True)
 
-    r += 2
+    r = _what_has_to_be_true(ws, r + 2) + 2
     section(ws, r, "Where one Plus subscriber's monthly payment goes (the plan, higher-income countries)", 7)
     r += 1
     header(ws, r, ["", "USD", "SGD", "Share"], 18)
@@ -131,6 +134,9 @@ def dashboard(book):
         put(ws, f"B{r}", "=" + WF[n], USD, bold=bold)
         put(ws, f"C{r}", f"=B{r}*in_usd_sgd", SGD)
         put(ws, f"D{r}", f"=B{r}/B{top}", PCT)
+        if n in ("wf_tax", "wf_profit"):
+            ws.merge_cells(f"E{r}:G{r}")
+            put(ws, f"E{r}", CONFIRM, color=MUTED)
         book.name(n, ws, f"B{r}")
     note(ws, r + 1, "Before fixed costs such as hosting, accounting and advertising.", 4, 18)
 
@@ -151,6 +157,32 @@ def dashboard(book):
     ws.freeze_panes = "B5"
 
 
+def _what_has_to_be_true(ws, r):
+    """Links to the snapshot on Sources & checks (Ruling 31), and says when the inputs have moved on."""
+    section(ws, r, "What has to be true (the plan): how many people install IQRA, and how many of them subscribe", 7)
+    header(ws, r + 1, ["", *[None] * 6], 18)
+    header(ws, r + 2, ["Free installs a month", *["Profit after tax, 14 months", "First month that stays profitable"] * 3], 46)
+    for i in range(3):
+        c = 2 + 2 * i
+        ws.merge_cells(start_row=r + 1, start_column=c, end_row=r + 1, end_column=c + 1)
+        ws.cell(r + 1, c).value = f'=ROUND(what_conv_{i}_0*100,1)&"% of installs subscribe"'
+    r += 2
+    for j in range(3):
+        r += 1
+        put(ws, f"A{r}", f"=what_inst_0_{j}", NUM, bold=True, align="left")
+        for i in range(3):
+            put(ws, f"{L(2 + 2 * i)}{r}", f"=what_profit_{i}_{j}", USD0, bold=True, align="center")
+            put(ws, f"{L(3 + 2 * i)}{r}", f'=IF(what_month_{i}_{j}=0,"not in year 1","Month "&what_month_{i}_{j})', align="center")
+    r += 1
+    note(ws, r, '=IF(what_breakeven_installs=0,"No number of free installs tried brings the 14 months to zero.","With "&ROUND(what_conv_0_0*100,1)&"% subscribing, '
+         'IQRA needs about "&what_breakeven_installs&" free installs a month for the 14 months to break even after tax.")', 7, bold=True)
+    r += 1
+    note(ws, r, '="Snapshot of "&what_date&": these figures do not follow the yellow cells. "&IF(MAX(what_profit_0_0-y1_profit_after_tax_base,y1_profit_after_tax_base-what_profit_0_0)<1,'
+         f'"They match the inputs now in the workbook. ","THE INPUTS HAVE CHANGED SINCE, so this table is out of date. ")&"Where ads pay back they are bought, and that money goes out before it comes back, so profit can dip. {CONFIRM}."', 7)
+    return r
+
+
+SCENARIO = {"": "haiku", "mixed_": "mixed", "sonnet_": "replit_sonnet"}
 _EX = "price_plus_m_hi/(1+vat_band_hi)"
 _PRE = f"({_EX}*(1-fee_price)-full_cost_plus_hi)"
 WF = {"wf_gross": "price_plus_m_hi", "wf_vat": f"price_plus_m_hi-{_EX}", "wf_store_fee": f"{_EX}*fee_store",
@@ -160,11 +192,11 @@ WF = {"wf_gross": "price_plus_m_hi", "wf_vat": f"price_plus_m_hi-{_EX}", "wf_sto
 
 def marketing(book):
     ws = book["Marketing plan"]
-    title(ws, "Marketing plan", "Launch at Ramadan, lead with free channels, and buy ads only where a new subscriber pays the ad back in time.", 6)
+    title(ws, "Marketing plan", '="Launch in "&INDEX(month_name,launch_pos)&", lead with free channels, and buy ads only where a new subscriber pays the ad back in time."', 6)
     widths(ws, 44, 24, 24, 24, 24, 62)
     sheet = CASE[""][0]
     cell = lambda k, lvl="base", s=sheet: f"INDEX('{s}'!$D${book.rows.get((s, lvl, k)) or book.rows[s, '', k]}:$Q${book.rows.get((s, lvl, k)) or book.rows[s, '', k]},MIN(14,launch_pos+11))"
-    ads = {p: f"'{CASE[p][0]}'!B{book.rows[CASE[p][0], 'base', 'ads']}" for p in CASE}
+    month = lambda live: f'IF(launch_pos+{live}-1>14,"after the forecast",INDEX(month_name,MIN(14,launch_pos+{live}-1)))'
 
     r = 4
     section(ws, r, "Should IQRA buy ads?", 6)
@@ -172,29 +204,56 @@ def marketing(book):
         r += 1
         put(ws, f"A{r}", CASE[p][1], bold=True)
         ws.merge_cells(start_row=r, start_column=2, end_row=r, end_column=6)
-        put(ws, f"B{r}", f'=IF({ads[p]}=0,"No paid ads: in no country group does a new subscriber pay the ad back within "&in_payback_months_target&" months. Use the free channels below.",'
-            f'"Yes, but only where the table below says so. Everywhere else, use the free channels.")', wrap=True)
+        first = f"(99-SUMPRODUCT(MAX({p}ad_pass*(99-{p}ctry_live))))"
+        put(ws, f"B{r}", f'=IF(SUM({p}ctry_wave)=0,"No paid ads: with this AI model IQRA cannot be sold anywhere at a price people would pay.",'
+            f'IF(SUM({p}ad_pass)=0,"No paid ads yet: in no country does a new subscriber pay the ad back within "&in_payback_months_target&" months. Use the free channels and the one-off test of $"&in_ad_test_budget_usd&".",'
+            f'"Yes, in "&SUM({p}ad_pass)&" of {len(ISO)} countries. First ads: "&{month(first)}&". Everywhere else, use the free channels."))', wrap=True)
     r += 2
-    header(ws, r, ["The plan, month 12, Base spending", "An install from ads costs", "It may cost at most", "Buy ads?", "Ad budget per month", "Why"])
-    for b in BANDS:
+    header(ws, r, ["The plan, country by country (best first)", "An install from ads costs", "It may cost at most", "Verdict", "Ads run", "Why"])
+    for i in range(len(ISO)):
         r += 1
-        put(ws, f"A{r}", GROUP[b])
-        put(ws, f"B{r}", "=" + cell(f"cpi.{b}", ""), USD, align="center")
-        put(ws, f"C{r}", "=" + cell(f"maxcpi.{b}", ""), USD, align="center")
-        put(ws, f"D{r}", f'=IF(E{r}>0,"Yes","No paid ads")', bold=True, align="center")
-        put(ws, f"E{r}", "=" + cell(f"spend.{b}"), USD0, align="center")
-        put(ws, f"F{r}", f'=IF(sellable_{b}=0,"Not sold there",IF(E{r}>0,"Pays back in time, with only "&ROUND((C{r}/B{r}-1)*100,0)&"% to spare","Ads cost more than a new subscriber brings in"))', color=MUTED)
+        pos = f"MATCH(Countries!B{5 + i},ctry_rank,0)"
+        put(ws, f"A{r}", f"=Countries!A{5 + i}", bold=True)
+        put(ws, f"B{r}", f"=INDEX(ctry_cpi,{pos})", USD, align="center")
+        put(ws, f"C{r}", f"=INDEX(ad_limit,{pos})", USD, align="center")
+        put(ws, f"D{r}", f"=INDEX(ad_verdict,{pos})", bold=True, align="center")
+        put(ws, f"E{r}", f'=IF(D{r}="Run ads",{month(f"INDEX(ctry_live,{pos})")}&" to "&INDEX(month_name,14),"no ads")', align="center")
+        put(ws, f"F{r}", f'=IF(D{r}="Not sold","Not sold there",IF(D{r}="Run ads","Pays back in time, with "&ROUND((C{r}/B{r}-1)*100,0)&"% to spare",'
+            f'IF(C{r}>0,"An install would have to cost "&ROUNDUP((1-C{r}/B{r})*100,0)&"% less","A new subscriber there earns too little to pay for ads")))', color=MUTED)
     r += 1
-    note(ws, r, "Ad prices by country are estimates that could be off by half, so a thin margin can vanish. Start with a small test and stop if an install costs more than the limit.", 6, 18)
+    note(ws, r, "Ad prices by country are estimates that could be off by half. Start with a small test, and stop when an install costs more than the limit. \"Run ads\" lasts to the end of the forecast.", 6)
+
+    r += 2
+    section(ws, r, "Ad budget and channels for each launch wave (change them on Inputs)", 6)
+    r += 1
+    header(ws, r, ["", "Wave 1", "Wave 2", "Wave 3", "One-off test, month 3", "Use it for"], 18)
+    live = {1: "1", 2: "in_wave2_start_month", 3: "in_wave3_start_month"}
+    test = f"'{sheet}'!B{book.rows[sheet, 'base', 'adtest']}"
+    for lab, f, e, fmt, how in [
+        ("Goes live", lambda w: month(live[w]), None, None, None),
+        ("Monthly budget where ads pay back", lambda w: f"in_ad_budget_wave{w}_usd_month", "in_ad_test_budget_usd", USD0, "The most IQRA would spend"),
+        ("What the plan spends a month now", lambda w: f"SUMPRODUCT((ctry_wave={w})*ad_spend)", test, USD0, "Zero means: use the free channels below"),
+        *[(lab, lambda w, k=k: f"in_ad_share_{k}_w{w}", f"in_ad_share_{k}_w1*{test}", PCT, how) for lab, k, how in [
+            ("Facebook and Instagram", "meta", "Muslim communities by interest and language"),
+            ("Google app ads", "google_app", "Android users across search, the Play store and YouTube"),
+            ("TikTok", "tiktok", "Boost the short videos that already do well"), ("YouTube", "youtube", "Beside Islamic lectures"),
+            ("Apple Search Ads", "apple_search", "People searching for Islamic apps")]],
+    ]:
+        r += 1
+        put(ws, f"A{r}", lab, bold=fmt is USD0)
+        for w, c in zip((1, 2, 3), "BCD"):
+            put(ws, f"{c}{r}", "=" + f(w), fmt, bold=fmt is USD0, align="center")
+        put(ws, f"E{r}", "=" + e if e else None, USD0, bold=fmt is USD0, align="center")
+        put(ws, f"F{r}", how, color=MUTED)
 
     r += 2
     section(ws, r, "Free channels first: where the free installs should come from", 6)
     r += 1
     header(ws, r, ["Channel", "Target share", "Installs per month", "", "", "What to do"], 18)
     for lab, k, how in [
-        ("App-store search", "store_search", "Title, keywords, screenshots and reviews in English, Bengali and Arabic"),
+        ("App-store search", "store_search", "Title, keywords and screenshots in the main language of each country"),
         ("Scholars and mosques", "scholars", "Scholars share IQRA after talks; posters with a code to scan"),
-        ("Short videos", "short_video", "One question, one sourced answer, under a minute, every day in Ramadan"),
+        ("Short videos", "short_video", "One question, one sourced answer, under a minute, every day"),
         ("Friends inviting friends", "referrals", "A share button under every answer"),
     ]:
         r += 1
@@ -203,23 +262,6 @@ def marketing(book):
         put(ws, f"C{r}", f"=B{r}*{cell('organic.hi', '')}+B{r}*{cell('organic.mid', '')}+B{r}*{cell('organic.low', '')}", NUM, align="center")
         for c in "DE":
             put(ws, f"{c}{r}", None)
-        put(ws, f"F{r}", how, color=MUTED, wrap=True)
-
-    r += 2
-    section(ws, r, "How to split any ad budget (the plan)", 6)
-    r += 1
-    header(ws, r, ["Channel", "Share", "Budget over the forecast", "Budget in SGD", "", "Use it for"], 18)
-    for lab, k, how in [
-        ("Facebook and Instagram", "meta", "Muslim communities by interest and language"), ("Google app ads", "google_app", "Android users across search, the Play store and YouTube"),
-        ("TikTok", "tiktok", "Boost the short videos that already do well"), ("YouTube", "youtube", "Beside Islamic lectures"),
-        ("Apple Search Ads", "apple_search", "People searching for Islamic apps"),
-    ]:
-        r += 1
-        put(ws, f"A{r}", lab)
-        put(ws, f"B{r}", f"=in_ad_share_{k}", PCT, align="center")
-        put(ws, f"C{r}", f'=IF({ads[""]}=0,"no ad budget",B{r}*{ads[""]})', USD0, align="center")
-        put(ws, f"D{r}", f'=IF({ads[""]}=0,"no ad budget",C{r}*in_usd_sgd)', SGD0, align="center")
-        put(ws, f"E{r}", None)
         put(ws, f"F{r}", how, color=MUTED, wrap=True)
 
     r += 2
@@ -234,15 +276,15 @@ def marketing(book):
         put(ws, f"F{r}", f"=INDEX(ctry_lang,MATCH(Countries!B{5 + i},ctry_rank,0))", color=MUTED)
 
     r += 1
-    note(ws, r, "IQRA answers in English, Bengali and Arabic today. Countries with another main language will grow more slowly until IQRA speaks it.", 6)
+    note(ws, r, "IQRA answers in the user's own language; only its menus and screens are in English. Answer quality in Turkish, Indonesian and Malay is untested, and those answers lean less on IQRA's library, so have scholars check some before launching there.", 6)
 
     r += 2
-    section(ws, r, "Campaign calendar 2027 (moon sighting can move a date by a day)", 6)
+    section(ws, r, "Campaign calendar 2027: use the moments after launch (moon sighting can move a date by a day)", 6)
     r += 1
     header(ws, r, ["Moment", "Starts", "Ends", "", "", "Campaign"], 18)
     for lab, a, b, how in [
         ("Before launch", "INDEX(month_name,1)", "INDEX(month_name,MAX(1,launch_pos-1))", "Scholars review Haiku's answers; store pages ready; early access for mosques"),
-        ("Ramadan: launch campaign", "in_ramadan_2027_start", "in_ramadan_2027_end", "A question a day for fasting, prayer and zakat; scholars' short videos"),
+        ("Ramadan", "in_ramadan_2027_start", "in_ramadan_2027_end", "A question a day for fasting, prayer and zakat; scholars' short videos"),
         ("Eid al-Fitr", "in_eid_al_fitr_2027", None, "Offer the yearly plan to everyone who used IQRA in Ramadan"),
         ("Dhul Hijjah and Eid al-Adha", "in_eid_al_adha_2027", None, "Hajj and sacrifice questions; start about ten days before Eid"),
         ("Islamic New Year", "in_islamic_new_year_2027", None, "Learn-something-new goals; ask happy users for a store review"),

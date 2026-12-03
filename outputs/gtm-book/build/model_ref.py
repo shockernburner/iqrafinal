@@ -186,7 +186,7 @@ def unit_costs(inp: dict, case: str = "haiku") -> dict:
               haiku_share_mixed*anthropic_haiku55_in + (1-haiku_share_mixed)*anthropic_sonnet55_in
     sonnet55 (modelled, sensitivity) = cost_per_answer(anthropic_sonnet55_in/out/cache_read)
     haiku55                          = cost_per_answer(anthropic_haiku55_in/out/cache_read)
-    base (Sonnet as measured)        = cost_per_answer_measured   (today's setup)
+    base (Sonnet as measured)        = cost_per_answer_measured   (the earlier setup)
     mixed                            = haiku_share_mixed*haiku55 + (1-haiku_share_mixed)*base
     bedrock (Haiku on AWS Bedrock)   = cost_per_answer(bedrock_haiku55_in/out, cache = anthropic_haiku55_cache_read
               * bedrock_haiku55_in/anthropic_haiku55_in)
@@ -679,7 +679,7 @@ def tax_by_year(profit: list, inp: dict) -> dict:
 def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
     """Infrastructure comparison: total running cost per month, swapping only the AI and hosting lines.
     Every scenario uses the plan's (haiku case) Base volumes, so they compare like for like. replit_sonnet is
-    today's setup, haiku (own Anthropic key) is the plan, and AWS runs Haiku on Bedrock. (The mixed_/sonnet_ outputs
+    the earlier setup, haiku is the plan, and AWS runs Haiku on Bedrock. (The mixed_/sonnet_ outputs
     of compute() are different: there prices, launched bands and volumes change with the model too.)
     For each month t from M1 to M12, with ans[t] = answers served and prem[t] = prem_subs[t] + team[t]:
       ai(c, p) = ans[t]*c + prem[t]*attach_tokens_m(p)
