@@ -133,7 +133,8 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'price_ceiling_premium_low': ('Highest monthly price the market bears, Premium, low band', 'Marketing'),
  'organic_weight_hi': ('Share of organic installs, high band', 'Traffic'),
  'organic_weight_mid': ('Share of organic installs, middle band', 'Traffic'),
- 'organic_weight_low': ('Share of organic installs, low band', 'Traffic')}
+ 'organic_weight_low': ('Share of organic installs, low band', 'Traffic'),
+ 'price_at_market': ('Set list prices at the market ceiling', 'Marketing')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",

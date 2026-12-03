@@ -64,7 +64,7 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "target_margin", "annual_months_charged", "apple_fee_small_business", "google_fee_subscription",
     "revenuecat_fee_pct", "revenuecat_free_threshold_usd", "apple_payout_lag_days", "google_payout_lag_days",
     "stripe_fee_pct", "stripe_intl_card_extra_pct", "stripe_fx_fee_pct", "stripe_fee_fixed_usd",
-    "web_share_of_subs", "annual_share_of_subs", "refund_rate", "price_covers_free_users", "legal_setup_usd", "store_accounts_usd",
+    "web_share_of_subs", "annual_share_of_subs", "refund_rate", "price_covers_free_users", "price_at_market", "legal_setup_usd", "store_accounts_usd",
     # marketing & funnel
     "free_to_paid_conv", "conv_mult_hi", "conv_mult_mid", "conv_mult_low",
     "price_mult_hi", "price_mult_mid", "price_mult_low", "monthly_churn",
@@ -301,10 +301,12 @@ def pricing(inp: dict, uc: dict, ctry: dict) -> dict:
     load_b = free_load(cost_free_user_m, conv_b)
     full_cost_<tier>_b  = cost_<tier>_sub_m + load_b
     price_cost_<tier>_b = cost_<tier>_sub_m + IF(price_covers_free_users, load_b, 0)
-    floor_<tier>_b = store_price(price_cost_<tier>_b, target_margin, fee_price, vat_band_b)
-    sellable_b         = IF(floor_plus_b <= price_ceiling_plus_b, 1, 0)
-    premium_sellable_b = IF(AND(sellable_b = 1, floor_premium_b <= price_ceiling_premium_b), 1, 0)
-    price_<tier>_m_b = IF(tier sellable, MIN(MAX(floor, roundup_99(floor*price_mult_b)), price_ceiling_<tier>_b), floor)
+    floor_<tier>_m_b = store_price(price_cost_<tier>_b, target_margin, fee_price, vat_band_b)
+    sellable_b         = IF(floor_plus_m_b <= price_ceiling_plus_b, 1, 0)
+    premium_sellable_b = IF(AND(sellable_b = 1, floor_premium_m_b <= price_ceiling_premium_b), 1, 0)
+    price_<tier>_m_b = IF(tier sellable, IF(price_at_market, price_ceiling_<tier>_b,
+                          MIN(MAX(floor, roundup_99(floor*price_mult_b)), price_ceiling_<tier>_b)), floor)
+    Known limitation: conversion does not react to price, so a higher list price never loses a buyer here.
     premium_share_b = premium_share_of_subs*premium_sellable_b   (Premium not offered -> those buyers take Plus)
     price_<tier>_y_b = roundup_99(price_<tier>_m_b*annual_months_charged)
     net = price/(1+vat_band_b)*(1-fee_price)
@@ -328,10 +330,11 @@ def pricing(inp: dict, uc: dict, ctry: dict) -> dict:
         for tier, offered in (("plus", sell), ("premium", psell)):
             floor = fl[tier]
             full = uc[f"cost_{tier}_sub_m"] + load[b]
-            pm = (min(max(floor, roundup_99(floor * inp[f"price_mult_{b}"])), inp[f"price_ceiling_{tier}_{b}"])
-                  if offered else floor)
+            ceiling = inp[f"price_ceiling_{tier}_{b}"]
+            cost_led = min(max(floor, roundup_99(floor * inp[f"price_mult_{b}"])), ceiling)
+            pm = floor if not offered else ceiling if _num(inp["price_at_market"]) else cost_led
             py = roundup_99(pm * inp["annual_months_charged"])
-            out[f"floor_{tier}_{b}"], out[f"full_cost_{tier}_{b}"] = floor, full
+            out[f"floor_{tier}_m_{b}"], out[f"full_cost_{tier}_{b}"] = floor, full
             out[f"price_{tier}_m_{b}"], out[f"price_{tier}_y_{b}"] = pm, py
             for plan, p, months in (("m", pm, 1), ("y", py, 12)):
                 net = p / (1 + vat_band[b]) * (1 - fee_price)
@@ -709,10 +712,11 @@ def trace(inp: dict, case: str = "sonnet") -> dict:
 
 
 _PRICES = [f"price_{t}_{p}_{b}" for t in TIERS for p in "my" for b in BANDS]
+_FLOORS = [f"floor_{t}_m_{b}" for t in TIERS for b in BANDS]
 _FLAGS = [f"{k}_{b}" for k in ("sellable", "premium_sellable") for b in BANDS]
 _SERIES = ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]
 # outputs repeated for the mixed and haiku cases with a mixed_ / haiku_ prefix
-PER_CASE = (_PRICES + _FLAGS + [f"series_{k}_base" for k in _SERIES]
+PER_CASE = (_PRICES + _FLOORS + _FLAGS + [f"series_{k}_base" for k in _SERIES]
             + [f"{k}_{lvl}" for k in ("peak_cash", "breakeven_month", "y1_revenue", "y1_profit_after_tax")
                for lvl in LEVELS])
 
@@ -721,7 +725,7 @@ def _case_outputs(tr: dict) -> dict:
     uc, pr = tr["unit"], tr["pricing"]
     out = {k: uc[k] for k in ["cost_answer_sonnet55", "cost_answer_haiku55", "cost_answer_mixed",
                               "cost_free_user_m", "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m"]}
-    out |= {k: pr[k] for k in _PRICES + _FLAGS + [k.replace("price", "margin") for k in _PRICES]}
+    out |= {k: pr[k] for k in _PRICES + _FLOORS + _FLAGS + [k.replace("price", "margin") for k in _PRICES]}
     for lvl in LEVELS:
         s, tx = tr[lvl], tr["tax"][lvl]
         pre = sum(s["profit"])

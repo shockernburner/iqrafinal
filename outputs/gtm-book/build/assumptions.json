@@ -1033,5 +1033,14 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "price_at_market",
+  "value": true,
+  "unit": "flag",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: list prices sit at the market ceiling so subscriptions also pay fixed costs; if false, prices follow cost plus the band multiple. Conversion is held fixed either way"
  }
 ]

@@ -233,9 +233,11 @@ def _floor99(inp, case, tier, band):
     return _up99(_floor(inp, band, cost[tier] + _load(inp, band, free)))
 
 
+@pytest.mark.parametrize("at_market", [True, False])
 @pytest.mark.parametrize("case", CASES)
-def test_price_rule_and_sellable_flags(inp, case):
-    o = compute_case(inp, case)
+def test_price_rule_and_sellable_flags(inp, case, at_market):
+    assert inp["price_at_market"] is True
+    o = compute_case(dict(inp, price_at_market=at_market), case)
     for b in BANDS:
         fl = {t: _floor99(inp, case, t, b) for t in ("plus", "premium")}
         sell = fl["plus"] <= inp[f"price_ceiling_plus_{b}"] + 1e-9
@@ -246,7 +248,7 @@ def test_price_rule_and_sellable_flags(inp, case):
             assert price >= fl[t] - 1e-9
             if ok:
                 assert price <= ceiling
-                assert price == pytest.approx(min(max(fl[t], _up99(fl[t] * inp[f"price_mult_{b}"])), ceiling))
+                assert price == pytest.approx(ceiling if at_market else min(max(fl[t], _up99(fl[t] * inp[f"price_mult_{b}"])), ceiling))
             else:
                 assert price == pytest.approx(fl[t])
 
@@ -255,7 +257,7 @@ def test_floor_falls_with_cheaper_models(inp):
     floors = {c: trace(inp, c)["pricing"] for c in CASES}
     for t in ("plus", "premium"):
         for b in BANDS:
-            got = [floors[c][f"floor_{t}_{b}"] for c in CASES]
+            got = [floors[c][f"floor_{t}_m_{b}"] for c in CASES]
             assert got == pytest.approx([_floor99(inp, c, t, b) for c in CASES])
             assert got[2] < got[1] < got[0]
 
@@ -326,7 +328,8 @@ def test_output_names_exact(out, inp):
     prices = {f"price_{t}_{p}_{b}" for t in ["plus", "premium"] for p in "my" for b in BANDS}
     flags = {f"{k}_{b}" for k in ("sellable", "premium_sellable") for b in BANDS}
     series = {f"series_{s}_base" for s in ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]}
-    per_case = prices | flags | series | {f"{k}_{lvl}" for lvl in LEVELS for k in
+    floors = {f"floor_{t}_m_{b}" for t in ["plus", "premium"] for b in BANDS}
+    per_case = prices | floors | flags | series | {f"{k}_{lvl}" for lvl in LEVELS for k in
                                           ("peak_cash", "breakeven_month", "y1_revenue", "y1_profit_after_tax")}
     want = per_case | {f"{c}_{k}" for c in ("mixed", "haiku") for k in per_case}
     want |= {f"{k}_{lvl}" for lvl in LEVELS for k in ("y1_profit_pre_tax", "y1_tax")}
