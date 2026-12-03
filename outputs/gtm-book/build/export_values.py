@@ -203,7 +203,7 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["n_countries"] = sum(x > 0 for x in where)
     d["ad_test_candidates"] = listed(n for n, x in zip(names, v["ad_verdict"]) if x == "Not yet: test first")
     d["ad_test_when"] = full(3)
-    d["ad_test_limits"] = listed(f"{_money(x, '$', 2)} in {n}" for n, x in zip(v["ctry_name"], v["ad_limit"]) if n in (v["ad_test_where"] or ""))
+    d["ad_test_limits"] = listed(f"{_money(x, '$', 2)} in {n}" for n, c, x in zip(names, v["ctry_name"], v["ad_limit"]) if c in (v["ad_test_where"] or ""))
 
     # Tables the book shows as the workbook has them
     d["tbl_ads"] = sh.table("Marketing plan", "The plan, country by country (best first)", "ABCDE")

@@ -33,7 +33,7 @@ The shares are targets, not results. After the first month, replace them with wh
 
 @chart ads | No country pays back yet: the cost of an install against the most IQRA can pay | Dot chart of every launch country. In each one, the estimated cost of an install from ads is higher than the most IQRA can pay and still earn it back in time.
 
-An ad pays back when the new subscribers it brings earn its cost within {{in_payback_months_target|int}} months. In every country, an install costs more than that allows. The closest are {{ad_test_candidates|text}}.
+An ad pays back when the new subscribers it brings earn its cost within {{in_payback_months_target|int}} months. In every country, an install costs more than that allows. A country is worth a test when an install costs at most {{in_ad_test_max_ratio|num}} times that limit: {{ad_test_candidates|text}}.
 
 The install costs are estimates that could be well off either way. That is why one test is worth its price.
 

@@ -178,7 +178,7 @@ def column_widths(rows):
     need = []
     for col in zip(*plain):
         word = max(len(w) for c in col for w in c.split() or [""]) + 3
-        need.append(max(word, min(44, max(len(c) for c in col) ** 0.8 * 1.7)))
+        need.append(max(9, word, min(44, max(len(c) for c in col) ** 0.8 * 1.7)))
     return [WIDTH * n / sum(need) for n in need]
 
 
