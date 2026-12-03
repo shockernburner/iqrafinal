@@ -29,7 +29,7 @@ def whatif_table(book, ws, r):
     put(ws, f"B{r + 1}", f"{date.today():%-d %B %Y}", align="left", color=MUTED)
     book.name("what_date", ws, f"B{r + 1}")
     r += 2
-    header(ws, r, ["Installs that subscribe", "Free installs a month", "Profit after tax, 14 months", "First month that stays profitable (0 = none)"])
+    header(ws, r, ["Installs that subscribe, higher-income countries", "Free installs a month", "Profit after tax, 14 months", "First month that stays profitable (0 = none)"])
     for i, conv in enumerate(CONVERSIONS):
         for j, inst in enumerate(INSTALLS):
             r += 1

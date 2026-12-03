@@ -1,7 +1,8 @@
 """Sheets: Money flow & tax, API, Scenarios, Scenario working."""
 from openpyxl.utils import get_column_letter as L
 
-from build.xl_kit import (CASE, CONFIRM, MONTH, MUTED, NUM, NUM1, PCT, SGD, SGD0, SHORT, USD, USD0, Grid, header, note, put, section,
+from build.model_ref import BANDS
+from build.xl_kit import (CASE, CONFIRM, GROUP, MONTH, MUTED, NUM, NUM1, PCT, SGD, SGD0, SHORT, USD, USD0, Grid, header, note, put, section,
                           title, widths)
 
 ACCOUNTANT = "Confirm with your Singapore accountant. This is a planning estimate, not tax advice."
@@ -66,6 +67,21 @@ def money_flow(book):
     r += 1
     note(ws, r, '="Apple pays about "&in_apple_payout_lag_days&" days after the sale month and Google about "&in_google_payout_lag_days&" days after, '
          'so the cash arrives later. Web sales are paid by card through Stripe and are not in this table."', 10)
+
+    r += 2
+    section(ws, r, "Paying by card on the website instead (Stripe)", 10)
+    r += 1
+    header(ws, r, ["One Plus payment, USD", *(GROUP[b] for b in BANDS)], 30)
+    for per, when in (("m", "one month"), ("y", "one year")):
+        for lab, f in ((f"Customer pays, {when}", "{x}"),
+                       (f"Stripe's fee on the website, {when}", "{x}*(in_stripe_fee_pct+in_stripe_intl_card_extra_pct+in_stripe_fx_fee_pct)+in_stripe_fee_fixed_usd"),
+                       (f"Apple or Google commission in the app, {when}", "{x}/(1+vat_band_{b})*fee_store")):
+            r += 1
+            put(ws, f"A{r}", lab)
+            for c, b in zip("BCD", BANDS):
+                put(ws, f"{c}{r}", "=" + f.format(x=f"price_plus_{per}_{b}", b=b), USD)
+    r += 1
+    note(ws, r, "Stripe's fee includes its extra charges for foreign cards and for changing currency.", 10, 18)
 
     r += 2
     section(ws, r, "Paying a salary to Bangladesh", 10)
@@ -291,7 +307,7 @@ def api_sheet(book):
 
 
 SCEN = [("haiku", "The plan: Replit and Claude Haiku", "plan"), ("replit_sonnet", "Earlier: Replit and Claude Sonnet", "today"),
-        ("mixed", "Replit, mix of Haiku and Sonnet", "mixed"), ("aws_credits", "Amazon and Haiku, with credits", "aws_cr"),
+        ("mixed", "Replit, mix of Haiku and Sonnet", "mixed"), ("aws_credits", "Amazon and Haiku, with the most credits", "aws_cr"),
         ("aws_nocredits", "Amazon and Haiku, no credits", "aws")]
 
 
@@ -341,7 +357,7 @@ def scenario_working(book):
 
 
 def month_or_never(x):
-    return f'IF({x}=0,"not within 12 months","Month "&{x}&" ("&INDEX(month_name,MAX(1,launch_pos+{x}-1))&")")'
+    return f'IF({x}=0,"not within the forecast","Month "&{x}&" ("&INDEX(month_name,MAX(1,launch_pos+{x}-1))&")")'
 
 
 def scenarios(book):
@@ -367,10 +383,10 @@ def scenarios(book):
     ]
     r = rows_table(book, ws, 6, rows, range(2, 7))
     put(ws, f"A{r}", "What it takes", wrap=True)
-    for c, t in zip("BCDEF", ["The code already asks for Haiku first. After publishing, check the logs: if Replit does not offer it, IQRA needs its own Anthropic account (about a day). Scholars should review Haiku's answers before launch.",
+    for c, t in zip("BCDEF", ["The code already asks for Haiku first. After publishing, check the logs: if Replit does not offer it, IQRA needs its own Anthropic account (about a day). Scholars should review Haiku's answers now.",
                               "Nothing: this is how IQRA ran before the switch to Haiku, and still the fallback.",
                               "The same as the plan, plus rules that send hard questions to Sonnet (about a week of work).",
-                              "Move the app and database to Amazon (several weeks). Vantward already had credits for another product, so ask Amazon first.",
+                              "Move the app and database to Amazon (several weeks). Vantward already had credits for another product, so ask Amazon first. The full amount is for selected companies; self-funded ones start at $1,000.",
                               "The same move, without help from credits."]):
         put(ws, f"{c}{r}", t, color=MUTED, wrap=True)
     ws.row_dimensions[r].height = 150

@@ -37,12 +37,12 @@
  },
  {
   "key": "annual_months_charged",
-  "value": 10,
+  "value": 7,
   "unit": "months",
   "source_url": "",
   "checked": "2026-12-03",
   "confidence": "low",
-  "note": "assumption: annual plan charges 10 months and gives 2 free"
+  "note": "assumption: 7 months for 12, so yearly Plus matches what similar apps charge; Hallow $69.99"
  },
  {
   "key": "q_per_day_free_active",

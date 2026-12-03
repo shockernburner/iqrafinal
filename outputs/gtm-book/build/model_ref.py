@@ -503,7 +503,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
     peak_cash = -MIN(0, MIN(cum_cash))
     breakeven_month = sustained_month(profit): first month from which every month through M12 is profitable
     cum_cash_positive_month = sustained_month(cum_cash): first month from which all cash put in is paid back
-    (both 0 = not within 12 months)"""
+    (both 0 = not within the forecast)"""
     m, L = tl["m"], tl["L"]
     rows = ctry["rows"]
     w, a = inp["web_share_of_subs"], inp["annual_share_of_subs"]

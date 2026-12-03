@@ -194,7 +194,7 @@ def pricing(book):
 
 def countries(book):
     ws = book["Countries"]
-    title(ws, "Countries", "Countries ranked by Muslim population, smartphone reach, purchasing power and cheap advertising. "
+    title(ws, "Countries", "Countries ranked by Muslim population, people online, purchasing power and cheap advertising. "
           "The weights are on Inputs. A country launches only if IQRA can sell there at a profit.", 9, 30)
     widths(ws, 24, 16, 18, 18, 18, 18, 18, 18, 18, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15, 15)
     header(ws, 4, ["Country", "Rank", "Price group", "Score (0 to 1)", "Muslim population (millions)",
@@ -203,7 +203,7 @@ def countries(book):
     first, last = base + 1, base + len(ISO)
     cols = ["Country", "Country code", "Price group code", "Score", "Rank", "Launch wave, Haiku plan", "Goes live in month, Haiku plan",
             "Launch wave, mix", "Goes live in month, mix", "Launch wave, Sonnet", "Goes live in month, Sonnet",
-            "Muslim population (millions)", "Smartphone reach", "Income per person (PPP)", "iPhone share", "Cost per install, Android",
+            "Muslim population (millions)", "People online", "Income per person (PPP)", "iPhone share", "Cost per install, Android",
             "Cost per install, iPhone", "Cost per install, blended", "VAT the store collects", "Country group sold? Haiku plan",
             "Country group sold? Mix", "Country group sold? Sonnet", "Main language"]
     for i in range(len(ISO)):

@@ -196,7 +196,8 @@ def test_country_tables_match(recalculated):
 def test_dashboard_never_shows_a_floor_as_a_price(wb_values):
     ws, o = wb_values["Dashboard"], compute(inputs_dict())
     text = {str(c.value) for row in ws.iter_rows() for c in row if c.value is not None}
-    assert "not sold" in text and "not within 12 months" in text
+    assert "not sold" in text and "not within the forecast" in text
+    assert not any("smartphone" in t.lower() or t.endswith("of installs subscribe") for t in text)
     for tier in ("plus", "premium"):
         for band, group in (("hi", "higher"), ("mid", "middle"), ("low", "lower")):
             row = next(r for r in ws.iter_rows() if r[0].value == f"{tier.title()}, {group}-income countries")

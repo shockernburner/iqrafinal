@@ -55,7 +55,7 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'storage_growth_gb_month_steady': ('Database growth per month afterwards', 'Hosting'),
  'incorporation': ('Vantward incorporation month', 'Tax'),
  'gst_registered': ('Registered for Singapore GST', 'Tax'),
- 'aws_credits_usd_scenario': ('AWS credits scenario', 'Hosting'),
+ 'aws_credits_usd_scenario': ('Amazon credits in the scenario (the most a self-funded company gets)', 'Hosting'),
  'launch_month': ('Launch month (M1)', 'Traffic'),
  'fye': ('Financial year end', 'Tax'),
  'ad_test_budget_usd': ('One-off budget to test ads, month 3', 'Marketing'),
@@ -102,7 +102,7 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'band_eg': ('Price group for Egypt', 'Countries'),
  'band_ng': ('Price group for Nigeria', 'Countries'),
  'w_muslim_pop': ('Country score weight: Muslim population', 'Countries'),
- 'w_smartphone': ('Country score weight: smartphone penetration', 'Countries'),
+ 'w_smartphone': ('Country score weight: people online', 'Countries'),
  'w_ppp': ('Country score weight: purchasing power', 'Countries'),
  'w_inv_cpi': ('Country score weight: low ad cost', 'Countries'),
  'days_per_month': ('Days in an average month', 'Usage'),
@@ -183,7 +183,7 @@ COUNTRIES = {
 # per-country families: key prefix -> (label template, sheet group)
 _FAMILIES = {
     "muslim_pop_m": ("Muslim population, millions", "Countries"),
-    "smartphone_pen": ("Smartphone reach (share of people)", "Countries"),
+    "smartphone_pen": ("People online (share who use the internet)", "Countries"),
     "gdp_ppp_pc": ("GDP per person (PPP, USD)", "Countries"),
     "ios_share": ("iOS share of phones", "Countries"),
     "cpi_android": ("Cost per install, Android (USD)", "Countries"),
@@ -194,11 +194,11 @@ _FAMILIES = {
 }
 # every other research key: (plain-English label, sheet group)
 _EXACT = {
-    "ramadan_2027_start": ("Ramadan 2027 start date", "Traffic"),
-    "ramadan_2027_end": ("Ramadan 2027 end date", "Traffic"),
-    "eid_al_fitr_2027": ("Eid al-Fitr 2027 date", "Traffic"),
-    "eid_al_adha_2027": ("Eid al-Adha 2027 date", "Traffic"),
-    "islamic_new_year_2027": ("Islamic New Year 2027 date", "Traffic"),
+    "ramadan_2027_start": ("Ramadan 2027 start date", "Marketing"),
+    "ramadan_2027_end": ("Ramadan 2027 end date", "Marketing"),
+    "eid_al_fitr_2027": ("Eid al-Fitr 2027 date", "Marketing"),
+    "eid_al_adha_2027": ("Eid al-Adha 2027 date", "Marketing"),
+    "islamic_new_year_2027": ("Islamic New Year 2027 date", "Marketing"),
     "anthropic_sonnet55_in": ("Sonnet 5.5 input price (Anthropic API)", "AI"),
     "anthropic_sonnet55_out": ("Sonnet 5.5 output price (Anthropic API)", "AI"),
     "anthropic_sonnet55_cache_read": ("Sonnet 5.5 cached-input read price", "AI"),

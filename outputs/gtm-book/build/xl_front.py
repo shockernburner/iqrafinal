@@ -77,7 +77,7 @@ def dashboard(book):
           "dollars beside the main amounts. Change the yellow cells on Inputs and everything here follows.", 7)
     widths(ws, 47, *[17] * 6)
     ws.merge_cells("A3:G3")
-    put(ws, "A3", "Before launch: scholars should review Haiku's answers, because so far they have only reviewed Sonnet's.", bold=True, color=WARN, border=False)
+    put(ws, "A3", "Do this now: scholars should review Haiku's answers. The live app already asks for Haiku, and they have only reviewed Sonnet's.", bold=True, color=WARN, border=False)
     header(ws, 4, ["Results with Base spending", *[None] * 6])
     cols = list(zip((2, 4, 6), CASE))
     for c, p in cols:
@@ -165,16 +165,16 @@ def _what_has_to_be_true(ws, r):
     for i in range(3):
         c = 2 + 2 * i
         ws.merge_cells(start_row=r + 1, start_column=c, end_row=r + 1, end_column=c + 1)
-        ws.cell(r + 1, c).value = f'=ROUND(what_conv_{i}_0*100,1)&"% of installs subscribe"'
+        ws.cell(r + 1, c).value = f'=ROUND(what_conv_{i}_0*100,1)&"% subscribe in higher-income countries"'
     r += 2
     for j in range(3):
         r += 1
         put(ws, f"A{r}", f"=what_inst_0_{j}", NUM, bold=True, align="left")
         for i in range(3):
             put(ws, f"{L(2 + 2 * i)}{r}", f"=what_profit_{i}_{j}", USD0, bold=True, align="center")
-            put(ws, f"{L(3 + 2 * i)}{r}", f'=IF(what_month_{i}_{j}=0,"not in year 1","Month "&what_month_{i}_{j})', align="center")
+            put(ws, f"{L(3 + 2 * i)}{r}", f'=IF(what_month_{i}_{j}=0,"not within the forecast","Month "&what_month_{i}_{j})', align="center", wrap=True)
     r += 1
-    note(ws, r, '=IF(what_breakeven_installs=0,"No number of free installs tried brings the 14 months to zero.","With "&ROUND(what_conv_0_0*100,1)&"% subscribing, '
+    note(ws, r, '=IF(what_breakeven_installs=0,"No number of free installs tried brings the 14 months to zero.","With "&ROUND(what_conv_0_0*100,1)&"% subscribing in higher-income countries (fewer elsewhere), '
          'IQRA needs about "&what_breakeven_installs&" free installs a month for the 14 months to break even after tax.")', 7, bold=True)
     r += 1
     changed = 'SUMPRODUCT((inputs_now<>inputs_built)*(inputs_matter="Yes"))'
