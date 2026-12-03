@@ -29,6 +29,8 @@ What that means for the 3-month launch budget (from `outputs/IQRA_AppStore_Launc
 - **Confirmed** in Replit's logs: `Answered with claude-sonnet-5-5`.
 - PR [#6](https://github.com/shockernburner/iqrafinal/pull/6).
 
+**Update, December 2026:** Claude Haiku 5.5 now answers first ($0.10/$0.50 per million tokens, a twentieth of Sonnet 5.5), with Sonnet 5.5 as the automatic fallback. The figures above are for Sonnet. If the logs show `Answered with claude-sonnet-5-5`, Replit isn't offering Haiku 5.5 and the saving hasn't started.
+
 ### 2. Prompt caching (merged, live after the current republish)
 - **The fixed instructions are cached.** They're sent with every question (about 2,000 tokens), so Claude now keeps them in its cache. Later questions read them for $0.10 per million tokens instead of $2.
 - **Saving:** about 12% per question, plus slightly faster answers.
