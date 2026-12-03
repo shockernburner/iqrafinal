@@ -5,7 +5,8 @@ import pytest
 
 from build.inputs import inputs_dict
 from build.model_ref import (
-    compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price, tax_by_year, trace,
+    compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price,
+    sustained_month, tax_by_year, trace,
 )
 
 ISO = ["id", "pk", "bd", "eg", "tr", "my", "sa", "ae", "ng", "gb", "us", "de", "fr", "ca", "sg"]
@@ -36,6 +37,11 @@ def test_price_rounds_up_to_99():
     assert store_price(2.00 * 0.7 * 0.85, 0.30, 0.15, 0.0) == 2.99  # exactly 2.00 -> next x.99 is 2.99
 
 
+def _fee(inp):
+    """Share of the ex-VAT price lost to the store, RevenueCat, refunds and payout FX."""
+    return 1 - (1 - 0.035) * ((1 - 0.15) * (1 - 0.01) - 0.01)
+
+
 def _band_vat(inp, band):
     num = sum(inp[f"muslim_pop_m_{c}"] * (inp[f"vat_rate_{c}"] if inp[f"store_collects_vat_{c}"] else 0)
               for c in ISO if inp[f"band_{c}"] == band)
@@ -45,7 +51,7 @@ def _band_vat(inp, band):
 
 def test_price_never_below_cost_after_fees(inp, out):
     # Ruling 1: net of VAT and fees, every monthly price reaches the target margin.
-    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    fee = _fee(inp)
     m = inp["target_margin"]
     for band in ["hi", "mid", "low"]:
         vat = _band_vat(inp, band)
@@ -86,7 +92,7 @@ def test_peak_cash_includes_prelaunch(inp):
     assert o["peak_cash_base"] == pytest.approx(sum(o["series_costs_base"]), rel=1e-12)
     # one-offs land at M-1
     t = trace(zero)
-    assert t["base"]["costs"][0] >= inp["store_accounts_usd"] + inp["legal_setup_usd"]
+    assert t["base"]["costs"][0] >= 99 + 25 + inp["legal_setup_usd"]
 
 
 def test_cap_sensitivity_exceeds_average(out):
@@ -135,7 +141,8 @@ def test_series_lengths(out):
 
 
 def test_api(inp, out):
-    raw = inp["cost_per_answer_measured"] * 1000 / (1 - inp["target_margin"]) / (1 - inp["stripe_fee_pct"])
+    hosting = 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
+    raw = (0.0245 + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
     assert out["api_price_per_1k"] == math.ceil(raw)
     start, n = inp["api_start_month"], inp["api_customers_by_m12"]
     cust_months = sum(n * (m - start + 1) / (12 - start + 1) for m in range(start, 13))
@@ -177,7 +184,7 @@ def _load(inp, band, cost_free):
 
 
 def _floor(inp, band, cost):
-    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    fee = _fee(inp)
     return cost / (1 - inp["target_margin"]) / (1 - fee) * (1 + _band_vat(inp, band))
 
 
@@ -186,7 +193,7 @@ def _up99(p):
 
 
 def test_margins(inp, out):
-    fee = max(inp["apple_fee_small_business"], inp["google_fee_subscription"]) + inp["revenuecat_fee_pct"]
+    fee = _fee(inp)
     for tier in ["plus", "premium"]:
         for band in ["hi", "mid", "low"]:
             cost = out[f"cost_{tier}_sub_m"] + _load(inp, band, out["cost_free_user_m"])
@@ -302,7 +309,7 @@ def test_funnel_and_organic_weights(inp):
                    mkt_base_spend_usd_month_low=0), "haiku")["base"]
     for b, weight, conv in (("hi", 0.3, 0.05), ("mid", 0.1, 0.04), ("low", 0.6, 0.025)):
         B = s["band"][b]
-        assert B["installs"][13] == pytest.approx(1500 * weight if B["pop"][13] > 0 else 0)
+        assert B["installs"][13] == pytest.approx(1500 * weight)  # every country live by M12
         assert B["new"][13] == pytest.approx(B["installs"][13] * conv)
     assert sum(s["installs"]) > 0
 
@@ -311,7 +318,7 @@ def test_payback_rule_uses_band_conversion_and_full_cost(inp):
     t = trace(inp, "sonnet")
     free, cost = _case_costs(inp, "sonnet")
     B, o = t["base"]["band"]["hi"], t["pricing"]
-    net = (0.75 * o["price_plus_m_hi"] + 0.25 * o["price_premium_m_hi"]) / (1 + B["vat"][13]) * (1 - 0.16)
+    net = (0.75 * o["price_plus_m_hi"] + 0.25 * o["price_premium_m_hi"]) / (1 + B["vat"][13]) * (1 - _fee(inp))
     full = 0.75 * cost["plus"] + 0.25 * cost["premium"] + _load(inp, "hi", free)
     assert B["max_cpi"][13] == pytest.approx(0.05 * (net - full) * sum(0.88**k for k in range(6)))
 
@@ -330,7 +337,8 @@ def test_output_names_exact(out, inp):
     series = {f"series_{s}_base" for s in ["revenue", "costs", "profit", "cum_cash", "subs", "mau"]}
     floors = {f"floor_{t}_m_{b}" for t in ["plus", "premium"] for b in BANDS}
     per_case = prices | floors | flags | series | {f"{k}_{lvl}" for lvl in LEVELS for k in
-                                          ("peak_cash", "breakeven_month", "y1_revenue", "y1_profit_after_tax")}
+                                          ("peak_cash", "breakeven_month", "cum_cash_positive_month",
+                                           "y1_revenue", "y1_profit_after_tax")}
     want = per_case | {f"{c}_{k}" for c in ("mixed", "haiku") for k in per_case}
     want |= {f"{k}_{lvl}" for lvl in LEVELS for k in ("y1_profit_pre_tax", "y1_tax")}
     want |= {p.replace("price", "margin") for p in prices}
@@ -338,8 +346,75 @@ def test_output_names_exact(out, inp):
              "cost_plus_sub_m", "cost_premium_sub_m", "cost_plus_sub_at_cap_m", "wf_gross", "wf_vat",
              "wf_store_fee", "wf_cost", "wf_tax", "wf_profit", "api_price_per_1k", "api_y1_revenue",
              "storage_cost_m12", "country_scores", "waves"}
-    want |= {f"scen_cost_m12_{s}" for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
+    want |= {"aws_credits_runout_month"}
+    want |= {f"scen_cost_{w}_{s}" for w in ["m12", "y1"] for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
     assert set(out) == want
     for c in ("mixed", "haiku"):
         alone = compute_case(inp, c)
         assert all(out[f"{c}_{k}"] == alone[k] for k in per_case)
+
+
+def test_database_compute_from_launch_and_swapped_out_on_aws(inp, out):
+    base = trace(inp)["base"]
+    assert base["lines"].get("db_compute") == pytest.approx([0, 0] + [730 * 0.16] * 12)
+    asleep = compute(dict(inp, db_active_hours_month=0))
+    assert out["scen_cost_m12_replit_sonnet"] - asleep["scen_cost_m12_replit_sonnet"] == pytest.approx(116.8)
+    assert out["scen_cost_m12_aws_nocredits"] == pytest.approx(asleep["scen_cost_m12_aws_nocredits"])
+
+
+def test_monthly_plan_churn(inp):
+    B = trace(inp)["base"]["band"]["hi"]
+    assert B["mon"][3] == pytest.approx(B["mon"][2] * (1 - 0.19) + B["new"][3] * 0.65)
+
+
+def test_organic_installs_scale_with_live_population(inp):
+    t = trace(dict(inp, mkt_base_spend_usd_month_hi=0, mkt_base_spend_usd_month_mid=0,
+                   mkt_base_spend_usd_month_low=0), "sonnet")
+    waves = t["countries"]["waves"]
+    hi = [c for c in ISO if inp[f"band_{c}"] == "hi"]
+    share = sum(inp[f"muslim_pop_m_{c}"] for c in hi if waves[c] == 1) / sum(inp[f"muslim_pop_m_{c}"] for c in hi)
+    assert 0 < share < 1
+    assert t["base"]["band"]["hi"]["installs"][2] == pytest.approx(1500 * 0.3 * share)
+
+
+def test_sustained_month():
+    m = list(range(-1, 13))
+    dips = [-5, -5, 3, 4, -1, -1, 2, 0, 5, 5, 5, 5, 5, 5]
+    assert sustained_month(dips, m) == 5          # M1-M2 are positive, but M3-M4 lose money again
+    assert sustained_month([1] * 13 + [-1], m) == 0
+    assert sustained_month([1] * 14, m) == 1
+
+
+def test_cash_positive_month_is_separate_from_breakeven(inp):
+    for case in CASES:
+        t, o = trace(inp, case), compute_case(inp, case)
+        for lvl in LEVELS:
+            cum = t[lvl]["cum_cash"]
+            want = next((k for k in range(1, 13) if min(cum[k + 1:]) >= 0), 0)
+            assert o.get(f"cum_cash_positive_month_{lvl}") == want
+
+
+def test_replit_credits(inp):
+    none = trace(inp)["base"]
+    ten = trace(dict(inp, replit_credits_available_to_iqra=10))["base"]
+    assert [a - b for a, b in zip(none["costs"], ten["costs"])] == pytest.approx([10] * 14)
+    lots = trace(dict(inp, replit_credits_available_to_iqra=1e9))["base"]
+    # at M-1 the bill is the measured baseline: hosting + traffic + storage, plus 496/3 answers of hosting
+    per_answer = 20 * 22 * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
+    assert none["costs"][0] - lots["costs"][0] == pytest.approx((3.92 + 0.62 + 84.11) / 3 + 496 / 3 * per_answer)
+
+
+def test_store_account_fees(inp):
+    one_off = trace(inp)["base"]["lines"]["one_off"]
+    assert one_off == pytest.approx([99 + 25 + 1500] + [0] * 11 + [99, 0])
+
+
+def test_aws_credits_runout_and_year_totals(inp, out):
+    costs = out["series_costs_base"]
+    assert out.get("scen_cost_y1_replit_sonnet") == pytest.approx(sum(costs[2:]))
+    assert compute(dict(inp, aws_credits_usd_scenario=1)).get("aws_credits_runout_month") == 1
+    plenty = compute(dict(inp, aws_credits_usd_scenario=1e9))
+    assert plenty["aws_credits_runout_month"] == 0
+    if out["aws_credits_runout_month"]:
+        assert out["scen_cost_y1_aws_nocredits"] - out["scen_cost_y1_aws_credits"] == pytest.approx(5000)
+    assert out["scen_cost_y1_haiku"] < out["scen_cost_y1_mixed"] < out["scen_cost_y1_replit_sonnet"]

@@ -65,7 +65,6 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'mkt_base_spend_usd_month_low': ('Base ad spend per month, low price band', 'Marketing'),
  'organic_installs_month': ('Organic installs per month', 'Traffic'),
  'legal_setup_usd': ('Legal setup for subscriptions', 'Stores & payments'),
- 'store_accounts_usd': ('Store developer accounts', 'Stores & payments'),
  'scholar_review_usd_month': ('Paid scholar review', 'Team'),
  'founder_salary_usd_month': ('Founder salary', 'Team'),
  'acra_annual_return_fee_sgd': ('ACRA annual return fee', 'Tax'),
@@ -134,7 +133,12 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'organic_weight_hi': ('Share of organic installs, high band', 'Traffic'),
  'organic_weight_mid': ('Share of organic installs, middle band', 'Traffic'),
  'organic_weight_low': ('Share of organic installs, low band', 'Traffic'),
- 'price_at_market': ('Set list prices at the market ceiling', 'Marketing')}
+ 'price_at_market': ('Set list prices at the market ceiling', 'Marketing'),
+ 'db_active_hours_month': ('Hours per month the Replit database is awake', 'Hosting'),
+ 'monthly_plan_churn': ('Monthly churn of subscribers on monthly plans', 'Marketing'),
+ 'replit_credits_available_to_iqra': ('Replit plan credits left for IQRA each month', 'Hosting'),
+ 'apple_dev_usd_year': ('Apple developer account, per year', 'Stores & payments'),
+ 'google_play_usd_once': ('Google Play account, one-off', 'Stores & payments')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",

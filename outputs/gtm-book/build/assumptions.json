@@ -414,15 +414,6 @@
   "note": "assumption: updated Terms and Privacy Policy for subscriptions"
  },
  {
-  "key": "store_accounts_usd",
-  "value": 124,
-  "unit": "USD one-off",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Apple $99 plus Google $25 developer fees, paid in M-1"
- },
- {
   "key": "scholar_review_usd_month",
   "value": 0,
   "unit": "USD per month",
@@ -1042,5 +1033,50 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: list prices sit at the market ceiling so subscriptions also pay fixed costs; if false, prices follow cost plus the band multiple. Conversion is held fixed either way"
+ },
+ {
+  "key": "db_active_hours_month",
+  "value": 730,
+  "unit": "hours per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: conservative: the database stays awake all month under steady traffic after launch"
+ },
+ {
+  "key": "monthly_plan_churn",
+  "value": 0.19,
+  "unit": "fraction per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: research benchmark for monthly plans (monthly_churn_benchmark); used for monthly-plan subscribers only. The blended monthly_churn stays for the free-user load and the payback rule"
+ },
+ {
+  "key": "replit_credits_available_to_iqra",
+  "value": 0,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: the founder's Replit account already uses about $91 a month across all projects, more than the plan's included credits, so none are counted as free for IQRA"
+ },
+ {
+  "key": "apple_dev_usd_year",
+  "value": 99,
+  "unit": "USD per year",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Apple developer fee, charged in Dec 2026 and again in Dec 2027; kept in the first month as conservative although the accounts may already be paid"
+ },
+ {
+  "key": "google_play_usd_once",
+  "value": 25,
+  "unit": "USD one-off",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Google Play registration fee; kept as conservative although the account may already be paid"
  }
 ]
