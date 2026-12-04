@@ -68,7 +68,7 @@ def pnl(v):
 
 def costs(v):
     rows = [[a, show(x, "usd0")] for a, x in v["tbl_costs"]]
-    return ["Where the money goes", f"{v['n_months']} months"], [*rows, ["**Total**", f"**{show(sum(x for _, x in v['tbl_costs']), 'usd0')}**"]]
+    return ["Where the money goes", f"{v['n_months']} months"], [*rows, ["**Total**", f"**{show(v['costs_total'], 'usd0')}**"]]
 
 
 def spend(v):
@@ -116,13 +116,12 @@ def calendar(v):
 
 def measure(v):
     """What to read in the first month, the plan's own figure for it, and what each reading means."""
-    next_line = v["conv_m1"] * v["what_conv_1_0"] / v["what_conv_0_0"]
     return ["Measure", "The plan expects", "If it is better", "If it is worse"], [
         ["**New installs in the first month**", show(v["installs_m1"], "int"),
          f"At {show(v['installs_m1_breakeven'], 'int')} or more, IQRA is on the pace that breaks even over the forecast. Ramadan may flatter this month, so check the next one too.",
          "Do not buy ads to fill the gap. Ask new users how they heard of IQRA, and put all effort into that channel."],
         ["**Installs that subscribe, all countries together**", show(v["conv_m1"], "pct"),
-         f"At about {show(next_line, 'pct')}, IQRA is on the middle line of the profit chart. Wait until a month or so after people install: earlier readings look low.",
+         f"At about {show(v['conv_m1_next'], 'pct')}, IQRA is on the middle line of the profit chart. Wait until a month or so after people install: earlier readings look low.",
          "Improve the moment when the free messages run out. Then test a lower price."],
         ["**Monthly subscribers who cancel**", show(v["in_monthly_plan_churn"], "pct") + " a month",
          "Each subscriber is worth more, so ads may start to pay back. Read this from the second month, when the first renewals are due.",

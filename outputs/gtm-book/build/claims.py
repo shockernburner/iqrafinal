@@ -72,3 +72,8 @@ CLAIMS = [Claim(*c) for c in (
 
 def stale_claims(values: dict) -> list[str]:
     return [f"section {c.section}: {c.text}" for c in CLAIMS if not c.holds(values)]
+
+
+def require_claims(values: dict) -> None:
+    if stale := stale_claims(values):
+        raise ValueError("The workbook has changed and these sentences are no longer true. Rewrite them, then update build/claims.py:\n- " + "\n- ".join(stale))

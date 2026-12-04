@@ -185,10 +185,14 @@ def derived(v: dict, sh: Sheets) -> dict:
     d |= {"replit_90d_total": sum(used.values()), "replit_storage_share": used["storage"] / sum(used.values()),
           "db_size_end": v["storage_gib"][-1]}
     d["wf_lands_share"] = (v["wf_gross"] - v["wf_vat"] - v["wf_store_fee"]) / v["wf_gross"]
+    d["wf_net_price"] = v["wf_gross"] - v["wf_vat"]                        # what the store's commission is taken from
+    d["wf_before_tax"] = d["wf_net_price"] - v["wf_store_fee"] - v["wf_cost"]  # what company tax is taken from
     d["gst_share"] = v["gst_sales"] / v["in_gst_registration_threshold_sgd"]  # both in Singapore dollars
     d["aws_saving_nocredits"] = v["scen_cost_y1_haiku"] - v["scen_cost_y1_aws_nocredits"]
     d["aws_saving_credits"] = v["scen_cost_y1_haiku"] - v["scen_cost_y1_aws_credits"]
     d["sonnet_extra"] = v["scen_cost_y1_replit_sonnet"] - v["scen_cost_y1_haiku"]
+    d["costs_total"] = total("Total costs")
+    d["conv_m1_next"] = d["conv_m1"] * v["what_conv_1_0"] / v["what_conv_0_0"]  # the middle line of the profit chart
     d["users_cost"] = total("AI, voice and hosting for users")
     d["team_cost_m"] = cost("Free accounts for the team and scholars")[-1]
     d["voice_hour"] = v["in_tts_vendor2_usd_per_min"] * 60

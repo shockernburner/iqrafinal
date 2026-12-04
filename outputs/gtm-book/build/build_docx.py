@@ -19,7 +19,7 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Cm, Pt, RGBColor
 
 from build.charts import CHARTS
-from build.claims import stale_claims
+from build.claims import require_claims
 from build.export_values import ROOT, load_values, render
 from build.tables import TABLES
 
@@ -317,8 +317,7 @@ def front(doc, titles, values):
 
 def build_docx(path: Path, values: dict | None = None) -> None:
     values = load_values() if values is None else values
-    if stale := stale_claims(values):
-        raise ValueError("The workbook has changed and these sentences are no longer true. Rewrite them, then update build/claims.py:\n- " + "\n- ".join(stale))
+    require_claims(values)
     texts = [render(f.read_text(), values) for f in sorted(NARRATIVE.glob("*.md"))]
     doc = Document()
     set_up(doc)
