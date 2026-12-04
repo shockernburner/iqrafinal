@@ -36,6 +36,31 @@ function chatThreadQueryKey(id: string) {
   return ["chat-thread", id] as const;
 }
 
+/** The chat with a just-answered turn added, until the saved copy replaces it. */
+function withUnsavedTurn(
+  current: InfiniteData<ChatThreadDetail, string | null> | undefined,
+  chatId: string,
+  turnId: string,
+  userText: string,
+  payload: ChatResponse,
+): InfiniteData<ChatThreadDetail, string | null> {
+  const [newest, ...older] = current?.pages ?? [];
+  const page: ChatThreadDetail = newest ?? { id: chatId, messages: [], hasMore: false, nextCursor: null };
+  const createdAt = new Date().toISOString();
+  const turn: ChatThreadDetail["messages"] = [
+    { id: `${turnId}-user`, role: "user", content: userText, responsePayload: null, createdAt },
+    {
+      id: `${turnId}-assistant`,
+      role: "assistant",
+      content: payload.directAnswer,
+      responsePayload: payload as unknown as Record<string, unknown>,
+      createdAt,
+    },
+  ];
+  const messages = [...page.messages.filter((m) => !m.id?.startsWith(turnId)), ...turn];
+  return { pages: [{ ...page, messages }, ...older], pageParams: current?.pageParams ?? [null] };
+}
+
 async function withRequestTimeout<T>(
   run: (signal: AbortSignal) => Promise<T>,
   timeoutMs: number,
@@ -89,6 +114,7 @@ export default function Chat() {
   const [input, setInput] = useState("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [answerShown, setAnswerShown] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
   const [retryTurn, setRetryTurn] = useState<PendingTurn | null>(null);
   const submissionInFlightRef = useRef(false);
@@ -150,6 +176,7 @@ export default function Chat() {
 
     submissionInFlightRef.current = true;
     setIsGenerating(true);
+    setAnswerShown(false);
     setSendError(null);
     setInput("");
     let pending: PendingTurn =
@@ -157,6 +184,12 @@ export default function Chat() {
         ? retryTurn
         : { turnId: crypto.randomUUID(), userText };
     try {
+      // Ask right away; a new chat is created while the answer is being written.
+      const answer = pending.assistantPayload
+        ? Promise.resolve(pending.assistantPayload)
+        : withRequestTimeout((signal) => sendChat({ prompt: userText }, { signal }), CHAT_GENERATION_TIMEOUT_MS);
+      answer.catch(() => undefined); // reported by the await below
+
       let targetChatId = pending.chatId ?? chatId;
       if (!targetChatId) {
         const thread = await createChat({ title: userText.substring(0, 30) + "..." });
@@ -166,14 +199,17 @@ export default function Chat() {
       pending = { ...pending, chatId: targetChatId };
       setRetryTurn(pending);
 
-      const assistantPayload =
-        pending.assistantPayload ??
-        (await withRequestTimeout(
-          (signal) => sendChat({ prompt: userText }, { signal }),
-          CHAT_GENERATION_TIMEOUT_MS,
-        ));
+      const assistantPayload = await answer;
       pending = { ...pending, assistantPayload };
       setRetryTurn(pending);
+
+      // Show the answer now; saving it takes a few more round trips.
+      await queryClient.cancelQueries({ queryKey: chatThreadQueryKey(targetChatId) });
+      queryClient.setQueryData<InfiniteData<ChatThreadDetail, string | null>>(
+        chatThreadQueryKey(targetChatId),
+        (current) => withUnsavedTurn(current, targetChatId, pending.turnId, userText, assistantPayload),
+      );
+      setAnswerShown(true);
 
       await withRequestTimeout(
         (signal) =>
@@ -387,7 +423,7 @@ export default function Chat() {
               </>
             )}
             
-            {isGenerating && (
+            {isGenerating && !answerShown && (
               <div className="flex gap-4 max-w-[85%]">
                 <div className="w-8 h-8 rounded-md bg-primary/10 flex items-center justify-center shrink-0 mt-1">
                   <img src={logoPng} alt="IQRA" className="w-5 h-5 object-contain" />
