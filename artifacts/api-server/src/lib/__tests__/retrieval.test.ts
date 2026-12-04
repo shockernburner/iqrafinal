@@ -3,12 +3,34 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { query } = vi.hoisted(() => ({ query: vi.fn() }));
 vi.mock("@workspace/db", () => ({ pool: { query } }));
 
-import { extractKeywords, searchKnowledgeChunks } from "../retrieval.js";
+import { extractKeywords } from "../retrieval.js";
 
-const row = (id: string, rank = 0.5) => ({ id, title: `Doc ${id}`, section_heading: null, page_number: 1, text: `text ${id}`, rank });
-const tsqueries = () => query.mock.calls.map((call) => call[1][0]);
+type Row = { id: string; document_id: string; title: string; section_heading: null; page_number: number; text: string; rank: number };
+const row = (id: string, document_id = `doc-${id}`): Row => ({
+  id, document_id, title: `Doc ${id}`, section_heading: null, page_number: 1, text: `text ${id}`, rank: 0.5,
+});
 
-beforeEach(() => query.mockReset());
+// Word statistics as Postgres would report them, and the chunks each search returns.
+let common: Record<string, number> = {};
+let counts: Record<string, number> = {};
+let results: Row[][] = [];
+const searches: string[] = [];
+
+beforeEach(() => {
+  common = {};
+  counts = {};
+  results = [];
+  searches.length = 0;
+  query.mockReset();
+  query.mockImplementation(async (sql: string, params: unknown[]) => {
+    if (sql.includes("pg_stats")) return { rows: Object.entries(common).map(([word, share]) => ({ word, share })) };
+    if (sql.includes("AS t(term)")) {
+      return { rows: (params[0] as string[]).map((term) => ({ term, chunks: String(counts[term] ?? 10) })) };
+    }
+    searches.push(params[0] as string);
+    return { rows: results.shift() ?? [] };
+  });
+});
 
 describe("extractKeywords", () => {
   it("keeps meaningful words, drops stopwords and short words, de-duplicates", () => {
@@ -43,48 +65,51 @@ describe("extractKeywords", () => {
 });
 
 describe("searchKnowledgeChunks", () => {
-  it("searches for all keywords first and stops there when that fills the results", async () => {
-    query.mockResolvedValueOnce({ rows: [1, 2, 3, 4, 5, 6].map((n) => row(`a${n}`)) });
-    const results = await searchKnowledgeChunks("rights of neighbors", 6);
-    expect(tsqueries()).toEqual(["rights & neighbors"]);
-    expect(results).toHaveLength(6);
+  // Fresh module per test: word statistics are remembered for an hour.
+  const search = async (q: string | string[], limit: number) => {
+    vi.resetModules();
+    return (await import("../retrieval.js")).searchKnowledgeChunks(q, limit);
+  };
+
+  it("stops after the all-words search when that fills the results", async () => {
+    results = [[1, 2, 3].map((n) => row(`a${n}`))];
+    expect(await search("sabr gratitude", 3)).toHaveLength(3);
+    expect(searches).toHaveLength(1);
+    expect(searches[0]).toContain(" & ");
   });
 
-  it("fills remaining places from the any-keyword search, all-keyword matches first, no duplicates", async () => {
-    query
-      .mockResolvedValueOnce({ rows: [row("a"), row("b")] })
-      .mockResolvedValueOnce({ rows: [row("a"), row("c"), row("b"), row("d"), row("e"), row("f"), row("g")] });
-    const results = await searchKnowledgeChunks("handle anger at work", 6);
-    expect(tsqueries()).toEqual(["handle & anger & work", "handle | anger | work"]);
-    expect(query.mock.calls[1]![1][1]).toBe(8); // limit + already found
-    expect(results.map((r) => r.text)).toEqual(["text a", "text b", "text c", "text d", "text e", "text f"]);
+  it("loosens the search around the rarest words, not the common ones", async () => {
+    common = { allah: 0.75, people: 0.4 };
+    counts = { "(loan | loans)": 5 };
+    await search("does allah allow people a loan", 6);
+    expect(searches.at(-1)).toBe("(loan | loans)");
   });
 
-  it("runs a single query for a one-keyword question", async () => {
-    query.mockResolvedValueOnce({ rows: [row("x")] });
-    await searchKnowledgeChunks("patience", 6);
-    expect(tsqueries()).toEqual(["patience"]);
+  it("drops words the library never uses, so a typo doesn't empty the results", async () => {
+    counts = { "(mortgagge | mortgagges)": 0 };
+    await search("mortgagge rules", 6);
+    expect(searches).toEqual(["(rules | rule)"]);
   });
 
-  it("searches several queries in order, filling places and skipping duplicates", async () => {
-    query
-      .mockResolvedValueOnce({ rows: [row("e1"), row("e2")] }) // English: all keywords
-      .mockResolvedValueOnce({ rows: [row("e1"), row("e3")] }) // English: any keyword
-      .mockResolvedValueOnce({ rows: [row("e3"), row("b1")] }) // Bengali: any keyword (single word, one query)
-    ;
-    const results = await searchKnowledgeChunks(["barzakh soul", "বারযাখ"], 6);
-    expect(tsqueries()).toEqual(["barzakh & soul", "barzakh | soul", "বারযাখ"]);
-    expect(results.map((r) => r.text)).toEqual(["text e1", "text e2", "text e3", "text b1"]);
+  it("finds other spellings of the same term", async () => {
+    await search("zakah", 6);
+    expect(searches[0]).toContain("zakat");
   });
 
-  it("stops before later queries once the first fills every place", async () => {
-    query.mockResolvedValueOnce({ rows: [1, 2, 3].map((n) => row(`e${n}`)) });
-    await searchKnowledgeChunks(["barzakh soul", "বারযাখ"], 3);
-    expect(tsqueries()).toEqual(["barzakh & soul"]);
+  it("takes at most three chunks per document and skips repeated text", async () => {
+    const copy = { ...row("copy"), text: "text b1" };
+    results = [[row("a1", "A"), row("a2", "A"), row("a3", "A"), row("a4", "A"), row("b1", "B"), copy]];
+    expect((await search("patience", 6)).map((r) => r.text)).toEqual(["text a1", "text a2", "text a3", "text b1"]);
+  });
+
+  it("fills remaining places from the next query", async () => {
+    results = [[row("e1")], [row("b1")]];
+    const found = await search(["barzakh", "বারযাখ"], 6);
+    expect(found.map((r) => r.text)).toEqual(["text e1", "text b1"]);
   });
 
   it("skips the database when there are no meaningful keywords", async () => {
-    expect(await searchKnowledgeChunks("what is it?", 6)).toEqual([]);
+    expect(await search("what is it?", 6)).toEqual([]);
     expect(query).not.toHaveBeenCalled();
   });
 });
