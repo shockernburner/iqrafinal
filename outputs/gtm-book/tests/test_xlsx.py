@@ -8,11 +8,11 @@ import openpyxl
 import pytest
 
 from build.inputs import COUNTRIES, inputs_dict, load_inputs
-from build.model_ref import ISO, compute, trace
+from build.model_ref import ISO, breakeven_subs, compute, trace
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "IQRA_GTM_Book.xlsx"
-SHEETS = ["Dashboard", "Inputs", "Unit costs", "Pricing", "Countries", "P&L Haiku", "P&L Mixed", "P&L Sonnet",
+SHEETS = ["Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", "P&L Haiku", "P&L Mixed", "P&L Sonnet",
           "Money flow & tax", "API", "Scenarios", "Marketing plan", "Sources & checks"]
 ALLOWED = {"SUM", "SUMPRODUCT", "MIN", "MAX", "IF", "AND", "OR", "ROUND", "ROUNDUP", "CEILING", "INDEX", "MATCH"}
 
@@ -118,7 +118,7 @@ LIVE = {
                      aws_activate_credit_validity_months=4, replit_credits_available_to_iqra=25, band_tr="hi",
                      band_sg="low", store_collects_vat_sg=True, wave_size=3, wave2_start_month=2,
                      wave3_start_month=5, w_muslim_pop=0.2, w_ppp=0.45, api_start_month=3, web_share_of_subs=0.4,
-                     price_mult_mid=1.5, haiku_share_mixed=0.9, replit_90d_storage=40, refund_rate=0.06),
+                     price_mult_mid=1.5, haiku_share_mixed=0.9, replit_90d_storage=40, refund_rate=0.06, apple_fee_standard=0.25, worst_usage_multiplier=3),
 }
 
 
@@ -133,10 +133,34 @@ def test_workbook_is_live(book, tmp_path, case):
 
 
 def test_calc_sheets_have_no_hardcoded_numbers(wb):
-    """Only exception: month-number column headings (number format 'M'0)."""
+    """Only exceptions: month-number column headings (number format 'M'0) and the founder's own case on Break-even."""
+    own = {("Break-even", named_cells(wb, n)[0][0].coordinate) for n in TRY_CELLS}
     bad = [(s, c.coordinate, c.value) for s, c in calc_cells(wb)
-           if isinstance(c.value, (int, float)) and not c.number_format.startswith('"M"')]
+           if isinstance(c.value, (int, float)) and (s, c.coordinate) not in own and not c.number_format.startswith('"M"')]
     assert bad == []
+
+
+TRY_CELLS = ("try_fee", "try_use", "try_hires", "try_profit")
+
+
+@pytest.mark.parametrize("own", [(0.3, 1.5, 2, 3000), (0.15, 1, 0, 0), (0.15, 40, 0, 0)], ids=["bigger", "as built", "impossible"])
+def test_own_case_is_live(book, tmp_path, own):
+    """The yellow cells on Break-even give what the reference model gives."""
+    from build.recalc import evaluate, outputs_from
+    path = tmp_path / "copy.xlsx"
+    w = openpyxl.load_workbook(book)
+    for name, value in zip(TRY_CELLS, own):
+        cell = named_cells(w, name)[0][0]
+        assert cell.fill.fgColor.rgb == "FFFFFF00" and cell.font.color.rgb == "FF0000FF"
+        cell.value = value
+    w.save(path)
+    cells = evaluate(path)
+    got, inp = outputs_from(path, cells), inputs_dict()
+    want = breakeven_subs(inp, trace(inp), *own)
+    assert close([got[f"try_{k}"] for k in want], list(want.values()))
+    shown = [v for (s, c), v in cells.items() if s == "Break-even" and c.startswith("B")]
+    assert (want["subs"] or "No number is enough") in shown
+    assert mismatches(got, compute(inp)) == {}, "the four cases must not move"
 
 
 def test_only_allowed_functions(wb):
@@ -208,7 +232,7 @@ def test_dashboard_never_shows_a_floor_as_a_price(wb_values):
 
 
 def test_founder_sheets_use_plain_english(wb_values):
-    for sheet in ("Dashboard", "Marketing plan"):
+    for sheet in ("Dashboard", "Break-even", "Marketing plan"):
         for row in wb_values[sheet].iter_rows():
             for c in row:
                 if isinstance(c.value, str):

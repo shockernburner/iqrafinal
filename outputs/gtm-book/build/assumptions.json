@@ -1393,5 +1393,23 @@
   "checked": "2026-12-03",
   "confidence": "low",
   "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "worst_usage_multiplier",
+  "value": 2,
+  "unit": "times the planned use",
+  "source_url": "",
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "assumption: the worst case asks what happens if subscribers use IQRA this many times as much as planned"
+ },
+ {
+  "key": "apple_small_business_limit_usd",
+  "value": 1000000,
+  "unit": "USD per year, all apps together",
+  "source_url": "https://developer.apple.com/app-store/small-business-program/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "sourced: proceeds in a calendar year across all linked developer accounts; above it Apple's standard commission applies"
  }
 ]

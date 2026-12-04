@@ -5,7 +5,7 @@ import pytest
 
 from build.inputs import inputs_dict, load_inputs
 from build.model_ref import (
-    compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price,
+    breakeven_subs, compute, compute_case, cost_per_answer, delay, payback_factor, payout_lag_months, sg_tax_sgd, store_price,
     sustained_month, tax_by_year, trace,
 )
 
@@ -409,6 +409,9 @@ def test_output_names_exact(out, inp):
              "wf_store_fee", "wf_cost", "wf_tax", "wf_profit", "api_price_per_1k", "api_floor_per_1k", "api_y1_revenue",
              "storage_cost_m12", "country_scores", "waves"}
     want |= {"aws_credits_runout_month"}
+    want |= {f"be_{k}_{c}" for k in ("fixed", "income", "variable", "left", "subs") for c in ("normal", "fee", "busy", "worst")}
+    want |= {"be_costs_month", "be_subs_month", "be_gap_month", "be_worst_costs_month", "be_worst_subs_month",
+             "be_premium_low_left", "be_sonnet_left"}
     want |= {f"scen_cost_{w}_{s}" for w in ["m12", "y1"] for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
     assert set(out) == want
     for c in ("mixed", "sonnet"):
@@ -503,3 +506,64 @@ def test_scenarios_swap_only_the_ai_and_host_at_the_plans_volumes(inp, out):
     more = b["answers"][13] * (800 * 1.3 + 150) * 1.0 / 1e6
     assert dear["scen_cost_m12_aws_nocredits"] - out["scen_cost_m12_aws_nocredits"] == pytest.approx(more)
     assert compute(dict(inp, bedrock_sonnet55_out=99)) == out
+
+
+# ------------------------------------------------------------------------------- subscribers that cover the costs
+
+def test_breakeven_subscribers_are_the_agreed_figures(out):
+    """Ruling 39: the forecast's own month-12 mix."""
+    cases = ("normal", "fee", "busy", "worst")
+    assert [out[f"be_subs_{c}"] for c in cases] == [149, 184, 238, 568]
+    assert [out[f"be_left_{c}"] for c in cases] == pytest.approx([2.97, 2.40, 1.97, 1.96], abs=0.01)
+    assert [out[f"be_fixed_{c}"] for c in cases] == pytest.approx([442, 442, 468, 1111], abs=1)
+
+
+FEE30 = dict(apple_fee_small_business=0.3, google_fee_subscription=0.3)
+
+
+@pytest.mark.parametrize("case,changes", [
+    ("normal", {}), ("fee", FEE30),
+    # a lower margin target only stops the price rule from dropping Premium; list prices stay the same
+    ("busy", {**FEE30, "q_per_day_plus": 2, "q_per_day_premium": 2, "voice_min_per_month_premium": 2, "target_margin": 0,
+              "price_covers_free_users": False}),
+])
+def test_forecast_breaks_even_at_that_many_subscribers(inp, out, case, changes):
+    """Independent check: run the whole forecast with enough installs for that many subscribers in the last month."""
+    changes = {k: v * inp[k] if case == "busy" and k.startswith(("q_per", "voice")) else v for k, v in changes.items()}
+    n = out[f"be_subs_{case}"]
+    installs = inp["organic_installs_month"] * n / trace(inp)["base"]["subs"][13]
+    b = trace(inp | changes | {"organic_installs_month": installs})["base"]
+    assert b["subs"][13] == pytest.approx(n)
+    profit = b["profit"][13] - inp["apple_dev_usd_year"] / 12     # the yearly Apple fee is paid in another month
+    assert -0.1 < profit < out[f"be_left_{case}"] + 0.5
+
+
+def test_breakeven_profit_target_is_after_full_tax(inp):
+    t = trace(inp)
+    need = lambda **k: breakeven_subs(inp, t, 0.15, **k)
+    zero, some = need(), need(profit=1000)
+    assert some["fixed"] == zero["fixed"]
+    per_sub = some["left"] + 2 * inp["sg_bank_inward_tt_fee_sgd"] / inp["usd_sgd"] / some["subs"]
+    target = 1000 / (1 - 0.17) + some["fixed"] + 2 * inp["sg_bank_inward_tt_fee_sgd"] / inp["usd_sgd"]
+    assert some["subs"] == math.ceil(target / per_sub)
+
+
+def test_breakeven_by_month(inp, out):
+    assert len(out["be_subs_month"]) == 14 and out["be_subs_month"][-1] == out["be_subs_normal"]
+    assert out["be_worst_subs_month"][-1] == out["be_subs_worst"]
+    assert out["be_costs_month"][-1] == pytest.approx(out["be_fixed_normal"])
+    assert out["be_gap_month"][-1] == 136 - 149
+    b = trace(inp)["base"]
+    # month 3 holds the one-off ad test, which is left out
+    assert b["lines"]["marketing"][4] == 500 and out["be_costs_month"][4] < 450
+
+
+def test_no_number_of_subscribers_is_enough_when_each_one_loses_money(inp, out):
+    assert out["be_sonnet_left"] < 0
+    assert breakeven_subs(inp, trace(inp), 0.15, use=40)["subs"] == 0
+    none = compute(dict(inp, free_to_paid_conv=0))
+    assert none["be_subs_normal"] == 0
+
+
+def test_yearly_premium_in_lower_income_countries_loses_money_when_use_doubles(out):
+    assert out["be_premium_low_left"] == pytest.approx(1.77 - 2.62, abs=0.01)

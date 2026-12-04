@@ -173,7 +173,9 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'storage_cut_unused_share': ('Storage saving: share taken by unused columns and indexes', 'Hosting'),
  'storage_cold_share': ('Storage saving: share that could move to cheap file storage', 'Hosting'),
  'storage_expected_gib': ('Storage saving: database size the team expected', 'Hosting'),
- 'replit_db_limit_gib': ('Replit database size limit', 'Hosting')}
+ 'replit_db_limit_gib': ('Replit database size limit', 'Hosting'),
+ 'worst_usage_multiplier': ('Worst case: how many times the planned use subscribers make of IQRA', 'Usage'),
+ 'apple_small_business_limit_usd': ('Apple Small Business Program: yearly limit, all apps together (USD)', 'Stores & payments')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",

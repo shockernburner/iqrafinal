@@ -127,6 +127,7 @@ def _level(g, p, lvl, label):
         for b in BANDS:
             s = ps.replace("{b}", b)
             g.row(f"{k}.{b}", f"{lab}, {GROUP[b].lower()}", f"[{n}.{b}]*((1-{s})*{p}price_plus_{per}_{b}+{s}*{p}price_premium_{per}_{b})", tot(f"{k}.{b}"))
+    g.row("ex_ann", "Yearly-plan sales before VAT", "SUMPRODUCT([gann:]/(1+[vat:]))", tot("ex_ann"))
     g.row("hired", "Bangladesh hire in place? (1 = yes)", "IF(OR([hired-1]=1,[subs]>=in_hire_threshold_subs),1,0)", fmt="0")
     for k, src, lab in (("be", "profit", "loss"), ("cash", "cum", "negative cash")):
         g.row(f"{k}_bad", f"Months of {lab} from here to the end", f"[{k}_bad+1]+IF([{src}]<0,1,0)", fmt="0")

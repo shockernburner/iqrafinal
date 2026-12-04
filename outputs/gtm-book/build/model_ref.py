@@ -90,6 +90,7 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "partial_exemption_tier1_cap_sgd", "partial_exemption_tier1_pct", "partial_exemption_tier2_cap_sgd",
     "partial_exemption_tier2_pct", "cit_rebate_ya2027", "cit_rebate_cap_sgd_ya2027",
     # API
+    "worst_usage_multiplier", "apple_fee_standard",
     "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month", "api_list_price_per_1k",
 }
 
@@ -517,7 +518,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
 
     S = {k: [0.0] * N for k in ["subs", "prem_subs", "free", "team", "mau", "revenue", "mtr", "apple_sale", "google_sale",
                                 "web_net", "marketing", "installs", "gross",
-                                "net_mon", "net_ann"]}
+                                "net_mon", "net_ann", "ex_mon", "ex_ann", "ad_test", "hired"]}
     band = {b: {k: [0.0] * N for k in ["pop", "vat", "ios", "spend", "paid", "installs", "new", "mon",
                                        "annsale", "ann", "subs"]} for b in BANDS}
     for t in range(N):
@@ -534,6 +535,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
         on_sale = [r for r in rows if r["wave"] > 0 and m[t] >= r["live_month"]]
         if level != "lean" and m[t] == 3 and on_sale:
             S["marketing"][t] += inp["ad_test_budget_usd"]
+            S["ad_test"][t] = inp["ad_test_budget_usd"]
         if level == "push" and m[t] >= 4 and on_sale:
             best = max(on_sale, key=lambda r: r["ad_limit"] / r["blended_cpi"])  # first listed wins a tie
             band[best["band"]]["spend"][t] += inp["push_ad_budget_usd_month"]
@@ -561,6 +563,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
                 web_net = (web - w * vat_amt) * (1 - refund) - stripe
                 S["gross"][t] += gross
                 S["mtr"][t] += (gross - vat_amt) * (1 - refund)
+                S[f"ex_{plan}"][t] += gross - vat_amt
                 S["apple_sale"][t] += store_net * B["ios"][t]
                 S["google_sale"][t] += store_net * (1 - B["ios"][t])
                 S["web_net"][t] += web_net
@@ -612,6 +615,7 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
                               * ((1 if apple_cash[t] > 0 else 0) + (1 if google_cash[t] > 0 else 0)))
         lines["people"][t] = inp["scholar_review_usd_month"] + inp["founder_salary_usd_month"]
         hired = 1 if (hired or S["subs"][t] >= inp["hire_threshold_subs"]) else 0
+        S["hired"][t] = hired
         lines["hire"][t] = hired * (inp["bd_hire_salary_usd_month"] + inp["sg_to_bd_swift_fee_sgd"] / usd_sgd
                                     + inp["sg_to_bd_swift_agent_fee_usd"])
         lines["marketing"][t] = S["marketing"][t]
@@ -628,6 +632,100 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
             "apple_cash": apple_cash, "google_cash": google_cash, "cash_flow": cash_flow, "cum_cash": cum,
             "peak_cash": -min(0.0, min(cum)), "breakeven_month": sustained_month(profit, m),
             "cum_cash_positive_month": sustained_month(cum, m), "answers": answers}
+
+
+# ------------------------------------------------------------------- subscribers that cover the month's costs
+
+BE_CASES = ["normal", "fee", "busy", "worst"]
+
+
+def breakeven_subs(inp: dict, tr: dict, fee: float, use: float = 1, hires: float = 0, profit: float = 0,
+                   t: int = N - 1) -> dict:
+    """Paying subscribers needed so that a month's income covers its costs (Ruling 39).
+    fee = the stores' commission; use = times the planned questions and voice minutes of subscribers and of the free
+    team accounts; hires = people paid in Bangladesh; profit = wanted profit a month, after full company tax.
+    One subscriber is the average one in the forecast's last month z: same countries, plans, prices and free users.
+      premium(use) = use*(cost_premium_sub_m - attach_m) + attach_m        (attachments are not multiplied)
+      ex   = (ex_mon[z] + SUM(ex_ann[z-11..z])/12)/subs[z]                 (price before VAT, yearly plans spread)
+      comm(f) = f*(1-web_share_of_subs)*ex
+      card = ex - comm(fee_store) - refund_rate*(ex - comm(fee_store)) - revenue[z]/subs[z]      (website card fees)
+      income = ex - comm(fee) - card
+      users  = ((subs[z]-prem_subs[z])*use*cost_plus_sub_m + prem_subs[z]*premium(use))/subs[z]
+      free   = free[z]*cost_free_user_m/subs[z]
+      refund = refund_rate*(ex - comm(fee))
+      fx     = sg_bank_fx_spread_pct*(apple_cash[z] + google_cash[z])/subs[z]*(1-fee)/(1-fee_store)
+      tracked = mtr[z]/subs[z]                                             (sales RevenueCat counts)
+      each   = income - users - free - refund - fx
+    Fixed costs of month t, without one-off set-up costs and the ad test, Apple's yearly fee spread over 12 months:
+      fixed = team[t]*premium(use) + replit_90d_answers/3*(cost_answer_case + hosting_per_answer) + platform + db_compute
+              + storage + replit_credit + resend + bank + admin + people + (marketing - ad_test) + apple_dev_usd_year/12
+              + hires*(bd_hire_salary_usd_month + sg_to_bd_swift_fee_sgd/usd_sgd + sg_to_bd_swift_agent_fee_usd)
+    wires = 2*sg_bank_inward_tt_fee_sgd/usd_sgd   (one transfer from Apple, one from Google, shared by all subscribers)
+    need  = fixed + wires + profit/(1-cit_rate)
+    subs(e) = IF(e <= 0, 0, ROUNDUP(need/e, 0));  0 = no number of subscribers is enough
+    rcat  = IF(subs(each)*tracked >= revenuecat_free_threshold_usd, revenuecat_fee_pct*tracked, 0)
+    result = subs(each - rcat)
+    variable = users + free + refund + fx + rcat + wires/result;  left = income - variable
+    Prices stay the same in every case. Tax is on profit, so it is zero when profit = 0."""
+    b, uc, z, w, refund = tr["base"], tr["unit"], N - 1, inp["web_share_of_subs"], inp["refund_rate"]
+    n = b["subs"][z]
+    per = lambda x: x / n if n > 0 else 0.0
+    premium = use * (uc["cost_premium_sub_m"] - uc["attach_m"]) + uc["attach_m"]
+    ex = per(b["ex_mon"][z] + sum(b["ex_ann"][z - 11:z + 1]) / 12)
+    now = tr["pricing"]["fee_store"]
+    comm, comm_now = fee * (1 - w) * ex, now * (1 - w) * ex
+    card = (ex - comm_now) * (1 - refund) - per(b["revenue"][z])
+    income = ex - comm - card
+    users = per((n - b["prem_subs"][z]) * use * uc["cost_plus_sub_m"] + b["prem_subs"][z] * premium)
+    free = per(b["free"][z] * uc["cost_free_user_m"])
+    fx = inp["sg_bank_fx_spread_pct"] * per(b["apple_cash"][z] + b["google_cash"][z]) * (1 - fee) / (1 - now)
+    variable = users + free + refund * (ex - comm) + fx
+    fixed = (b["team"][t] * premium
+             + inp["replit_90d_answers"] / 3 * (uc["cost_answer_case"] + uc["hosting_per_answer"])
+             + sum(b["lines"][k][t] for k in ("platform", "db_compute", "storage", "replit_credit", "resend", "bank",
+                                               "admin", "people", "marketing"))
+             - b["ad_test"][t] + inp["apple_dev_usd_year"] / 12
+             + hires * (inp["bd_hire_salary_usd_month"] + inp["sg_to_bd_swift_fee_sgd"] / inp["usd_sgd"]
+                        + inp["sg_to_bd_swift_agent_fee_usd"]))
+    wires = 2 * inp["sg_bank_inward_tt_fee_sgd"] / inp["usd_sgd"]
+    need = fixed + wires + profit / (1 - inp["cit_rate"])
+    subs = lambda each: roundup_whole(need / each) if each > 0 else 0.0
+    tracked = per(b["mtr"][z])
+    if subs(income - variable) * tracked >= inp["revenuecat_free_threshold_usd"]:
+        variable += inp["revenuecat_fee_pct"] * tracked
+    needed = subs(income - variable)
+    variable += wires / needed if needed else 0.0
+    return {"fixed": fixed, "income": income, "variable": variable, "left": income - variable, "subs": needed}
+
+
+def breakeven(inp: dict, tr: dict) -> dict:
+    """The four cases and the month-by-month rows (h[t] = 1 if the forecast already pays a hire in month t).
+    normal: fee_store, planned use, h;  fee: apple_fee_standard for both stores;
+    busy: the same with worst_usage_multiplier;  worst: the same with one more hire
+    be_gap_month[t] = ROUND(subs[t], 0) - be_subs_month[t]
+    be_premium_low_left = what one yearly Premium subscriber in lower-income countries leaves a month in the busy case:
+        price_premium_y_low/12/(1+vat_band_low)*(1-refund_rate)*((1-apple_fee_standard)*(1-sg_bank_fx_spread_pct)
+        - revenuecat_fee_pct) - premium(worst_usage_multiplier)       (its free users not counted)
+    be_sonnet_left = normal income and variable costs per subscriber, with Sonnet's costs per user."""
+    high, busy, hired = inp["apple_fee_standard"], inp["worst_usage_multiplier"], tr["base"]["hired"]
+    case = {"normal": (tr["pricing"]["fee_store"], 1, 0), "fee": (high, 1, 0), "busy": (high, busy, 0), "worst": (high, busy, 1)}
+    at = lambda c, t=N - 1: breakeven_subs(inp, tr, case[c][0], case[c][1], hired[t] + case[c][2], t=t)
+    out = {f"be_{k}_{c}": v for c in BE_CASES for k, v in at(c).items()}
+    normal, worst = [at("normal", t) for t in range(N)], [at("worst", t) for t in range(N)]
+    out |= {"be_costs_month": [x["fixed"] for x in normal], "be_subs_month": [x["subs"] for x in normal],
+            "be_worst_costs_month": [x["fixed"] for x in worst], "be_worst_subs_month": [x["subs"] for x in worst]}
+    out["be_gap_month"] = [excel_round(n) - x for n, x in zip(tr["base"]["subs"], out["be_subs_month"])]
+    uc, b = tr["unit"], tr["base"]
+    out["be_premium_low_left"] = (
+        tr["pricing"]["price_premium_y_low"] / 12 / (1 + tr["pricing"]["vat_band"]["low"]) * (1 - inp["refund_rate"])
+        * ((1 - high) * (1 - inp["sg_bank_fx_spread_pct"]) - inp["revenuecat_fee_pct"])
+        - busy * (uc["cost_premium_sub_m"] - uc["attach_m"]) - uc["attach_m"])
+    s, n = unit_costs(inp, "sonnet"), b["subs"][N - 1]
+    extra = ((n - b["prem_subs"][N - 1]) * (s["cost_plus_sub_m"] - uc["cost_plus_sub_m"])
+             + b["prem_subs"][N - 1] * (s["cost_premium_sub_m"] - uc["cost_premium_sub_m"])
+             + b["free"][N - 1] * (s["cost_free_user_m"] - uc["cost_free_user_m"]))
+    out["be_sonnet_left"] = out["be_left_normal"] - (extra / n if n > 0 else 0.0)
+    return out
 
 
 # ------------------------------------------------------------------------------------------------ tax
@@ -815,10 +913,11 @@ def compute_case(inp: dict, case: str) -> dict:
 
 def compute(inp: dict) -> dict:
     """The output names (Excel defined names / values.json keys): the haiku case (the plan) unprefixed, the PER_CASE
-    names again as mixed_* and sonnet_*, plus the waterfall, infrastructure scenarios and API."""
+    names again as mixed_* and sonnet_*, plus the waterfall, infrastructure scenarios, API and break-even subscribers."""
     tr = trace(inp)
     out = _case_outputs(tr) | waterfall(inp, tr["unit"], tr["pricing"]) | api(inp, tr["unit"])
     out |= scenarios(inp, tr["timeline"], tr["unit"], tr["storage"], tr["base"])
+    out |= breakeven(inp, tr)
     for case in ("mixed", "sonnet"):
         o = compute_case(inp, case)
         out |= {f"{case}_{k}": o[k] for k in PER_CASE}
