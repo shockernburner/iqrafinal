@@ -77,7 +77,7 @@ tbody th { color: var(--ink); font-size: 16px; }
 .rows { margin-top: 24px; display: grid; gap: 14px; }
 .row { display: grid; grid-template-columns: 21rem minmax(0, 1fr) 5rem; gap: 4px 18px; align-items: center; }
 .row b { font-weight: 600; text-align: right; }
-.total { font-weight: 600; } .row small { display: block; line-height: 1.35; } .row br { display: none; }
+.total { font-weight: 600; } .row small { display: block; line-height: 1.35; font-weight: 400; } .row br { display: none; }
 .two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px 48px; align-items: center; margin-top: 20px; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; margin: 18px 0 0; padding: 0; list-style: none; }
 .key svg { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; }
@@ -125,6 +125,13 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
 </header>
 <main>
+<section id="subscribers">
+  <h2>149 paying subscribers cover a month's costs, or 568 in the worst case</h2>
+  <p>The forecast reaches 136 in January 2028. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, no number would be enough.</p>
+  <div class="rows"><div class="row total"><span>Normal: stores take 15%<br><small>$442 fixed costs, $2.97 left per subscriber</small></span><svg aria-hidden="true" height="18"><rect class="keep" x="0.00%" width="26.23%" height="18" rx="4"/><rect class="keep" width="2.00%" height="18"/></svg><b>149</b></div><div class="row"><span>Stores take 30%<br><small>$442 fixed costs, $2.40 left per subscriber</small></span><svg aria-hidden="true" height="18"><rect class="rest" x="0.00%" width="32.39%" height="18" rx="4"/><rect class="rest" width="2.00%" height="18"/></svg><b>184</b></div><div class="row"><span>Stores take 30%, and subscribers use IQRA 2 times as much<br><small>$468 fixed costs, $1.97 left per subscriber</small></span><svg aria-hidden="true" height="18"><rect class="rest" x="0.00%" width="41.90%" height="18" rx="4"/><rect class="rest" width="2.00%" height="18"/></svg><b>238</b></div><div class="row total"><span>Worst case: the same, plus one hire in Bangladesh<br><small>$1,111 fixed costs, $1.96 left per subscriber</small></span><svg aria-hidden="true" height="18"><rect class="out" x="0.00%" width="100.00%" height="18" rx="4"/><rect class="out" width="2.00%" height="18"/></svg><b>568</b></div></div>
+  <p>In the last two cases, each yearly Premium subscriber in lower-income countries loses IQRA about $0.85 a month.</p>
+  <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to 30% when all your apps together earn more than $1,000,000 a year. Google's stays at 15%. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>
+</section>
 <section id="prices">
   <h2>What people pay</h2>
   <div class="cards">
@@ -143,7 +150,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 </section>
 <section id="payment">
   <h2>Where one payment goes</h2>
-  <p>One month of Plus in a higher-income country. IQRA keeps $5.55 of $9.99 to pay its fixed costs, which are about $407 a month. The store's fee and company tax do not come off the full price.</p>
+  <p>One month of Plus in a higher-income country. IQRA keeps $5.55 of $9.99 to pay its fixed costs, which are about $442 a month. The store's fee and company tax do not come off the full price.</p>
   <div class="rows"><div class="row total"><span>The subscriber pays</span><svg aria-hidden="true" height="18"><rect class="keep" x="0.00%" width="100.00%" height="18" rx="4"/><rect class="keep" width="2.00%" height="18"/></svg><b>$9.99</b></div><div class="row"><span>VAT (sales tax)<br><small>13% on average, added to the price before tax</small></span><svg aria-hidden="true" height="18"><rect class="out" x="88.13%" width="11.87%" height="18" rx="4"/></svg><b>$1.19</b></div><div class="row"><span>Apple or Google<br><small>15% of $8.80, the price before sales tax</small></span><svg aria-hidden="true" height="18"><rect class="out" x="74.91%" width="13.22%" height="18" rx="4"/></svg><b>$1.32</b></div><div class="row"><span>Running costs<br><small>AI, hosting, free users, refunds and small fees</small></span><svg aria-hidden="true" height="18"><rect class="out" x="66.97%" width="7.94%" height="18" rx="4"/></svg><b>$0.79</b></div><div class="row"><span>Company tax<br><small>17% of $6.69, the profit on this payment, not of the price</small></span><svg aria-hidden="true" height="18"><rect class="out" x="55.59%" width="11.38%" height="18" rx="4"/></svg><b>$1.14</b></div><div class="row total"><span>Left for fixed costs and profit</span><svg aria-hidden="true" height="18"><rect class="keep" x="0.00%" width="55.59%" height="18" rx="4"/><rect class="keep" width="2.00%" height="18"/></svg><b>$5.55</b></div></div>
   <p><b>Apple's 15% needs its Small Business Program.</b> Ask Apple to add Vantward, because the standard rate is 30%.</p>
   <p class="soft">The forecast owes no company tax, because it makes a loss. The bar shows the full rate, for a profitable year. These are estimates, so confirm with your Singapore accountant.</p>
@@ -183,7 +190,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 </section>
 </main>
 <footer>
-  <p>Figures as of 3 December 2026, in US dollars. In Singapore dollars, the cash needed is S$6,433 and the loss is S$7,399. The forecast runs from December 2026 to January 2028.</p>
+  <p>Figures as of 4 December 2026, in US dollars. In Singapore dollars, the cash needed is S$6,433 and the loss is S$7,399. The forecast runs from December 2026 to January 2028.</p>
   <p>Vantward Solutions Pte Ltd, Singapore. The Word book has the reasons, and the workbook has every sum and source.</p>
 </footer>
 </body>

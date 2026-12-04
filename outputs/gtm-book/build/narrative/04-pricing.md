@@ -39,6 +39,6 @@ At {{price_plus_m_hi|usd}} a month and {{price_plus_y_hi|usd}} a year, Plus is i
 
 @chart waterfall | One month of Plus in a higher-income country: {{wf_gross|usd}} paid, {{wf_profit|usd}} left | Waterfall chart. Of {{wf_gross|usd}} paid, {{wf_vat|usd}} is VAT, {{wf_store_fee|usd}} goes to Apple or Google, {{wf_cost|usd}} is running cost and fees, {{wf_tax|usd}} is company tax at the full rate, and {{wf_profit|usd}} is left.
 
-**Why is so much left?** The deductions do not all come off the full price. The store takes {{fee_store|pct}} of {{wf_net_price|usd}}, the price before sales tax. Company tax is {{in_cit_rate|pct}} of the {{wf_before_tax|usd}} profit on the payment, not of the price. Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program, because its standard rate is {{in_apple_fee_standard|pct}}. For the tax, confirm with your Singapore accountant.
+**Why is so much left?** The deductions do not all come off the full price. The store takes {{fee_store|pct}} of {{wf_net_price|usd}}, the price before sales tax. Company tax is {{in_cit_rate|pct}} of the {{wf_before_tax|usd}} profit on the payment, not of the price. Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program, because its standard rate is {{in_apple_fee_standard|pct}}. That rate also applies once all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year (section 5). For the tax, confirm with your Singapore accountant.
 
-Each subscriber is profitable. What IQRA lacks is enough of them to pay the fixed costs, about {{fixed_m12|usd0}} a month.
+Each subscriber is profitable. What IQRA lacks is enough of them to pay the fixed costs, about {{be_fixed_normal|usd0}} a month.

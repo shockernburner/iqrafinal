@@ -172,9 +172,9 @@ def derived(v: dict, sh: Sheets) -> dict:
     d["low_share_m1"] = line("Installs, lower-income countries")[launch] / installs[launch]
     sales_costs = total("Currency and bank fees on store payouts")
     d["cost_if_no_sales"] = total("Total costs") - sales_costs
-    d["fixed_m12"] = v["series_costs_base"][-1] - sum(cost(x)[-1] for x in (
-        "AI, voice and hosting for users", "Free accounts for the team and scholars",
-        "Currency and bank fees on store payouts", "Advertising"))
+    d["premium_low_loss"] = -v["be_premium_low_left"]
+    d["subs_short"] = -v["be_gap_month"][-1]
+    d["subs_low_share"] = (line("Monthly-plan subscribers, lower-income countries")[-1] + line("Yearly-plan subscribers, lower-income countries")[-1]) / subs[-1]
     d["setup_cost"] = v["in_legal_setup_usd"] + v["in_apple_dev_usd_year"] + v["in_google_play_usd_once"]
 
     for key, cell in (("haiku", "cost_answer_haiku55"), ("sonnet", "cost_answer_base"), ("mixed", "cost_answer_mixed")):

@@ -78,6 +78,20 @@ def spend(v):
              for n, (ads, cash, month, inc, p) in zip(names, v["tbl_spend"])])
 
 
+def breakeven_cases(v):
+    """The four cases of the Break-even sheet: [key, name]."""
+    high = f"Stores take {show(v['in_apple_fee_standard'], 'pct')}"
+    return [["normal", f"Normal: stores take {show(v['fee_store'], 'pct')}"], ["fee", high],
+            ["busy", f"{high}, and subscribers use IQRA {show(v['in_worst_usage_multiplier'], 'num')} times as much"],
+            ["worst", "Worst case: the same, plus one hire in Bangladesh"]]
+
+
+def breakeven(v):
+    return (["Each month", "Fixed costs", "Income per subscriber", "Costs per subscriber", "Left per subscriber", "Subscribers needed"],
+            [[name, show(v[f"be_fixed_{c}"], "usd0"), *(show(v[f"be_{k}_{c}"], "usd") for k in ("income", "variable", "left")),
+              f"**{show(v[f'be_subs_{c}'], 'int')}**"] for c, name in breakeven_cases(v)])
+
+
 def whatif(v):
     head = ["Free installs a month", *(f"If {show(v[f'what_conv_{i}_0'], 'pct')} subscribe" for i in range(3))]
     return head, [[show(v[f"what_inst_0_{j}"], "int"), *(show(v[f"what_profit_{i}_{j}"], "usd0") for i in range(3))] for j in range(3)]
@@ -166,5 +180,5 @@ def sources(v):
     return ["Topic", "Source", "Figures used"], rows
 
 
-TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, web, pnl, costs, spend, whatif, scenarios, api_packages,
+TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, web, pnl, costs, breakeven, spend, whatif, scenarios, api_packages,
                                   api_buyers, countries, free_channels, calendar, measure, assumptions, sources)}

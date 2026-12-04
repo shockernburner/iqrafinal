@@ -15,6 +15,7 @@ Launch the paid app on Google Play and the App Store for Ramadan {{ramadan_year|
 | How much cash does IQRA need? | **{{peak_cash_base|usd0}}** ({{peak_cash_base|sgd0}}), with the lowest point in {{peak_cash_when|text}} |
 | What does it lose over the forecast? | **{{loss_base|usd0}}** ({{loss_base|sgd0}}) over {{n_months|int}} months, {{n_prep|int}} of them before launch |
 | When does income cover the monthly costs? | **Not within the forecast.** In {{last_month_name|text}} income is still {{gap_m12|usd0}} short, with about {{subs_m12|int}} paying subscribers |
+| How many paying subscribers cover a month's costs? | **{{be_subs_normal|int}}** in the normal case. In the worst case, **{{be_subs_worst|int}}**: stores take {{in_apple_fee_standard|pct}}, subscribers use IQRA {{in_worst_usage_multiplier|int}} times as much, and one person is hired in Bangladesh (section 6) |
 | What would make the whole forecast break even? | About **{{what_breakeven_installs|int}} free installs a month**, {{installs_multiple|num}} times the plan, once every country is open |
 | What does a subscription cost? | Plus from {{price_plus_m_low|usd}} to {{price_plus_m_hi|usd}} a month, Premium from {{price_premium_m_low|usd}} to {{price_premium_m_hi|usd}}, depending on the country |
 

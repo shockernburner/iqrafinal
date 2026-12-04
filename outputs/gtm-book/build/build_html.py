@@ -12,7 +12,7 @@ from PIL import Image
 
 from build.claims import require_claims
 from build.export_values import ROOT, load_values, render
-from build.tables import calendar, show
+from build.tables import breakeven_cases, calendar, show
 
 TEMPLATE = Path(__file__).with_name("onepager_template.html")
 LOGO = ROOT.parent.parent / "artifacts/iqra-assistant/src/assets/logo.png"
@@ -48,6 +48,14 @@ def logo(v):
 
 def gauge(v):
     return bar(("track", 0, 1), ("keep", 0, v["in_organic_installs_month"] / v["what_breakeven_installs"]), height=20)
+
+
+def subscribers(v):
+    cases = breakeven_cases(v)
+    most = max(v[f"be_subs_{c}"] for c, _ in cases)
+    return rows((f'{name}<br><small>{fig(f"be_fixed_{c}", "usd0")} fixed costs, {fig(f"be_left_{c}", "usd")} left per subscriber</small>',
+                 bar(("keep" if c == "normal" else "out" if c == "worst" else "rest", 0, v[f"be_subs_{c}"] / most)), fig(f"be_subs_{c}", "int"), c in ("normal", "worst"))
+                for c, name in cases)
 
 
 def price_table(tier):
@@ -158,7 +166,7 @@ def timeline(v):
     return f'<ol class="time">{"".join(out)}</ol>'
 
 
-PARTS = {"logo": logo, "gauge": gauge, "plus": lambda v: price_table("plus"), "premium": lambda v: price_table("premium"), "payment": payment,
+PARTS = {"logo": logo, "gauge": gauge, "subscribers": subscribers, "plus": lambda v: price_table("plus"), "premium": lambda v: price_table("premium"), "payment": payment,
          "breakeven": breakeven, "waves": waves, "ai": ai, "timeline": timeline}
 
 

@@ -63,9 +63,16 @@ def test_first_screen_has_the_four_answers(page, values):
 
 
 def test_every_section_is_there(page):
-    ids = ["prices", "payment", "breakeven", "countries", "ai", "timeline", "now"]
+    ids = ["subscribers", "prices", "payment", "breakeven", "countries", "ai", "timeline", "now"]
     assert [s.get("id") for s in page.iter("section")] == ids
     assert all(len(page.get_element_by_id(i).findall(".//svg")) for i in ("payment", "breakeven", "ai", "timeline"))
+
+
+def test_the_four_break_even_cases_come_first(page, values):
+    text = words(page.get_element_by_id("subscribers"))
+    for c in ("normal", "fee", "busy", "worst"):
+        assert fmt(f"be_subs_{c}", "int", values) in text and fmt(f"be_left_{c}", "usd", values) in text
+    assert "confirm with your singapore accountant" in text.lower()
 
 
 def test_payment_shows_what_each_rate_applies_to(page, values):

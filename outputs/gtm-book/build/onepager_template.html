@@ -77,7 +77,7 @@ tbody th { color: var(--ink); font-size: 16px; }
 .rows { margin-top: 24px; display: grid; gap: 14px; }
 .row { display: grid; grid-template-columns: 21rem minmax(0, 1fr) 5rem; gap: 4px 18px; align-items: center; }
 .row b { font-weight: 600; text-align: right; }
-.total { font-weight: 600; } .row small { display: block; line-height: 1.35; } .row br { display: none; }
+.total { font-weight: 600; } .row small { display: block; line-height: 1.35; font-weight: 400; } .row br { display: none; }
 .two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px 48px; align-items: center; margin-top: 20px; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; margin: 18px 0 0; padding: 0; list-style: none; }
 .key svg { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; }
@@ -125,6 +125,13 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
 </header>
 <main>
+<section id="subscribers">
+  <h2>{{be_subs_normal|int}} paying subscribers cover a month's costs, or {{be_subs_worst|int}} in the worst case</h2>
+  <p>The forecast reaches {{subs_m12|int}} in {{last_month_name|text}}. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, no number would be enough.</p>
+  <!--@subscribers-->
+  <p>In the last two cases, each yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month.</p>
+  <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to {{in_apple_fee_standard|pct}} when all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google's stays at {{in_google_fee_subscription|pct}}. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>
+</section>
 <section id="prices">
   <h2>What people pay</h2>
   <div class="cards">
@@ -143,7 +150,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 </section>
 <section id="payment">
   <h2>Where one payment goes</h2>
-  <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} of {{wf_gross|usd}} to pay its fixed costs, which are about {{fixed_m12|usd0}} a month. The store's fee and company tax do not come off the full price.</p>
+  <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} of {{wf_gross|usd}} to pay its fixed costs, which are about {{be_fixed_normal|usd0}} a month. The store's fee and company tax do not come off the full price.</p>
   <!--@payment-->
   <p><b>Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program.</b> Ask Apple to add Vantward, because the standard rate is {{in_apple_fee_standard|pct}}.</p>
   <p class="soft">The forecast owes no company tax, because it makes a loss. The bar shows the full rate, for a profitable year. These are estimates, so confirm with your Singapore accountant.</p>

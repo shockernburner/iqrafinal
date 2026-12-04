@@ -146,7 +146,14 @@ def test_model_unit_wording(doc):
 def test_derived_costs_come_from_the_cost_lines(values):
     v = values
     assert v["team_cost_m"] == pytest.approx(v["in_team_premium_accounts"] * v["cost_premium_sub_m"])
-    assert 0.6 < v["fixed_m12"] / v["costs_m12"] < 1
+    assert 0.6 < v["be_fixed_normal"] / v["costs_m12"] < 1
+
+
+def test_break_even_cases_are_in_the_book(doc, values):
+    s = sections(doc)
+    shown = [fmt(f"be_subs_{c}", "int", values) for c in ("normal", "fee", "busy", "worst")]
+    assert all(x in s[TITLES[5]] for x in shown) and shown[0] in s[TITLES[0]] and shown[3] in s[TITLES[0]]
+    assert "all your apps together" in s[TITLES[3]] and "all your apps together" in s[TITLES[4]]
 
 
 def test_word_xml_is_in_schema_order(doc):

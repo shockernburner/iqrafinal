@@ -22,6 +22,20 @@ Installs start below {{in_organic_installs_month|int}} because not every country
 
 Most of the cost is the same however many people use IQRA. AI and voice for all users come to only {{users_cost|usd0}}. That is why growth helps so much: each new subscriber adds far more income than cost.
 
+## How many subscribers cover the costs
+
+**About {{be_subs_normal|int}} paying subscribers cover a month's costs. In the worst case it takes {{be_subs_worst|int}}.** The forecast reaches {{subs_m12|int}} in {{last_month_name|text}}, so it ends {{subs_short|int}} short.
+
+@table breakeven | Subscribers needed to cover one month's costs, in US dollars
+
+Fixed costs are the bills that stay the same however many people subscribe. Divide them by what each subscriber leaves to get the subscribers needed. One-off set-up costs and the ad test are left out. Prices stay the same in every case.
+
+- **Why a subscriber leaves so little:** {{subs_low_share|pct0}} of subscribers are in lower-income countries, where prices are lower. {{in_annual_share_of_subs|pct}} of new subscribers choose the yearly plan, which is cheaper per month.
+- **The higher store fee is cautious.** Only Apple's share can rise, not Google's (section 5).
+- **Heavy use has a weak spot.** In the last two cases, a yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month. If you see use like that, raise that price or stop selling that plan.
+- **Haiku is essential.** On Sonnet, each subscriber costs more than they bring in at these prices. No number of subscribers would cover the costs.
+- **There is no company tax at this point,** because the tax is on profit. To make a profit as well, use the yellow cells on the workbook's Break-even sheet. They count the full {{in_cit_rate|pct}} tax. Please confirm with your Singapore accountant.
+
 ## How much to spend on ads
 
 @table spend | Three levels of spending over the forecast, in US dollars
