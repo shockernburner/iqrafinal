@@ -31,6 +31,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import AdminContentEditor from "@/components/admin-content-editor";
 import AdminDonors from "@/components/admin-donors";
+import { useRecentlyActive } from "@/hooks/use-recently-active";
 import { AdminDocumentsTable, IndexingProgress, type DocumentAction } from "@/components/admin-documents-table";
 import AdminCorporateSponsors from "@/components/admin-corporate-sponsors";
 import { KbUploadGate } from "@/components/kb-upload-gate";
@@ -62,9 +63,12 @@ export default function AdminDashboard() {
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("documents");
   
+  // Live stats pause when nobody is using the page: each refresh keeps the
+  // database running, and it is billed for the time it is in use.
+  const recentlyActive = useRecentlyActive(2 * 60_000);
   const { data: overview, isLoading: isLoadingOverview } = useGetAdminOverview({
     query: {
-      refetchInterval: 5000,
+      refetchInterval: recentlyActive ? 5000 : false,
       refetchIntervalInBackground: false,
     } as any,
   });
