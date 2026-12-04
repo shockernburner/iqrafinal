@@ -62,6 +62,11 @@ What that means for the 3-month launch budget (from `outputs/IQRA_AppStore_Launc
 - **The fix:** each Bengali or Arabic question is first turned into English search keywords by Claude's smallest model, for **about $0.0005 per question** (~2% of an answer).
 - **Cost avoided:** this replaces a paid meaning-based (embeddings) search service.
 
+### 7. The database sleeps when nobody is using IQRA (December 2026)
+- **The problem:** Replit bills the database ($0.16/hour) while it is in use and for 5 minutes after the last query. The indexing worker asked "anything to index?" every 5 seconds, so the database stayed on for as long as the server did. 27 Nov – 4 Dec: 43.71 hours, $6.99.
+- **The fix:** the worker now checks once on start, then waits until a document is uploaded. The Drive import checker runs only while an import is unfinished, and the admin page's live stats pause after 2 minutes without activity.
+- **To confirm on Replit:** Usage → IQRA → Storage → "Production database compute" hours should grow more slowly per day.
+
 ## Deliberately deferred (paid, for when donations allow)
 
 | Upgrade | Why it's deferred | Rough cost |

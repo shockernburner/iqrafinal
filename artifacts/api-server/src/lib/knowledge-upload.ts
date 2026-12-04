@@ -2,6 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import path from "node:path";
 import { pool } from "@workspace/db";
 import { objectStorageClient } from "./objectStorage";
+import { wakeIngestionWorker } from "./ingestion-signal";
 
 const allowedTypes = new Map([
   ["pdf", new Set(["application/pdf"])],
@@ -123,6 +124,7 @@ export async function storeKnowledgeUpload(file: Express.Multer.File, userId: st
       [userId, version.rows[0]!.id, JSON.stringify({ fileName: safeName, sha256, jobId: job.rows[0]!.id })],
     );
     await client.query("COMMIT");
+    wakeIngestionWorker();
     return {
       documentId: document.rows[0]!.id,
       versionId: version.rows[0]!.id,

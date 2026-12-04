@@ -2,11 +2,16 @@ import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import { pool } from "@workspace/db";
 import { logger } from "./logger";
+import { onIngestionWake } from "./ingestion-signal";
 import { deleteKnowledgeObject, readKnowledgeObject } from "./knowledge-upload";
 
 const chunkChars = Number(process.env.INGESTION_CHUNK_CHARS ?? 2600);
 const overlapChars = Number(process.env.INGESTION_CHUNK_OVERLAP_CHARS ?? 350);
-const pollIntervalMs = Number(process.env.INGESTION_POLL_INTERVAL_MS ?? 5000);
+// While some job is in progress (here or on another server), check this often so
+// an interrupted one is reclaimed. With nothing to index, the worker sleeps until
+// it is woken: the database is billed while in use and for 5 minutes after the
+// last query, so regular polling would keep it running around the clock.
+const busyPollMs = 60 * 1000;
 
 function cleanText(value: string) {
   return String(value ?? "")
@@ -272,20 +277,51 @@ async function processJob(job: ClaimedJob) {
 }
 
 let running = false;
+let wakeRequested = false;
+let endSleep: (() => void) | null = null;
+
+function wake() {
+  wakeRequested = true;
+  endSleep?.();
+}
+
+/** Sleeps until woken, or for `ms` if given. A wake that came while busy isn't lost. */
+async function sleepUntilWoken(ms: number | null) {
+  if (!wakeRequested) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await new Promise<void>((resolve) => {
+      endSleep = resolve;
+      if (ms !== null) timer = setTimeout(resolve, ms);
+    });
+    clearTimeout(timer);
+    endSleep = null;
+  }
+  wakeRequested = false;
+}
+
+async function anyJobInProgress() {
+  const result = await pool.query("SELECT 1 FROM ingestion_jobs WHERE status = 'processing' LIMIT 1");
+  return (result.rowCount ?? 0) > 0;
+}
 
 /** Stops picking up new jobs; a job already running finishes or is reclaimed later via its lease. */
 export function stopIngestionWorker() {
   running = false;
+  onIngestionWake(null);
+  wake();
 }
 
 export function startIngestionWorker() {
   if (running) return;
   running = true;
-  logger.info({ pollIntervalMs }, "Starting background ingestion worker");
+  wakeRequested = false;
+  onIngestionWake(wake);
+  logger.info("Starting background ingestion worker");
 
   let lastReclaimAt = 0;
   const loop = async () => {
     while (running) {
+      let sleepMs: number | null = busyPollMs;
       try {
         if (Date.now() - lastReclaimAt >= staleReclaimIntervalMs) {
           lastReclaimAt = Date.now();
@@ -296,10 +332,11 @@ export function startIngestionWorker() {
           await processJob(job);
           continue;
         }
+        if (!(await anyJobInProgress())) sleepMs = null;
       } catch (error) {
         logger.error({ err: error }, "Ingestion worker poll failed");
       }
-      await new Promise((resolve) => setTimeout(resolve, pollIntervalMs));
+      await sleepUntilWoken(sleepMs);
     }
   };
 

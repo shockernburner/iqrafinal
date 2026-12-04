@@ -473,6 +473,8 @@ function isRunningHere() {
 export async function getDriveImportStatus(): Promise<DriveImportJob | null> {
   const store = await getStore();
   const latest = await store.latestJob();
+  // Running on another server, or interrupted: watch it in case it needs resuming.
+  if (latest && !latest.finishedAt && !isRunningHere()) watchForInterruptedImport();
   if (state.job && (!latest || latest.id === state.job.id)) return state.job;
   return latest;
 }
@@ -532,16 +534,37 @@ export async function resumeDriveImport(): Promise<boolean> {
   return true;
 }
 
-let resumeTimer: ReturnType<typeof setInterval> | null = null;
+let resumerStarted = false;
+let resumeTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** Checks for an interrupted import now and every minute. */
-export function startDriveImportResumer() {
-  const check = () => {
-    resumeDriveImport().catch((err) => logger.error({ err }, "Drive import resume check failed"));
-  };
-  check();
-  resumeTimer = setInterval(check, RESUME_CHECK_MS);
+/** Checks again in a minute, unless a check is already due. */
+function watchForInterruptedImport() {
+  if (!resumerStarted || resumeTimer || state.stopping) return;
+  resumeTimer = setTimeout(() => {
+    resumeTimer = null;
+    void checkForInterruptedImport();
+  }, RESUME_CHECK_MS);
   resumeTimer.unref?.();
+}
+
+async function checkForInterruptedImport() {
+  try {
+    if (isRunningHere() || (await resumeDriveImport())) return;
+    const latest = await (await getStore()).latestJob();
+    if (latest && !latest.finishedAt) watchForInterruptedImport();
+  } catch (err) {
+    logger.error({ err }, "Drive import resume check failed");
+    watchForInterruptedImport();
+  }
+}
+
+/**
+ * Resumes an interrupted import on server start. Keeps checking each minute only
+ * while an import is unfinished, so an idle server lets the database sleep.
+ */
+export function startDriveImportResumer() {
+  resumerStarted = true;
+  void checkForInterruptedImport();
 }
 
 /**
@@ -550,7 +573,8 @@ export function startDriveImportResumer() {
  */
 export async function stopDriveImport() {
   state.stopping = true;
-  if (resumeTimer) clearInterval(resumeTimer);
+  if (resumeTimer) clearTimeout(resumeTimer);
+  resumeTimer = null;
   if (!state.job || state.job.finishedAt) return;
   const store = await getStore();
   await store.release(instanceId);
