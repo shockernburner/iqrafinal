@@ -39,7 +39,7 @@ h2 { font-size: clamp(25px, 3vw, 34px); max-width: 24em; }
 h3 { font-size: 20px; line-height: 1.25; font-weight: 600; margin: 0; }
 p { margin: 12px 0 0; max-width: 66ch; }
 svg { display: block; width: 100%; overflow: visible; }
-svg text { font: 400 14px Outfit, system-ui, sans-serif; fill: var(--ink); }
+svg text { font: 400 14px Outfit, system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
 small, .soft { font-size: 15px; color: var(--soft); }
 a { color: inherit; text-underline-offset: 3px; }
 a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
@@ -58,20 +58,21 @@ header { padding-block: 20px clamp(28px, 3vw, 44px); }
 .figures dd { margin: 0; font-size: clamp(32px, 4.4vw, 52px); font-weight: 600; line-height: 1.1; color: var(--gold); }
 .gauge { margin-top: clamp(18px, 2.4vw, 32px); }
 .gauge p { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 8px; max-width: none; font-size: 15px; }
-.gauge p span:last-child { text-align: right; }
+.gauge p span { white-space: nowrap; }
 .gauge .track { fill: hsl(153 30% 34%); } .gauge .keep { fill: var(--gold); }
 
 .cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
 .card .big { margin: 6px 0 0; font-size: 32px; font-weight: 600; line-height: 1.2; }
-.card p { font-size: 16px; }
+.card p { font-size: 16px; } .big small { font-weight: 400; }
+caption { text-align: left; font-size: 15px; color: var(--soft); padding-bottom: 8px; }
 table { width: 100%; border-collapse: collapse; font-size: 16px; }
 th { font-weight: 400; text-align: left; color: var(--soft); font-size: 15px; vertical-align: bottom; }
 th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
 tr:last-child > * { border-bottom: 0; }
 tbody th { color: var(--ink); font-size: 16px; }
 .n { text-align: right; padding-right: 0; padding-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.card table { margin-top: 12px; font-size: 15px; } .card tbody th { font-size: 15px; }
+.card table { margin-top: 12px; font-size: 15px; } .card tbody th { font-size: 15px; white-space: nowrap; padding-right: 0; }
 
 .rows { margin-top: 24px; display: grid; gap: 14px; }
 .row { display: grid; grid-template-columns: 21rem minmax(0, 1fr) 5rem; gap: 4px 18px; align-items: center; }
@@ -95,7 +96,8 @@ svg text.strong { font-weight: 600; } svg text.quiet { fill: var(--soft); }
 .now li > span { color: var(--gold); font-weight: 600; }
 footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); max-width: 90ch; margin: 0 0 6px; }
 
-@media (max-width: 960px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two, .waves, .now ol { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1151px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .two, .waves, .now ol { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
   .row { grid-template-columns: minmax(0, 1fr) auto; } .row svg { grid-row: 2; grid-column: 1 / -1; }
@@ -113,11 +115,11 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <dl class="figures">
     <div><dt>cash needed, at the lowest point in {{peak_cash_when|text}}</dt><dd>{{peak_cash_base|usd0}}</dd></div>
     <div><dt>loss over {{n_months|int}} months, at today's assumptions</dt><dd>{{loss_base|usd0}}</dd></div>
-    <div><dt>free installs a month to break even over {{n_months|int}} months</dt><dd>{{what_breakeven_installs|int}}</dd></div>
+    <div><dt>free installs a month to break even over {{n_months|int}} months, once every country is open</dt><dd>{{what_breakeven_installs|int}}</dd></div>
     <div><dt>a month for Plus in higher-income countries, from {{price_plus_m_low|usd}} elsewhere</dt><dd>{{price_plus_m_hi|usd}}</dd></div>
   </dl>
   <div class="gauge">
-    <p><span>The plan: {{in_organic_installs_month|int}} free installs a month</span><span>Break-even: {{what_breakeven_installs|int}}</span></p>
+    <p><span>Planned: {{in_organic_installs_month|int}} <span class="wide">free installs </span>a month</span><span>Needed: {{what_breakeven_installs|int}} a month</span></p>
     <!--@gauge-->
   </div>
   <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
@@ -127,27 +129,28 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <h2>What people pay</h2>
   <div class="cards">
     <div class="card"><h3>Free</h3><p class="big">No charge</p>
-      <p>{{in_free_lifetime_msgs|int}} messages, then {{in_free_daily_msgs|int}} free question a day.</p></div>
-    <div class="card"><h3>Plus</h3><p class="big">{{price_plus_m_hi|usd}}<small> a month</small></p>
+      <p>{{in_free_lifetime_msgs|int}} messages, then {{in_free_daily_msgs|int}} free question a day.</p>
+      <p>Answers come in the user's own language, with their sources.</p></div>
+    <div class="card"><h3>Plus</h3><p class="big"><small>up to </small>{{price_plus_m_hi|usd}}<small> a month</small></p>
       <p>Unlimited text questions, with a fair-use limit of {{in_fair_use_cap_per_day|int}} a day.</p><!--@plus--></div>
-    <div class="card"><h3>Premium</h3><p class="big">{{price_premium_m_hi|usd}}<small> a month</small></p>
+    <div class="card"><h3>Premium</h3><p class="big"><small>up to </small>{{price_premium_m_hi|usd}}<small> a month</small></p>
       <p>Plus, with voice chat and file uploads. Both still have to be built or finished.</p><!--@premium--></div>
     <div class="card"><h3>IQRA API</h3><p class="big">{{api_price_per_1k|usd0}}<small> per 1,000 answers</small></p>
       <p>For companies that want IQRA's answers in their own apps, from {{api_start_when|text}}.</p>
       <p>This is extra: no other figure here counts it. First check that the sources may be resold.</p></div>
   </div>
-  <p class="soft">Prices are in US dollars and include VAT (sales tax).</p>
+  <p class="soft">Prices are in US dollars. Plus and Premium include VAT (sales tax).</p>
 </section>
 <section id="payment">
   <h2>Where one payment goes</h2>
-  <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} of {{wf_gross|usd}} to pay its fixed costs, which are about {{fixed_m12|usd0}} a month.</p>
+  <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} of {{wf_gross|usd}} to pay its fixed costs, which are about {{fixed_m12|usd0}} a month. The store's fee and company tax do not come off the full price.</p>
   <!--@payment-->
-  <p><b>Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program.</b> Vantward has to join it, because Apple's standard rate is {{in_apple_fee_standard|pct}}.</p>
+  <p><b>Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program.</b> Ask Apple to add Vantward, because the standard rate is {{in_apple_fee_standard|pct}}.</p>
   <p class="soft">The forecast owes no company tax, because it makes a loss. The bar shows the full rate, for a profitable year. These are estimates, so confirm with your Singapore accountant.</p>
 </section>
 <section id="breakeven">
-  <h2>More installs, or more subscribers, turn the loss into a profit</h2>
-  <p>Profit or loss over {{n_months|int}} months, for three shares of installs that subscribe in higher-income countries.</p>
+  <h2>More installs turn the loss into a profit</h2>
+  <p>Profit or loss over {{n_months|int}} months, for three shares of installs that subscribe in higher-income countries. If more people subscribe, fewer installs are needed.</p>
   <!--@breakeven-->
 </section>
 <section id="countries">
@@ -156,7 +159,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <p><b>Worth considering:</b> put the app on sale everywhere on the first day. The loss over {{n_months|int}} months falls from {{loss_base|usd0}} to {{all_open_loss|usd0}}.</p>
 </section>
 <section id="ai">
-  <h2>Haiku saves about {{sonnet_extra|usd0}} in the first year</h2>
+  <h2>Haiku saves about {{sonnet_extra|usd0}} in the first year, compared with Sonnet</h2>
   <p>Total cost of running IQRA in the first year after launch, for the same users. Haiku and Sonnet are the AI models that write the answers.</p>
   <!--@ai-->
   <p class="soft">Amazon's free credits are not certain, because another Vantward product has already had some. Ask first, and do not move until the answer is yes.</p>
@@ -180,7 +183,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 </section>
 </main>
 <footer>
-  <p>Figures as of {{what_date|text}}, in US dollars. In Singapore dollars, the cash needed is {{peak_cash_base|sgd0}} and the loss is {{loss_base|sgd0}}. The forecast runs from {{first_month_name|text}} to {{last_month_name|text}}. Break-even counts every country as open.</p>
+  <p>Figures as of {{what_date|text}}, in US dollars. In Singapore dollars, the cash needed is {{peak_cash_base|sgd0}} and the loss is {{loss_base|sgd0}}. The forecast runs from {{first_month_name|text}} to {{last_month_name|text}}.</p>
   <p>Vantward Solutions Pte Ltd, Singapore. The Word book has the reasons, and the workbook has every sum and source.</p>
 </footer>
 </body>

@@ -16,7 +16,7 @@ from build.tables import calendar, show
 
 TEMPLATE = Path(__file__).with_name("onepager_template.html")
 LOGO = ROOT.parent.parent / "artifacts/iqra-assistant/src/assets/logo.png"
-GROUPS = {"hi": "Higher-income countries", "mid": "Middle-income countries", "low": "Lower-income countries"}
+INCOME = {"hi": "Higher", "mid": "Middle", "low": "Lower"}
 
 
 def fig(name, kind):
@@ -51,9 +51,9 @@ def gauge(v):
 
 
 def price_table(tier):
-    body = "".join(f'<tr><th scope="row">{name}</th><td class="n">{fig(f"price_{tier}_m_{b}", "usd")}</td><td class="n">{fig(f"price_{tier}_y_{b}", "usd")}</td></tr>'
-                   for b, name in GROUPS.items())
-    return f'<table><thead><tr><th></th><th class="n">Month</th><th class="n">Year</th></tr></thead><tbody>{body}</tbody></table>'
+    body = "".join(f'<tr><th scope="row">{name} income</th><td class="n">{fig(f"price_{tier}_m_{b}", "usd")}</td><td class="n">{fig(f"price_{tier}_y_{b}", "usd")}</td></tr>'
+                   for b, name in INCOME.items())
+    return f'<table><thead><tr><th>Countries</th><th class="n">Month</th><th class="n">Year</th></tr></thead><tbody>{body}</tbody></table>'
 
 
 def payment(v):
@@ -84,7 +84,7 @@ def curve(v, width, height, css):
     out = [f'<path class="grid" d="M{px(x)} {top}V{floor}"/><text class="quiet" x="{px(x)}" y="{floor + 18}" text-anchor="{"start" if j == 0 else "middle"}">{fig(f"what_inst_0_{j}", "int")}</text>'
            for j, x in enumerate(xs)]
     out += [f'<text class="quiet" x="{left}" y="{floor + 38}">Free installs a month</text>', f'<path class="zero" d="M{left} {py(0)}H{width}"/>',
-            f'<text class="quiet" x="{left + 8}" y="{py(0) - 9}">Profit above this line</text>']
+            f'<text class="quiet" x="{width}" y="{py(0) - 12}" text-anchor="end">Profit above</text>']
     for i in (2, 1, 0):
         points = [(px(x), py(y)) for x, y in zip(xs, profits[i])]
         line = points + ([(px(even), py(0))] if i == 0 and even > xs[-1] else [])
@@ -110,11 +110,11 @@ def breakeven(v):
     body = "".join(f'<tr><th scope="row">{fig(f"what_inst_0_{j}", "int")}</th>' + "".join(f'<td class="n">{fig(f"what_profit_{i}_{j}", "usd0")}</td>' for i in range(3)) + "</tr>"
                    for j in range(3))
     return (f'<ul class="key">{key}</ul><div class="two"><div>{curve(v, 680, 400, "wide")}{curve(v, 343, 340, "narrow")}</div>'
-            f'<table><thead><tr><th>Free installs a month</th>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+            f'<table><caption>Profit or loss, by the share who subscribe</caption><thead><tr><th>Free installs a month</th>{head}</tr></thead><tbody>{body}</tbody></table></div>')
 
 
 def waves(v):
-    price = {"Higher": "hi", "Middle": "mid", "Lower": "low"}
+    price = {name: b for b, name in INCOME.items()}
     out = []
     for w in (1, 2, 3):
         body = "".join(f'<tr><th scope="row">{escape(name)}</th><td class="n">{show(pop, "num" if pop < 10 else "int")}</td><td class="n">{fig(f"price_plus_m_{price[group]}", "usd")}</td></tr>'
@@ -144,7 +144,7 @@ def timeline(v):
             codes = [v["month_code"][v["month_name"].index(x)] for x in (a, b or a)]
             start, end = whole(codes[0])[0], whole(codes[1])[1]
         items.append((start, end, name, when, what))
-    for w in (2, 3):
+    for w in (1, 2, 3):
         items.append((*whole(month(v[f"wave{w}_when"])), f"Wave {w} opens", fig(f"wave{w}_when", "text"), f"On sale in {fig(f'wave{w}_countries', 'text')}"))
     items.append((*whole(month(v["ad_test_when"])), "One ad test", fig("ad_test_when", "text"), f'{fig("in_ad_test_budget_usd", "usd0")} in {fig("ad_test_where", "text")}'))
     items.sort(key=lambda x: x[0])
