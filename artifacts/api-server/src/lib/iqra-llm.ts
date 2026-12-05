@@ -122,22 +122,52 @@ function asConfidence(value: unknown): "high" | "medium" | "low" {
 
 // Claude Haiku 5.5 first (about a twentieth of Sonnet's price). The Sonnet models
 // are the fallback for when Replit AI Integrations doesn't offer Haiku 5.5, or it
-// declines a request. The "Answered with" log line shows which model replied.
-// Low effort suits chat: the model skips extended thinking on most questions.
+// is busy, declines a request or sends back an unusable reply. The "Answered
+// with" log line shows which model replied.
 export const CHAT_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5"] as const;
 const UNAVAILABLE_RETRY_MS = 60 * 60 * 1000;
 const unavailableUntil = new Map<string, number>();
 
-type CreateParams = Omit<Anthropic.MessageCreateParamsNonStreaming, "model" | "output_config">;
+// Thinking off: the answer is drawn from the excerpts given, and thinking first
+// made users wait longer. Sonnet 5.5 turns it off with "between_tools" (it
+// rejects "disabled"). If the API ever rejects the setting, it is left out.
+const NO_THINKING: Record<string, { type: string }> = {
+  "claude-haiku-5-5": { type: "disabled" },
+  "claude-sonnet-5-5": { type: "between_tools" },
+  "claude-sonnet-5": { type: "disabled" },
+};
+const thinkingRejected = new Set<string>();
+
+type CreateParams = Omit<Anthropic.MessageCreateParamsNonStreaming, "model" | "output_config" | "thinking">;
 
 function isModelUnavailable(error: unknown) {
   if (!(error instanceof Anthropic.APIError)) return false;
   return error.status === 404 || (error.status === 400 && /model/i.test(error.message));
 }
 
-/** Calls the first available chat model, falling back down CHAT_MODELS on "unknown model" errors and refusals. */
-export async function createChatMessage(params: CreateParams, signal?: AbortSignal): Promise<Anthropic.Message> {
+function isThinkingRejected(error: unknown) {
+  return error instanceof Anthropic.APIError && error.status === 400 && /thinking/i.test(error.message);
+}
+
+/** Busy, overloaded or unreachable, after the SDK's own retries: worth trying another model. */
+function isTransient(error: unknown) {
+  if (error instanceof Anthropic.APIUserAbortError) return false;
+  if (error instanceof Anthropic.APIConnectionError) return true;
+  return error instanceof Anthropic.APIError && (error.status === 429 || (error.status ?? 0) >= 500);
+}
+
+/**
+ * Calls the first available chat model and returns read(message). Falls back
+ * down CHAT_MODELS when a model is unknown, busy, declines, or read() rejects
+ * its reply (for example a reply that isn't valid JSON).
+ */
+export async function createChatMessage<T = Anthropic.Message>(
+  params: CreateParams,
+  signal?: AbortSignal,
+  read: (message: Anthropic.Message) => T = (message) => message as T,
+): Promise<T> {
   let refused: Anthropic.Message | null = null;
+  let lastError: unknown = null;
   const available = CHAT_MODELS.filter((model) => (unavailableUntil.get(model) ?? 0) <= Date.now());
   const order = available.length ? available : [...CHAT_MODELS];
   for (const [index, model] of order.entries()) {
@@ -145,12 +175,35 @@ export async function createChatMessage(params: CreateParams, signal?: AbortSign
     let message: Anthropic.Message;
     const startedAt = Date.now();
     try {
-      message = await anthropic.messages.create({ ...params, model, output_config: { effort: "low" } }, { signal });
+      const send = (withThinking: boolean) =>
+        anthropic.messages.create(
+          {
+            ...params,
+            model,
+            output_config: { effort: "low" },
+            ...(withThinking ? { thinking: NO_THINKING[model] as Anthropic.ThinkingConfigParam } : {}),
+          },
+          { signal },
+        );
+      const withThinking = !!NO_THINKING[model] && !thinkingRejected.has(model);
+      try {
+        message = await send(withThinking);
+      } catch (error) {
+        if (!withThinking || !isThinkingRejected(error)) throw error;
+        thinkingRejected.add(model);
+        logger.warn({ model, err: (error as Error).message }, "Claude rejected the thinking setting; sending without it");
+        message = await send(false);
+      }
     } catch (error) {
       if (!isLast && isModelUnavailable(error)) {
         // Remember for an hour so every request doesn't pay for a failed call.
         unavailableUntil.set(model, Date.now() + UNAVAILABLE_RETRY_MS);
         logger.warn({ model, err: (error as Error).message }, "Claude model unavailable; falling back");
+        continue;
+      }
+      if (!isLast && isTransient(error)) {
+        logger.warn({ model, err: (error as Error).message }, "Claude model busy or unreachable; falling back");
+        lastError = error;
         continue;
       }
       throw error;
@@ -171,13 +224,20 @@ export async function createChatMessage(params: CreateParams, signal?: AbortSign
         cache_creation_input_tokens,
         seconds: (Date.now() - startedAt) / 1000,
         thought: message.content.some((block) => block.type === "thinking"),
+        stop_reason: message.stop_reason,
       },
       `Answered with ${message.model}`,
     );
-    return message;
+    try {
+      return read(message);
+    } catch (error) {
+      if (isLast) throw error;
+      logger.warn({ model, err: (error as Error).message }, "Unusable reply from Claude; retrying on the fallback model");
+      lastError = error;
+    }
   }
-  if (refused) return refused;
-  throw new Error("No Claude model is available.");
+  if (refused) return read(refused);
+  throw lastError ?? new Error("No Claude model is available.");
 }
 
 // The knowledge base and training Q&As are in English, so a Bengali or Arabic
@@ -265,7 +325,7 @@ export async function generateLlmChatResponse(
   examples: TrainingRecord[],
   signal?: AbortSignal,
 ): Promise<LlmChatResult> {
-  const message = await createChatMessage(
+  return createChatMessage(
     {
       max_tokens: 8192,
       // The system prompt is identical on every question, so it is cached: later
@@ -274,9 +334,14 @@ export async function generateLlmChatResponse(
       messages: [{ role: "user", content: buildUserContent(prompt, chunks, examples) }],
     },
     signal,
+    readChatResult,
   );
+}
 
+/** Reads the model's JSON reply; throws if it is unusable, so the next model is tried. */
+function readChatResult(message: Anthropic.Message): LlmChatResult {
   if (message.stop_reason === "refusal") throw new Error("Claude declined to answer this question.");
+  if (message.stop_reason === "max_tokens") throw new Error("Claude's reply was cut off.");
 
   const text = message.content
     .map((block) => (block.type === "text" ? block.text : ""))

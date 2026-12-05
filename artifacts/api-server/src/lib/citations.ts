@@ -21,7 +21,19 @@ export function readExcerpt(chunk: RetrievedChunk): { text: string; pages: strin
   return { text, pages: to > from ? `pp. ${from}–${to}` : `p. ${Math.min(from, total)}` };
 }
 
-export type Reference = { title: string; pages: string | null };
+// Large books were split into parts before upload, named like "Book-0013-0018"
+// or "Book-Volume-1-199-204". From "-Vol"/"-Volume" on, or a final run of
+// hyphenated numbers, is the part's label, not the book's name.
+const PART_LABEL = /\s*-\s*(?:vol(?:ume)?(?![a-z]).*|\d+(?:\s*-\s*\d+)*\s*)$/i;
+
+/** The book a document belongs to, with any part label removed. */
+export function bookTitle(title: string): string {
+  const cleaned = cleanTitle(title);
+  return cleaned.replace(PART_LABEL, "").trim() || cleaned;
+}
+
+/** One book in the reference list. Pages are listed only for books that weren't split. */
+export type Reference = { title: string; pages: string[] };
 
 const CITATION = /\s*\[(\d+(?:\s*,\s*\d+)*)\]/g;
 
@@ -35,9 +47,13 @@ export function resolveCitations(texts: string[], chunks: RetrievedChunk[]): { t
   const numberFor = (excerpt: number): number | null => {
     const chunk = chunks[excerpt - 1];
     if (!chunk) return null;
-    const reference = { title: cleanTitle(chunk.documentTitle), pages: readExcerpt(chunk).pages };
-    let index = references.findIndex((r) => r.title === reference.title && r.pages === reference.pages);
-    if (index === -1) index = references.push(reference) - 1;
+    const title = bookTitle(chunk.documentTitle);
+    // A part's page numbers count from the start of the part, not the book.
+    const isPart = title !== cleanTitle(chunk.documentTitle);
+    const pages = isPart ? null : readExcerpt(chunk).pages;
+    let index = references.findIndex((r) => r.title === title);
+    if (index === -1) index = references.push({ title, pages: [] }) - 1;
+    if (pages && !references[index]!.pages.includes(pages)) references[index]!.pages.push(pages);
     return index + 1;
   };
   const resolved = texts.map((text) =>
@@ -50,5 +66,5 @@ export function resolveCitations(texts: string[], chunks: RetrievedChunk[]): { t
 }
 
 export function formatReference({ title, pages }: Reference): string {
-  return pages ? `${title}, ${pages}` : title;
+  return pages.length > 0 ? `${title}, ${pages.join("; ")}` : title;
 }

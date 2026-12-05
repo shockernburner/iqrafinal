@@ -73,10 +73,63 @@ describe("createChatMessage", () => {
     expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ model: "claude-sonnet-5-5" }), "Answered with claude-sonnet-5-5");
   });
 
-  it("does not hide real failures such as outages or rate limits", async () => {
-    create.mockRejectedValueOnce(apiError(529, "Overloaded"));
+  it("turns thinking off in the way each model accepts", async () => {
+    create
+      .mockRejectedValueOnce(apiError(529, "Overloaded"))
+      .mockRejectedValueOnce(apiError(529, "Overloaded"))
+      .mockResolvedValueOnce(reply("claude-sonnet-5"));
+    await createChatMessage(params);
+    expect(create.mock.calls.map((call) => [call[0].model, call[0].thinking?.type])).toEqual([
+      ["claude-haiku-5-5", "disabled"],
+      ["claude-sonnet-5-5", "between_tools"],
+      ["claude-sonnet-5", "disabled"],
+    ]);
+  });
+
+  it("sends without the thinking setting if the API rejects it, and remembers that", async () => {
+    create
+      .mockRejectedValueOnce(apiError(400, "thinking.type: unsupported value"))
+      .mockResolvedValueOnce(reply("claude-haiku-5-5"))
+      .mockResolvedValueOnce(reply("claude-haiku-5-5"));
+    expect((await createChatMessage(params)).model).toBe("claude-haiku-5-5");
+    expect((await createChatMessage(params)).model).toBe("claude-haiku-5-5");
+    expect(create.mock.calls.map((call) => call[0].thinking?.type)).toEqual(["disabled", undefined, undefined]);
+  });
+
+  it("tries the next model when one is overloaded, and fails only when all are", async () => {
+    create.mockRejectedValueOnce(apiError(529, "Overloaded")).mockResolvedValueOnce(reply("claude-sonnet-5-5"));
+    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
+
+    create.mockReset();
+    create.mockRejectedValue(apiError(529, "Overloaded"));
     await expect(createChatMessage(params)).rejects.toThrow("Overloaded");
+    expect(create).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not try other models after the user's request was cancelled", async () => {
+    create.mockRejectedValueOnce(new Anthropic.APIUserAbortError());
+    await expect(createChatMessage(params)).rejects.toThrow();
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it("tries the next model when a reply can't be read", async () => {
+    const answer = JSON.stringify({ answer: "Yes [1].", framework: [], confidence: "high" });
+    create
+      .mockResolvedValueOnce({ ...reply("claude-haiku-5-5"), content: [{ type: "text", text: '{"answer": "Yes "quoted" [1]"}' }] })
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: answer }] });
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    expect((await generateLlmChatResponse("Is it Sunnah?", [], [])).answer).toBe("Yes [1].");
+    expect(create).toHaveBeenCalledTimes(2);
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ model: "claude-haiku-5-5" }), expect.stringContaining("Unusable reply"));
+  });
+
+  it("tries the next model when a reply was cut off", async () => {
+    const answer = JSON.stringify({ answer: "Yes.", framework: [] });
+    create
+      .mockResolvedValueOnce({ ...reply("claude-haiku-5-5", "max_tokens"), content: [{ type: "text", text: answer }] })
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: answer }] });
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    expect((await generateLlmChatResponse("q", [], [])).answer).toBe("Yes.");
   });
 
   it("surfaces an error when the last model is unavailable too", async () => {
