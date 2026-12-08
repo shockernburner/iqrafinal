@@ -193,9 +193,9 @@
     "value": 0.0052,
     "unit": "USD per audio minute",
     "source_url": "https://deepgram.com/pricing",
-    "checked": "2026-12-03",
+    "checked": "2026-12-04",
     "confidence": "high",
-    "note": "Deepgram Nova-3 pay-as-you-go pre-recorded: $0.0043/min monolingual, $0.0052/min multilingual (use multilingual for Bengali/Arabic); streaming $0.0058/min multilingual. Google Cloud STT Standard: $0.016/min first 500K min/month (https://cloud.google.com/speech-to-text/pricing)."
+    "note": "Deepgram Nova-3 pay-as-you-go pre-recorded: $0.0043/min monolingual, $0.0052/min multilingual (use multilingual for Bengali/Arabic); streaming $0.0058/min multilingual, a promotional price that may end. Google Cloud STT Standard: $0.016/min first 500K min/month (https://cloud.google.com/speech-to-text/pricing)."
   },
   {
     "key": "tts_vendor1_name",

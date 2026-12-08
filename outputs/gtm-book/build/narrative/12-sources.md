@@ -23,4 +23,8 @@ These come from the founder: the free limit, the unpaid team, Vantward's details
 - Haiku's cost is worked out from price lists. Measure it once real users arrive.
 - The cost of an install in each country is an estimate, because no public report gives one for every country.
 - "People online" counts internet users. It stands in for smartphone owners.
+- Muslim populations could be confirmed on the cited page only for Indonesia; the page's country appendix no longer opens.
+- Several VAT rates are not stated on the cited page. Confirm them with your accountant.
+- The main language of each country is a judgement.
+- Amazon's list prices were not checked again, because the price files are too large to read.
 - Store rules, taxes and fees can change. Check them again before launch.

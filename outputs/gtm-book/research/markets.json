@@ -67,9 +67,9 @@
   "value": 227,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-  "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Pew 2020 count (96.5% of 235m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "checked": "2026-12-04",
+  "confidence": "medium",
+  "note": "Pew 2020 count (96.5% of 235m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_pk",
@@ -130,9 +130,9 @@
   "value": 151,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-  "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Pew 2020 count (91.1% of 166.3m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "checked": "2026-12-04",
+  "confidence": "medium",
+  "note": "Pew 2020 count (91.1% of 166.3m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_bd",
@@ -193,9 +193,9 @@
   "value": 104.1,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived: Pew 2020 95.2% x 109.32m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived: Pew 2020 95.2% x 109.32m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_eg",
@@ -256,9 +256,9 @@
   "value": 83.6,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived: Pew 2020 97.1% x 86.09m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived: Pew 2020 97.1% x 86.09m. Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_tr",
@@ -319,9 +319,9 @@
   "value": 21.7,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 64.1% x 33.89m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 64.1% x 33.89m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_my",
@@ -382,9 +382,9 @@
   "value": 28.7,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 92.7% x 30.99m (2020; Pew population base looks citizen-weighted, understates residents). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 92.7% x 30.99m (2020; Pew population base looks citizen-weighted, understates residents). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_sa",
@@ -445,9 +445,9 @@
   "value": 6.9,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 72.9% x 9.45m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 72.9% x 9.45m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_ae",
@@ -508,9 +508,9 @@
   "value": 120,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-  "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Pew 2020 count (56.1% of 214m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "checked": "2026-12-04",
+  "confidence": "medium",
+  "note": "Pew 2020 count (56.1% of 214m). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_ng",
@@ -571,9 +571,9 @@
   "value": 4.31,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 6.4% x 67.35m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 6.4% x 67.35m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_gb",
@@ -634,9 +634,9 @@
   "value": 4.07,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 1.2% x 339.44m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 1.2% x 339.44m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_us",
@@ -697,9 +697,9 @@
   "value": 5.44,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 6.5% x 83.63m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 6.5% x 83.63m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_de",
@@ -760,9 +760,9 @@
   "value": 6.0,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 9.1% x 65.91m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 9.1% x 65.91m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_fr",
@@ -823,9 +823,9 @@
   "value": 1.87,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 4.9% x 38.17m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 4.9% x 38.17m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_ca",
@@ -886,9 +886,9 @@
   "value": 0.9,
   "unit": "millions (2020)",
   "source_url": "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived from Pew appendix B: 16.1% x 5.62m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it."
+  "note": "Derived from Pew appendix B: 16.1% x 5.62m (2020). Pew 2020 is latest country-level baseline; Pew Nov 2026 projections reuse it. Could not be confirmed on the cited page: its country appendix link returns 404."
  },
  {
   "key": "smartphone_pen_sg",
@@ -958,9 +958,9 @@
   "value": 0.107,
   "unit": "share of downloads",
   "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "high",
-  "note": "RevenueCat SoSA 2026: hard paywall median D35 10.7% (top quartile >20%). RevenueCat blog calls the same figure trial-to-paid in body text; metric label ambiguous."
+  "note": "RevenueCat SoSA 2026: hard paywall apps convert a median 10.7% of downloads to paid within 35 days (top quartile >20%)."
  },
  {
   "key": "conv_freemium",
@@ -976,9 +976,9 @@
   "value": 0.19,
   "unit": "avg monthly churn, derived",
   "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Derived, not published: RevenueCat SoSA 2026 monthly plans retained 8% after 12 months (2025 cohort) => implied avg monthly churn 1-0.08^(1/12)=19%. First renewal median 53-61% (Social & Lifestyle 42%), so churn is front-loaded. AI apps 6.1% 12-month monthly retention vs 9.5% non-AI. Yearly Y1 retention ~27-28%."
+  "note": "Derived, not published: the 19% is worked out from the published retention. RevenueCat SoSA 2026 monthly plans retained 8% after 12 months (2024 cohort) => implied avg monthly churn 1-0.08^(1/12)=19%. First renewal median 53-61% (Social & Lifestyle 42%), so churn is front-loaded. AI apps 6.1% 12-month monthly retention vs 9.5% non-AI. Yearly Y1 retention ~27-28%."
  },
  {
   "key": "annual_plan_share_benchmark",
@@ -1012,18 +1012,18 @@
   "value": "2027-03-08",
   "unit": "ISO date",
   "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Last day of Ramadan assuming 29-day month; 9 Mar if 30 days. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+  "note": "Ramadan ends on 8 or 9 Mar 2027 (29 or 30 days), depending on the moon sighting. 8 Mar used."
  },
  {
   "key": "eid_al_fitr_2027",
   "value": "2027-03-09",
   "unit": "ISO date",
   "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Projected Tuesday 9 Mar; UAE forecasts allow 10 Mar. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+  "note": "Eid al-Fitr on 9 or 10 Mar 2027, depending on the moon sighting. 9 Mar used."
  },
  {
   "key": "eid_al_adha_2027",
@@ -1036,12 +1036,12 @@
  },
  {
   "key": "islamic_new_year_2027",
-  "value": "2027-06-06",
+  "value": "2027-06-05",
   "unit": "ISO date",
   "source_url": "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "1 Muharram 1449 projected Sunday 6 Jun; 7 Jun if Dhul Hijjah has 30 days. Astronomical/Umm al-Qura-style projection; +/-1 day depending on local moon sighting."
+  "note": "1 Muharram 1449 projected Saturday 5 Jun 2027; 6 Jun if the moon is sighted a day later. Astronomical/Umm al-Qura-style projection."
  },
  {
   "key": "competitor_prices",

@@ -49,7 +49,7 @@ The install costs are estimates that could be well off either way. That is why o
 
 ## A test worth running: a harder paywall
 
-Apps that ask people to pay before they can go on win {{in_conv_hard_paywall|pct}} of installs as subscribers, against {{in_conv_freemium|pct}} for apps with a free version. These are middle figures from many kinds of app, so IQRA's result will differ. The source is also unclear on whether the higher figure counts all installs or only people who start a free trial.
+Apps that ask people to pay before they can go on win {{in_conv_hard_paywall|pct}} of installs as subscribers, against {{in_conv_freemium|pct}} for apps with a free version. These are middle figures from many kinds of app, so IQRA's result will differ. Both count all installs, not only people who start a free trial.
 
 The free daily question stays in the plan. I recommend one test after Ramadan:
 

@@ -12,28 +12,28 @@
   "key": "apple_fee_standard",
   "value": 0.3,
   "unit": "fraction of price",
-  "source_url": "https://developer.apple.com/app-store/small-business-program/",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Standard subscription rate year 1 for non-SBP developers. Apple's SBP page does not state it; 30% is Apple's long-standing standard, not re-verified on a current Apple page."
+  "source_url": "https://developer.apple.com/app-store/subscriptions/",
+  "checked": "2026-12-04",
+  "confidence": "high",
+  "note": "Apple's subscriptions page: 70% of the subscription price (30% commission) in the first year for developers outside the Small Business Program."
  },
  {
   "key": "apple_fee_subscription_after_year1",
   "value": 0.15,
   "unit": "fraction of price",
-  "source_url": "https://developer.apple.com/app-store/small-business-program/",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Standard (non-SBP) rate for subscribers retained over 1 year. SBP developers pay 15% throughout. Apple's SBP page references a further reduced 10% for subscriptions after first year; ambiguous, 15% used conservatively."
+  "source_url": "https://developer.apple.com/app-store/subscriptions/",
+  "checked": "2026-12-04",
+  "confidence": "high",
+  "note": "Apple's subscriptions page: after a subscriber's first year of paid service, the developer receives 85% (15% commission). Small Business Program developers pay 15% throughout."
  },
  {
   "key": "google_fee_subscription",
   "value": 0.15,
   "unit": "fraction of price",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/112622",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "high",
-  "note": "Auto-renewing subscriptions: 15% flat in 'all other regions' (incl. Singapore-based developer, and users outside US/EEA/UK/AU/JP). In US/EEA/UK (from 2026-06-30) and AU/JP (from 2026-09-30) the structure is 10% service fee + 5% billing fee = 15% for subscriptions, so effective 15% everywhere."
+  "note": "Auto-renewing subscriptions: 15% at any revenue in regions outside the US, EEA, UK, Australia and Japan. In those five markets the new model is 10% service fee + 5% billing fee = 15% for the first USD 1M of annual earnings; Google's page does not clearly state the subscription rate above USD 1M. The worst case counts 30% for both stores."
  },
  {
   "key": "google_fee_first_1m",
@@ -58,9 +58,9 @@
   "value": 15,
   "unit": "days",
   "source_url": "https://support.google.com/paymentscenter/answer/7159355",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
-  "note": "Google Play payouts begin on the 15th of the month for the previous month's sales (weekend/holiday shifts to next business day); bank transfer adds ~2-3 business days. Minimum balance USD 1 local-currency payout / USD 100 wire (Play Console answer 137997)."
+  "note": "Google Play payouts begin on the 15th of the month for the previous month's sales (weekend/holiday shifts to next business day); EFT bank transfers take 2-3 business days and wire payouts 5-7. Minimum balance USD 1 local-currency payout / USD 100 wire (Play Console answer 137997)."
  },
  {
   "key": "store_collects_vat_id",
@@ -112,9 +112,9 @@
   "value": 0.15,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Google collects VAT on Play billing (rate not stated on page; Bangladesh standard VAT 15%). Apple assumed to collect (no per-country list found)."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "Google collects VAT on Play billing (rate not stated on page; Bangladesh standard VAT 15%). Apple assumed to collect (no per-country list found). Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_eg",
@@ -130,9 +130,9 @@
   "value": 0.14,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Google collects VAT on all purchases; Apple news notice cites Egypt VAT 14% introduction on digital services. Both collect."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "Google collects VAT on all purchases; Apple news notice cites Egypt VAT 14% introduction on digital services. Both collect. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_tr",
@@ -148,9 +148,9 @@
   "value": 0.2,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Apple notice: Turkiye VAT raised 18% to 20%; Digital Service Tax cut 7.5% to 5% (Jan 2026) is a separate levy borne by the store/developer pricing. Google collects VAT where it is merchant of record."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "Apple notice: Turkiye VAT raised 18% to 20%; Digital Service Tax cut 7.5% to 5% (Jan 2026) is a separate levy borne by the store/developer pricing. Google collects VAT where it is merchant of record. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_my",
@@ -166,9 +166,9 @@
   "value": 0.08,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Malaysia SST on digital services 8% (Apple notice: raised from 6% to 8%). Google collects service tax on all purchases. Both collect."
+  "checked": "2026-12-04",
+  "confidence": "medium",
+  "note": "Malaysia SST on digital services 8% (Apple notice: raised from 6% to 8%). Google collects service tax on all purchases. Both collect. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_sa",
@@ -220,9 +220,9 @@
   "value": 0.075,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Google collects VAT on all purchases (rate not stated on page; Nigeria VAT 7.5%). Apple storefront assumed to collect."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "Google collects VAT on all purchases (rate not stated on page; Nigeria VAT 7.5%). Apple storefront assumed to collect. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_gb",
@@ -238,9 +238,9 @@
   "value": 0.2,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "Google is merchant of record and handles UK VAT on Play billing; Apple collects UK VAT. Standard rate 20%."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "Google is merchant of record and handles UK VAT on Play billing; Apple collects UK VAT. Standard rate 20%. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_us",
@@ -256,9 +256,9 @@
   "value": 0,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "No federal sales tax; state sales tax varies and is store-collected (Google: listed states e.g. CA, NY, TX; Apple collects where required). Modelled as 0 to developer."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "No federal sales tax; state sales tax varies and is store-collected (Google: listed states e.g. CA, NY, TX; Apple collects where required). Modelled as 0 to developer. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_de",
@@ -274,9 +274,9 @@
   "value": 0.19,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "EU VAT handled by Google on Play billing and by Apple on App Store. Germany standard 19%."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "EU VAT handled by Google on Play billing and by Apple on App Store. Germany standard 19%. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_fr",
@@ -292,9 +292,9 @@
   "value": 0.2,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "EU VAT handled by Google and Apple. France standard 20%."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "EU VAT handled by Google and Apple. France standard 20%. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_ca",
@@ -310,9 +310,9 @@
   "value": 0.05,
   "unit": "fraction",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/138000",
-  "checked": "2026-12-03",
-  "confidence": "medium",
-  "note": "GST 5% federal plus provincial taxes (HST up to 15%, BC PST, MB RST, QC QST, SK PST). Google applies GST/HST for developers without a GST/HST ID; Apple collects. Model 5% base."
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "GST 5% federal plus provincial taxes (HST up to 15%, BC PST, MB RST, QC QST, SK PST). Google applies GST/HST for developers without a GST/HST ID; Apple collects. Model 5% base. Rate not stated on the cited page; confirm with your accountant."
  },
  {
   "key": "store_collects_vat_sg",

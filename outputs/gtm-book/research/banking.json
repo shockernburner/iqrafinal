@@ -28,10 +28,10 @@
  },
  {
   "key": "google_payout_currency_note",
-  "value": "Google pays orders around the 15th of the following month (not on weekends/bank holidays; bank may take days to credit). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+  "value": "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
   "unit": "text",
   "source_url": "https://support.google.com/googleplay/android-developer/answer/137997",
-  "checked": "2026-12-03",
+  "checked": "2026-12-04",
   "confidence": "medium",
   "note": "Thresholds from the Play Console help page. Singapore local-currency (SGD) payout availability not confirmed on the page; assumption: SGD payout is supported for SG merchants."
  },

@@ -140,8 +140,8 @@
   "unit": "usd/vCPU-hour",
   "source_url": "https://aws.amazon.com/apprunner/pricing/",
   "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: App Runner page lists no Singapore rate (US $0.064, Tokyo $0.081 vCPU-hour); Tokyo rate used as nearest Asia proxy."
+  "confidence": "medium",
+  "note": "assumption: App Runner page lists no Singapore rate (US $0.064, Tokyo $0.081 vCPU-hour); Tokyo rate used as nearest Asia proxy. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_apprunner_gb_hour",
@@ -149,8 +149,8 @@
   "unit": "usd/GB-hour",
   "source_url": "https://aws.amazon.com/apprunner/pricing/",
   "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: Tokyo rate $0.009 used as proxy (US $0.007); Singapore not listed."
+  "confidence": "medium",
+  "note": "assumption: Tokyo rate $0.009 used as proxy (US $0.007); Singapore not listed. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_fargate_vcpu_hour",
@@ -158,8 +158,8 @@
   "unit": "usd/vCPU-hour",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "AWS Price List API, ap-southeast-1 Linux/x86 on-demand."
+  "confidence": "medium",
+  "note": "AWS Price List API, ap-southeast-1 Linux/x86 on-demand. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_fargate_gb_hour",
@@ -167,8 +167,8 @@
   "unit": "usd/GB-hour",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "AWS Price List API, ap-southeast-1."
+  "confidence": "medium",
+  "note": "AWS Price List API, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_rds_pg_db_t4g_medium_hour",
@@ -176,8 +176,8 @@
   "unit": "usd/hour",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "RDS PostgreSQL Single-AZ on-demand, ap-southeast-1 (~$74.5/month)."
+  "confidence": "medium",
+  "note": "RDS PostgreSQL Single-AZ on-demand, ap-southeast-1 (~$74.5/month). List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_rds_gp3_per_gb_month",
@@ -185,8 +185,8 @@
   "unit": "usd/GB-month",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "RDS PostgreSQL Single-AZ gp3 provisioned storage, ap-southeast-1."
+  "confidence": "medium",
+  "note": "RDS PostgreSQL Single-AZ gp3 provisioned storage, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_aurora_serverless_acu_hour",
@@ -194,8 +194,8 @@
   "unit": "usd/ACU-hour",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Aurora PostgreSQL Serverless v2, Standard config, ap-southeast-1 (I/O-Optimized is $0.26)."
+  "confidence": "medium",
+  "note": "Aurora PostgreSQL Serverless v2, Standard config, ap-southeast-1 (I/O-Optimized is $0.26). List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_aurora_storage_per_gb_month",
@@ -203,8 +203,8 @@
   "unit": "usd/GB-month",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Aurora PostgreSQL Standard storage; plus $0.22 per million I/O requests."
+  "confidence": "medium",
+  "note": "Aurora PostgreSQL Standard storage; plus $0.22 per million I/O requests. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_s3_standard_per_gb_month",
@@ -212,8 +212,8 @@
   "unit": "usd/GB-month",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "First 50 TB, ap-southeast-1."
+  "confidence": "medium",
+  "note": "First 50 TB, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_s3_glacier_ir_per_gb_month",
@@ -221,8 +221,8 @@
   "unit": "usd/GB-month",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "Glacier Instant Retrieval, ap-southeast-1."
+  "confidence": "medium",
+  "note": "Glacier Instant Retrieval, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_egress_per_gb",
@@ -230,8 +230,8 @@
   "unit": "usd/GB",
   "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-southeast-1/index.json",
   "checked": "2026-12-03",
-  "confidence": "high",
-  "note": "First 10 TB/month to internet from ap-southeast-1. 100 GB/month aggregate free (AWS data transfer free allowance, per aws.amazon.com/ec2/pricing)."
+  "confidence": "medium",
+  "note": "First 10 TB/month to internet from ap-southeast-1. 100 GB/month aggregate free (AWS data transfer free allowance, per aws.amazon.com/ec2/pricing). List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
   "key": "aws_activate_founders_credit_usd",
