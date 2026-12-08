@@ -157,6 +157,7 @@ def assumptions(v):
             ("q_per_day_free_active", "Questions a day, active free user", "num", ""),
             ("q_per_day_plus", "Questions a day, Plus subscriber", "num", ""),
             ("voice_min_per_month_premium", "Voice use, Premium subscriber", "int", " minutes a month"),
+            ("db_active_hours_month", "Hours a month the database is awake after launch", "int", " hours"),
             ("price_ceiling_plus_hi", "The most people would pay for Plus, higher-income countries", "usd", ""),
             ("price_ceiling_plus_low", "The most people would pay for Plus, lower-income countries", "usd", ""))
     kind = {s[7]: s[4] for s in v["sources"]}

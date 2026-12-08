@@ -141,7 +141,7 @@ def money_flow(book):
     note(ws, r, "This counts every sale worldwide, which is the cautious way.", 10, 18)
 
     r += 2
-    section(ws, r, "Ways to cut the storage bill (today's biggest cost)", 10)
+    section(ws, r, "Ways to cut the storage bill (today's biggest bill; after launch, database running time is larger)", 10)
     r += 1
     header(ws, r, ["Option", "Saving a month, USD", "Saving a month, SGD", "What it takes"], 30)
     g = "INDEX(storage_gib,14)"

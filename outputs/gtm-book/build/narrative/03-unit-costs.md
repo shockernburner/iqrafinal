@@ -2,7 +2,7 @@
 
 > Haiku costs about {{cost_1k_haiku|usd}} per 1,000 answers. Sonnet costs {{sonnet_times_haiku|int}} times as much.
 > A Plus subscriber costs IQRA about {{cost_plus_sub_m|usd}} a month, and a Premium subscriber about {{cost_premium_sub_m|usd}}.
-> Today's biggest bill is storage, not AI.
+> Today's biggest bill is storage, not AI. After launch, the database running time costs more than storage.
 
 ## What one answer costs
 
@@ -31,5 +31,7 @@ IQRA's Replit bill for the last three months was about {{replit_90d_total|usd0}}
 That bill points to a database of about {{in_storage_gib_now|int}} GiB (a GiB is roughly a gigabyte). The team expected about {{in_storage_expected_gib|num}}. By the end of the forecast it reaches {{db_size_end|num}}, close to Replit's limit of {{in_replit_db_limit_gib|int}}.
 
 So the first job is to find out why it is so large.
+
+**After launch, running time becomes the biggest Replit line.** Once the app is live, users in many time zones keep the database awake almost all the time, so the forecast charges it for {{in_db_active_hours_month|int}} hours a month. At Replit's {{in_replit_pg_compute_per_hour|usd}} an hour that is about {{db_cost_month|usd0}} a month, against about {{storage_cost_m12|usd0}} for storage. Letting the database sleep is already built into the live app, but it saves money only when nobody is using IQRA.
 
 @table storage | Ways to cut the storage bill. They overlap, so do not add them up.

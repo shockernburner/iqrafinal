@@ -257,9 +257,9 @@ def breakeven(book):
     put(ws, f"A{r}", "Where it levels off", bold=True)
     put(ws, f"F{r}", f"=IF(OR({churn}<=0,{renew}>=1),0,B{last}*(1-{share})/{churn}+12*B{last}*{share}/(1-{renew}))", NUM, bold=True, align="center")
     book.name("be_subs_limit", ws, f"F{r}")
-    for c, label in zip(BE_CASES, ("normal case", "stores take the higher share", "the same, with heavier use", "worst case")):
+    for c, label in zip(BE_CASES, ("the normal case", "the case where stores take the higher share", "the heavier-use case", "the worst case")):
         r += 1
-        put(ws, f"A{r}", f'="Month number when it reaches the {label} ("&be_subs_{c}&")"')
+        put(ws, f"A{r}", f'="Month number when it reaches {label} ("&be_subs_{c}&")"')
         put(ws, f"F{r}", f"=IF(be_subs_{c}=0,0,IF(MAX({span})<be_subs_{c},0,{AFTER + 1}-SUMPRODUCT(({span}>=be_subs_{c})*1)))",
             '0;-0;"Not by then"', align="center")
         book.name(f"be_reach_{c}", ws, f"F{r}")

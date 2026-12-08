@@ -192,6 +192,9 @@ def derived(v: dict, sh: Sheets) -> dict:
     used = {k: v[f"in_replit_90d_{k}"] for k in ("storage", "ai", "hosting", "traffic")}
     d |= {"replit_90d_total": sum(used.values()), "replit_storage_share": used["storage"] / sum(used.values()),
           "db_size_end": v["storage_gib"][-1]}
+    d["db_cost_month"] = sh.line("Break-even", "Database running time", "B", sh.row("Break-even", "Fixed costs: the same however many people subscribe"))[0]
+    d["db_hours_cost_share"] = d["db_cost_month"] / v["be_fixed_normal"]
+    d["short_at_average"] = d["subs_short"] * v["be_left_normal"]
     d["wf_lands_share"] = (v["wf_gross"] - v["wf_vat"] - v["wf_store_fee"]) / v["wf_gross"]
     d["wf_net_price"] = v["wf_gross"] - v["wf_vat"]                        # what the store's commission is taken from
     d["wf_before_tax"] = d["wf_net_price"] - v["wf_store_fee"] - v["wf_cost"]  # what company tax is taken from

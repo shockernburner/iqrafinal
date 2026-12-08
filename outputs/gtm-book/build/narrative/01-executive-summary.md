@@ -1,7 +1,7 @@
 # Executive summary
 
 > IQRA needs little cash to launch: about {{peak_cash_base|usd0}} ({{peak_cash_base|sgd0}}).
-> With {{in_organic_installs_month|int}} free installs a month it still loses money over the forecast, and income does not yet cover the monthly costs at the end.
+> With {{in_organic_installs_month|int}} free installs a month it still loses money over the forecast, and income does not yet cover the monthly costs at the end. (In this book, income is what IQRA keeps after VAT, store fees and refunds.)
 > The job is free growth. At about {{what_breakeven_installs|int}} free installs a month, once every country is open, IQRA breaks even over the {{n_months|int}}-month forecast.
 
 ## The plan in one paragraph

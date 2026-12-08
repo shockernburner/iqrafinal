@@ -55,7 +55,7 @@ Confirm with your Singapore accountant:
 
 - Does Vantward qualify for the new-company exemption? It depends on who owns the shares.
 - Is the financial year end {{fye_name|text}}? The forecast assumes so.
-- Can this year's IQRA loss be set against EraseAI's profit, or carried forward?
+- IQRA and EraseAI are both Vantward products, so IQRA's loss should reduce Vantward's total profit this year, EraseAI's included. Is that right, and how does any loss left over carry forward?
 - What tax is due on web sales to customers abroad?
 
 ## Paying someone in Bangladesh

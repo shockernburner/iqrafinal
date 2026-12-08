@@ -173,3 +173,17 @@ def test_word_xml_is_in_schema_order(doc):
 def test_delivered_book_is_current(doc):
     """The file people receive says what a fresh build says."""
     assert all_text(Document(ROOT / "IQRA_GTM_Book.docx")) == all_text(doc)
+
+
+def test_database_running_time_is_explained(doc, values):
+    text = " ".join(p.text for p in doc.paragraphs) + " ".join(c.text for t in doc.tables for row in t.rows for c in row.cells)
+    assert values["in_db_active_hours_month"] == 730 and values["db_cost_month"] == pytest.approx(116.8)
+    for phrase in ("biggest Replit line", "sleeps when nobody is using it", "Hours a month the database is awake", "income is what IQRA keeps after VAT",
+                   "check the real cost per answer", "reduce Vantward's total profit"):
+        assert phrase in text, phrase
+
+
+def test_break_even_labels_read_as_plain_english():
+    wb = openpyxl.load_workbook(ROOT / "IQRA_GTM_Book.xlsx")
+    labels = [str(c.value) for row in wb["Break-even"].iter_rows(min_col=1, max_col=1) for c in row if c.value and "Month number when it reaches" in str(c.value)]
+    assert len(labels) == 4 and not any("the the" in x or "reaches the stores" in x for x in labels)

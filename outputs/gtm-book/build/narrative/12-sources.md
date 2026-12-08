@@ -20,7 +20,7 @@ These come from the founder: the free limit, the unpaid team, Vantward's details
 
 ## What has not been checked yet
 
-- Haiku's cost is worked out from price lists. Measure it once real users arrive.
+- Haiku's cost is worked out from price lists. Measure it once real users arrive. Two later app changes now answer from more of the library and cite it, which may change the cost per answer, so check the real cost per answer in the logs after launch.
 - The cost of an install in each country is an estimate, because no public report gives one for every country.
 - "People online" counts internet users. It stands in for smartphone owners.
 - Muslim populations could be confirmed on the cited page only for Indonesia; the page's country appendix no longer opens.

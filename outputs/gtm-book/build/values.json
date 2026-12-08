@@ -589,6 +589,8 @@
  "cum_cash_positive_month_base": 0,
  "cum_cash_positive_month_lean": 0,
  "cum_cash_positive_month_push": 0,
+ "db_cost_month": 116.8,
+ "db_hours_cost_share": 0.26441407670418804,
  "db_size_end": 95.5,
  "fee_price": 0.19760250000000001,
  "fee_store": 0.15,
@@ -2899,6 +2901,7 @@
   136.3901226285803
  ],
  "setup_cost": 1624,
+ "short_at_average": 38.579184739486486,
  "sonnet_ad_installs": [
   0,
   0,

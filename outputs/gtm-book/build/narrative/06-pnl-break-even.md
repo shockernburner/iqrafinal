@@ -22,9 +22,11 @@ Installs start below {{in_organic_installs_month|int}} because not every country
 
 Most of the cost is the same however many people use IQRA. AI and voice for all users come to only {{users_cost|usd0}}. That is why growth helps so much: each new subscriber adds far more income than cost.
 
+**The database running time is the one fixed cost you can cut.** It is about {{db_cost_month|usd0}} a month, or {{db_hours_cost_share|pct0}} of the fixed costs. You can cut it in two ways: a database that sleeps when nobody is using it, or a fixed-price database or server. The Amazon option in section 7 already includes a fixed-price database.
+
 ## How many subscribers cover the costs
 
-**About {{be_subs_normal|int}} paying subscribers cover a month's costs. In the worst case it takes {{be_subs_worst|int}}.** The forecast reaches {{subs_m12|int}} in {{last_month_name|text}}, so it ends {{subs_short|int}} short.
+**About {{be_subs_normal|int}} paying subscribers cover a month's costs. In the worst case it takes {{be_subs_worst|int}}.** The forecast reaches {{subs_m12|int}} in {{last_month_name|text}}, so it ends {{subs_short|int}} short. This looks different from the {{gap_m12|usd0}} gap above, because the two use different measures. The month-by-month P&L counts the actual income and costs of that month, while the count of {{be_subs_normal|int}} uses the average amount a subscriber leaves, {{be_left_normal|usd}}. At that average, {{subs_short|int}} subscribers are worth about {{short_at_average|usd0}}.
 
 @table breakeven | Subscribers needed to cover one month's costs, in US dollars
 
