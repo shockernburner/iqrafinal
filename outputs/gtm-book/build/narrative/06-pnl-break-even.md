@@ -22,7 +22,7 @@ Installs start below {{in_organic_installs_month|int}} because not every country
 
 Most of the cost is the same however many people use IQRA. AI and voice for all users come to only {{users_cost|usd0}}. That is why growth helps so much: each new subscriber adds far more income than cost.
 
-**The database running time is the one fixed cost you can cut.** It is about {{db_cost_month|usd0}} a month, or {{db_hours_cost_share|pct0}} of the fixed costs. You can cut it in two ways: a database that sleeps when nobody is using it, or a fixed-price database or server. The Amazon option in section 7 already includes a fixed-price database.
+**The database running time is a fixed cost you can cut.** It is about {{db_cost_month|usd0}} a month, or {{db_hours_cost_share|pct0}} of the fixed costs. You can cut it in two ways: a database that sleeps when nobody is using it, or a fixed-price database or server. The Amazon option in section 7 already includes a fixed-price database.
 
 ## How many subscribers cover the costs
 
