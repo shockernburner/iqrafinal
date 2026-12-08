@@ -2,16 +2,16 @@
 from openpyxl.utils import get_column_letter as L
 from openpyxl.worksheet.datavalidation import DataValidation
 
-from build.model_ref import BE_CASES, N
+from build.model_ref import AFTER, BANDS, BE_CASES, N, NEVER
 from build.xl_kit import CASE, CONFIRM, MUTED, NUM, PCT, USD, USD0, fill, header, note, put, section, title, widths
 
 SHEET = CASE[""][0]
 COLS = dict(zip([*BE_CASES, "try"], "BCDEF"))
-NEVER = "No number is enough"
 TRY = [  # name, label, first value, format, smallest and largest allowed, what it means
     ("try_fee", "Share the stores take", 0.15, PCT, (0, 0.9), "Type 15% or 30%, for example"),
     ("try_use", "How many times the planned use", 1, "General", (0, 100), "1 is the plan. 2 means subscribers and team accounts use IQRA 2 times as much"),
     ("try_hires", "People hired in Bangladesh", 0, "0", (0, 100), "Each one costs the salary on Inputs, plus transfer fees"),
+    ("try_free_use", "How many times the planned cost of free users", 1, "General", (0, 100), "1 is the plan. 2 means free users also use IQRA 2 times as much"),
     ("try_profit", "Profit you want each month (USD)", 0, USD0, (0, 10_000_000), "After company tax at the full rate. 0 means just covering the costs"),
 ]
 
@@ -23,8 +23,8 @@ def breakeven(book):
           "Prices stay the same in every case.", 7, 18)
     widths(ws, 54, *[20] * 6)
     ws.merge_cells("A3:G3")
-    put(ws, "A3", f'=IF(be_subs_normal=0,"{NEVER} to cover the costs.","IQRA needs "&be_subs_normal&" paying subscribers to cover a month\'s costs"&IF(be_subs_worst=0,". In the worst case below, no number is enough.",'
-        f'", and "&be_subs_worst&" in the worst case below."))&" The forecast reaches "&ROUND({cell("subs")},0)&" in "&INDEX(month_name,{N})&"."', bold=True, wrap=True, border=False)
+    put(ws, "A3", f'=IF({cell("subs")}=0,"The forecast has no paying subscribers in "&INDEX(month_name,{N})&", so there is no average subscriber to work from.",IF(be_subs_normal=0,"{NEVER} to cover the costs.","IQRA needs "&be_subs_normal&" paying subscribers to cover a month\'s costs"&IF(be_subs_worst=0,". In the worst case below, no number is enough.",'
+        f'", and "&be_subs_worst&" in the worst case below."))&" The forecast reaches "&ROUND({cell("subs")},0)&" in "&INDEX(month_name,{N})&".")', bold=True, wrap=True, border=False)
 
     # ---- the answer
     heads = ['="Normal: stores take "&ROUND({fee}*100,1)&"%"', '="Stores take "&ROUND({fee}*100,1)&"%"',
@@ -51,8 +51,11 @@ def breakeven(book):
         put(ws, f"B{r}", value, fmt, color="FF0000FF", align="center").fill = fill("FFFFFF00")
         ws.merge_cells(f"C{r}:G{r}")
         put(ws, f"C{r}", hint, color=MUTED)
-        dv = DataValidation(type="decimal", operator="between", formula1=str(lo), formula2=str(hi), allow_blank=False, showErrorMessage=True,
-                            errorTitle="Check this number", error=f"Type a number from {lo:g} to {hi:,g}.")
+        whole = name == "try_hires"
+        error = (f"Type a share from {lo:.0%} to {hi:.0%}." if fmt == PCT else f"Type a whole number from {lo:g} to {hi:,g}." if whole
+                 else f"Type a number from {lo:g} to {hi:,g}.")
+        dv = DataValidation(type="whole" if whole else "decimal", operator="between", formula1=str(lo), formula2=str(hi), allow_blank=False,
+                            showErrorMessage=True, errorTitle="Check this number", error=error)
         dv.add(f"B{r}")
         ws.add_data_validation(dv)
         book.name(name, ws, f"B{r}")
@@ -88,6 +91,7 @@ def breakeven(book):
     line("fee", "Share the stores take", case("try_fee", "fee_store", *["in_apple_fee_standard"] * 3), PCT)
     line("use", "How many times the planned use", case("try_use", "1", "1", *["in_worst_usage_multiplier"] * 2), "General")
     line("hires", "People hired in Bangladesh", case("try_hires", *[hired] * 3, f"{hired}+1"), "0")
+    line("free_use", "How many times the planned cost of free users", case("try_free_use", "1", "1", "1", "1"), "General")
     line("premium", "Running cost of one Premium account", "[use]*({p}-{a})+{a}".format(p="cost_premium_sub_m", a="(attach_read+attach_store)"))
     line("need_pre", "Profit wanted, before company tax", case("try_profit/(1-in_cit_rate)", "0", "0", "0", "0"), USD0)
     for c, h in zip(BE_CASES, heads):
@@ -130,7 +134,7 @@ def breakeven(book):
     heading("Costs that come with each subscriber")
     first = r + 1
     line("users", "AI, voice and servers for the subscriber", per(f"({cell('subs')}-{cell('prem')})*[use]*cost_plus_sub_m+{cell('prem')}*[premium]"))
-    line("free", "The free users who come along", per(f"{cell('free')}*cost_free_user_m"))
+    line("free", "The free users who come along", per(f"{cell('free')}*cost_free_user_m") + "*[free_use]")
     line("refund", "Refunds", f"{refund}*([ex]-[comm])")
     line("fx", "Currency fee on store payouts", f"in_sg_bank_fx_spread_pct*{per(cell('apple') + '+' + cell('google'))}*(1-[fee])/(1-fee_store)")
     line("rcat", "RevenueCat (free until sales reach its limit)", "0")  # filled in below, once the rows it needs exist
@@ -160,26 +164,107 @@ def breakeven(book):
     m0 = r + 1
     w, n = COLS["worst"], COLS["normal"]
 
-    def needed(cost, x):
+    def needed(cost, x, less="", never=f'"{NEVER}"'):
+        """Subscribers needed to cover `cost` with column x's subscriber, who leaves `less` less; `never` if none is enough."""
         g = lambda k: f"${x}${rows[k]}"
+        each = f"({g('each')}{'-' + less if less else ''})"
         count = lambda e: f"ROUNDUP(ROUND(({cost}+{g('wire_all')})/({e}),6),0)"
         fee = f"in_revenuecat_fee_pct*{g('tracked')}"
-        return (f"=IF({g('each')}<=0,0,IF({count(g('each'))}*{g('tracked')}<in_revenuecat_free_threshold_usd,{count(g('each'))},"
-                f"IF({g('each')}<={fee},0,{count(g('each') + '-' + fee)})))")
+        return (f'IF({each}<=0,{never},IF({count(each)}*{g('tracked')}<in_revenuecat_free_threshold_usd,{count(each)},'
+                f'IF({each}<={fee},{never},{count(each + '-' + fee)})))')
     for i in range(N):
         r += 1
         c = L(4 + i)
         same = "+".join(cell(k, c) for k, _ in plain) + f"+{cell('ads', c)}-{cell('adtest', c)}+in_apple_dev_usd_year/12+{web_now}"
         put(ws, f"A{r}", f"=INDEX(month_name,{cell('pos', c, '')})", bold=True)
         put(ws, f"B{r}", f"={same}+{cell('team', c)}*${n}${rows['premium']}+{cell('hired', c)}*{hire_one}", USD0, align="center")
-        put(ws, f"C{r}", needed(f"B{r}", n), NUM, bold=True, align="center")
+        put(ws, f"C{r}", "=" + needed(f"B{r}", n), NUM, bold=True, align="center", wrap=True)
         put(ws, f"D{r}", "=" + cell("subs", c), NUM, align="center")
-        put(ws, f"E{r}", f"=ROUND(D{r},0)-C{r}", NUM, align="center")
+        put(ws, f"E{r}", f'=IF(C{r}="{NEVER}","{NEVER}",ROUND(D{r},0)-C{r})', NUM, align="center", wrap=True)
         put(ws, f"F{r}", f"={same}+{cell('team', c)}*${w}${rows['premium']}+({cell('hired', c)}+1)*{hire_one}", USD0, align="center")
-        put(ws, f"G{r}", needed(f"F{r}", w), NUM, bold=True, align="center")
+        put(ws, f"G{r}", "=" + needed(f"F{r}", w), NUM, bold=True, align="center", wrap=True)
     for k, c in (("costs", "B"), ("subs", "C"), ("gap", "E"), ("worst_costs", "F"), ("worst_subs", "G")):
         book.name(f"be_{k}_month", ws, f"{c}{m0}:{c}{r}")
     note(ws, r + 1, "IQRA is not on sale before launch, so those months are paid from savings. What each subscriber leaves is taken from the last month throughout.", 7)
+
+    # ---- what the plan leaves out (Ruling 40)
+    r += 3
+    section(ws, r, "What the plan leaves out", 7)
+    b_, d_, e_ = (lambda k, x=x: f"${x}${rows[k]}" for x in (n, COLS["busy"], w))
+    overseas = "+".join(b_(k) for k in ("team", "webnow", "platform", "db", "storage", "credit", "resend", "ads", "apple"))
+    never0 = '#,##0;-#,##0;"' + NEVER + '"'
+    leaves = [
+        ("be_pay_step", '="More subscribers needed for each $"&in_pay_step_usd_month&" a month of pay"',
+         f"=IF(be_subs_normal=0,0,IF(({needed(b_('fixed') + '+in_pay_step_usd_month', n, never='0')})=0,0,"
+         f"({needed(b_('fixed') + '+in_pay_step_usd_month', n, never='0')})-be_subs_normal))", NUM,
+         "These counts are before anyone is paid: the founder and the scholars take no pay. Normal case."),
+        ("be_subs_busy_free", '="Heavier use, with free users also using IQRA "&in_worst_usage_multiplier&" times as much"',
+         "=" + needed(d_("fixed"), COLS["busy"], f"(in_worst_usage_multiplier-1)*{d_('free')}", "0"), never0, "Free users cost the planned amount in the four cases above."),
+        ("be_subs_worst_free", "Worst case, with the same for free users", "=" + needed(e_("fixed"), w, f"(in_worst_usage_multiplier-1)*{e_('free')}", "0"), never0, ""),
+        ("be_subs_worst_eor", "Worst case, with the hire employed through an employer-of-record service",
+         "=" + needed(f"{e_('fixed')}+{e_('hires')}*in_eor_bd_monthly_fee_usd", w, never="0"), never0,
+         "The hire is counted as a contractor. A service that employs them for you adds its monthly fee (Inputs)."),
+        ("be_gst_month", "Singapore GST that overseas suppliers may add, a month (normal case)",
+         f"=in_gst_rate*({overseas}+({b_('users')}+{b_('free')})*be_subs_normal)", USD0,
+         f"Vantward is not GST-registered, so it cannot claim this back. Check the actual invoices. {CONFIRM}."),
+        ("be_subs_gst", "Normal case, with that GST",
+         "=" + needed(f"{b_('fixed')}+in_gst_rate*({overseas})", n, f"in_gst_rate*({b_('users')}+{b_('free')})", "0"), never0,
+         "The forecast does not include it."),
+    ]
+    for key, label, f, fmt, why in leaves:
+        r += 1
+        put(ws, f"A{r}", label, wrap=True)
+        put(ws, f"B{r}", f, fmt, bold=True, align="center")
+        book.name(key, ws, f"B{r}")
+        ws.merge_cells(f"C{r}:G{r}")
+        put(ws, f"C{r}", why, color=MUTED, wrap=True)
+    r += 1
+    note(ws, r, '="Base spending has no regular ads today: only the one-off $"&in_ad_test_budget_usd&" test. Ads start only in a country where they pay back."', 7)
+
+    # ---- after the forecast
+    r += 2
+    section(ws, r, "After the forecast: paying subscribers if installs stay as in its last month", 7)
+    r += 1
+    header(ws, r, ["Month", "New subscribers", "Monthly-plan subscribers", "Yearly plans sold", "Yearly-plan subscribers", "Paying subscribers",
+                   "Months after the forecast"], 46)
+    churn, share, renew = "in_monthly_plan_churn", "in_annual_share_of_subs", "in_annual_renewal_rate"
+    band_sum = lambda k, c: "+".join(cell(f"{k}.{b}", c) for b in BANDS)
+    first = r + 1
+    for i in range(N - 12, N):            # the forecast's last 12 months
+        r += 1
+        c = L(4 + i)
+        put(ws, f"A{r}", f"=INDEX(month_name,{cell('pos', c, '')})")
+        put(ws, f"B{r}", "=" + "+".join(f"{cell(f'installs.{b}', c)}*conv_{b}" for b in BANDS), "#,##0.0", align="center")
+        for col, k in (("C", "mon"), ("D", "annsale"), ("E", "ann")):
+            put(ws, f"{col}{r}", "=" + band_sum(k, c), "#,##0.0", align="center")
+        put(ws, f"F{r}", "=" + cell("subs", c), "#,##0.0", align="center")
+        put(ws, f"G{r}", f"={i - (N - 1)}" if i == N - 12 else f"=G{r - 1}+1", "0", align="center")
+    last = r
+    for k in range(1, AFTER - 12 + 1):
+        r += 1
+        put(ws, f"A{r}", f'=G{r}&" months after "&INDEX(month_name,{N})')
+        put(ws, f"B{r}", f"=B{r - 1}", "#,##0.0", align="center")
+        put(ws, f"C{r}", f"=C{r - 1}*(1-{churn})+B{r}*(1-{share})", "#,##0.0", align="center")
+        put(ws, f"D{r}", f"=B{r}*{share}+D{r - 12}*{renew}", "#,##0.0", align="center")
+        put(ws, f"E{r}", f"=SUM(D{r - 11}:D{r})", "#,##0.0", align="center")
+        put(ws, f"F{r}", f"=C{r}+E{r}", "#,##0.0", bold=k in (12, AFTER - 12), align="center")
+        put(ws, f"G{r}", f"=G{r - 1}+1", "0", align="center")
+        if k == 12:
+            book.name("be_subs_m24", ws, f"F{r}")
+    book.name("be_subs_m60", ws, f"F{r}")
+    span = f"$F${last}:$F${r}"
+    r += 1
+    put(ws, f"A{r}", "Where it levels off", bold=True)
+    put(ws, f"F{r}", f"=IF(OR({churn}<=0,{renew}>=1),0,B{last}*(1-{share})/{churn}+12*B{last}*{share}/(1-{renew}))", NUM, bold=True, align="center")
+    book.name("be_subs_limit", ws, f"F{r}")
+    for c, label in zip(BE_CASES, ("normal case", "stores take the higher share", "the same, with heavier use", "worst case")):
+        r += 1
+        put(ws, f"A{r}", f'="Month it reaches the {label} ("&be_subs_{c}&")"')
+        put(ws, f"F{r}", f"=IF(be_subs_{c}=0,0,IF(MAX({span})<be_subs_{c},0,{AFTER + 1}-SUMPRODUCT(({span}>=be_subs_{c})*1)))",
+            '0;-0;"Not by then"', align="center")
+        book.name(f"be_reach_{c}", ws, f"F{r}")
+    note(ws, r + 1, '="Months count from launch, as if "&INDEX(month_name,' + str(N) + ')&" were month 12. Nothing after the forecast is in any other figure."', 7)
+    r += 1
 
     # ---- two checks the notes need, and the notes
     r += 3
@@ -197,7 +282,7 @@ def breakeven(book):
     for t in (
         f'="Why the average subscriber leaves less than one Plus payment in a higher-income country: {pct(lower)} of subscribers are in lower-income countries, and {pct("in_annual_share_of_subs")} of new ones choose the cheaper yearly plan."',
         f'="Apple takes {pct("in_apple_fee_standard")} once all your apps together earn more than US$"&in_apple_small_business_limit_usd/1000000&" million a year, not only IQRA. A subscriber who stays over a year goes back to {pct("in_apple_fee_subscription_after_year1")} at Apple. "'
-        f'&"Google keeps subscriptions at {pct("in_google_fee_subscription")}, so counting {pct("in_apple_fee_standard")} for both stores is cautious."',
+        f'&"Google takes {pct("in_google_fee_subscription")} on subscriptions; in the US, Europe, the UK, Australia and Japan its page states that rate only up to a yearly sales limit. So counting {pct("in_apple_fee_standard")} for both stores is cautious."',
         f'="Company tax ({pct("in_cit_rate")}) is on profit, so it is zero when income only covers the costs. The tax exemption for new companies (SUTE), or the partial one (PTE), is shared by everything the company earns. "&"So a profit target counts the full rate. {CONFIRM}."',
         '=IF(be_sonnet_left<0,"If Haiku is not available, IQRA cannot be sold at these prices: each subscriber would cost more than they bring in, so no number of subscribers covers the costs.",'
         '"If Haiku is not available, each subscriber still leaves a little, but many more are needed.")',

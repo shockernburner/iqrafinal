@@ -173,7 +173,15 @@ def derived(v: dict, sh: Sheets) -> dict:
     sales_costs = total("Currency and bank fees on store payouts")
     d["cost_if_no_sales"] = total("Total costs") - sales_costs
     d["premium_low_loss"] = -v["be_premium_low_left"]
-    d["subs_short"] = -v["be_gap_month"][-1]
+    def later(k):
+        """The month k months after the forecast's last month, as 'January 2029'."""
+        y, m = divmod(int(v["month_code"][-1][:4]) * 12 + int(v["month_code"][-1][5:7]) - 1 + k, 12)
+        return fmt("x", "date", {"x": f"{y}-{m + 1:02d}"})
+    d["after_1y_name"], d["after_4y_name"] = later(12), later(48)
+    push = sh.row(PLAN, "Push spending (extra ads, even where they do not pay back): results")
+    d["push_cash_last"] = sh.line(PLAN, "Cash in minus cash out", "Q", push)[0]
+    d["be_reach_normal_name"] = later(int(v["be_reach_normal"]) - 12) if v["be_reach_normal"] else "never"
+    d["subs_short"] = -v["be_gap_month"][-1] if not isinstance(v["be_gap_month"][-1], str) else 0
     d["subs_low_share"] = (line("Monthly-plan subscribers, lower-income countries")[-1] + line("Yearly-plan subscribers, lower-income countries")[-1]) / subs[-1]
     d["setup_cost"] = v["in_legal_setup_usd"] + v["in_apple_dev_usd_year"] + v["in_google_play_usd_once"]
 
@@ -241,7 +249,7 @@ def derived(v: dict, sh: Sheets) -> dict:
         "Total cost in month 12, fixed costs and ads included", "Total cost, first 12 months", "First month that stays profitable", "What it takes")])]
     ads = sh.row("Scenarios", "How much to spend on advertising (14 months, including preparation)")
     d["tbl_spend"] = [list(x) for x in zip(*[sh.line("Scenarios", a, "BCD", ads) for a in (
-        "Advertising over the 14 months", "Cash needed", "First month that stays profitable", "Income over the 14 months")],
+        "Advertising over the 14 months", "Cash used by the end of the forecast (Push keeps using cash after it)", "First month that stays profitable", "Income over the 14 months")],
         [v[f"y1_profit_after_tax_{x}"] for x in ("lean", "base", "push")])]
     d["tbl_api"] = [[a, *sh.line("API", a, "BCD")] for a in (
         "Answers included per month", "Price per 1,000 answers", "Monthly price", "Extra answers, per 1,000", "Requests allowed per minute")]

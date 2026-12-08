@@ -119,6 +119,9 @@ LIVE = {
                      band_sg="low", store_collects_vat_sg=True, wave_size=3, wave2_start_month=2,
                      wave3_start_month=5, w_muslim_pop=0.2, w_ppp=0.45, api_start_month=3, web_share_of_subs=0.4,
                      price_mult_mid=1.5, haiku_share_mixed=0.9, replit_90d_storage=40, refund_rate=0.06, apple_fee_standard=0.25, worst_usage_multiplier=3),
+    # the break-even month table: the worst case has no number that is enough
+    "impossible": dict(free_to_paid_conv=0.001),
+    "voice": dict(voice_min_per_month_premium=300),
 }
 
 
@@ -140,10 +143,10 @@ def test_calc_sheets_have_no_hardcoded_numbers(wb):
     assert bad == []
 
 
-TRY_CELLS = ("try_fee", "try_use", "try_hires", "try_profit")
+TRY_CELLS = ("try_fee", "try_use", "try_hires", "try_profit", "try_free_use")
 
 
-@pytest.mark.parametrize("own", [(0.3, 1.5, 2, 3000), (0.15, 1, 0, 0), (0.15, 40, 0, 0)], ids=["bigger", "as built", "impossible"])
+@pytest.mark.parametrize("own", [(0.3, 1.5, 2, 3000, 2), (0.15, 1, 0, 0, 1), (0.15, 40, 0, 0, 1)], ids=["bigger", "as built", "impossible"])
 def test_own_case_is_live(book, tmp_path, own):
     """The yellow cells on Break-even give what the reference model gives."""
     from build.recalc import evaluate, outputs_from
@@ -305,3 +308,11 @@ def test_charts_load_and_carry_their_data(book):
 def test_nothing_is_cut_off(wb, wb_values):
     from build.xl_text import layout_problems
     assert layout_problems(wb, lambda sheet, c: wb_values[sheet][c.coordinate].value) == []
+
+
+def test_check_log_comes_from_its_file(wb_values):
+    import json
+    log = json.loads((ROOT / "build" / "check_log.json").read_text())
+    ws = wb_values["Sources & checks"]
+    shown = {ws[f"A{r}"].value: (ws[f"B{r}"].value, ws[f"D{r}"].value) for r in range(1, ws.max_row + 1)}
+    assert all(shown.get(e["check"]) == (e["result"], e["notes"]) for e in log) and len(log) == 6

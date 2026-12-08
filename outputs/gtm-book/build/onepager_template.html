@@ -115,11 +115,11 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <dl class="figures">
     <div><dt>cash needed, at the lowest point in {{peak_cash_when|text}}</dt><dd>{{peak_cash_base|usd0}}</dd></div>
     <div><dt>loss over {{n_months|int}} months, at today's assumptions</dt><dd>{{loss_base|usd0}}</dd></div>
-    <div><dt>free installs a month to break even over {{n_months|int}} months, once every country is open</dt><dd>{{what_breakeven_installs|int}}</dd></div>
+    <div><dt>free installs a month for the whole {{n_months|int}}-month forecast to break even, once every country is open</dt><dd>{{what_breakeven_installs|int}}</dd></div>
     <div><dt>a month for Plus in higher-income countries, from {{price_plus_m_low|usd}} elsewhere</dt><dd>{{price_plus_m_hi|usd}}</dd></div>
   </dl>
   <div class="gauge">
-    <p><span>Planned: {{in_organic_installs_month|int}} <span class="wide">free installs </span>a month</span><span>Needed: {{what_breakeven_installs|int}} a month</span></p>
+    <p><span>Planned: {{in_organic_installs_month|int}} <span class="wide">free installs </span>a month</span><span>Needed<span class="wide"> for the whole forecast</span>: {{what_breakeven_installs|int}} a month</span></p>
     <!--@gauge-->
   </div>
   <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
@@ -127,10 +127,10 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 <main>
 <section id="subscribers">
   <h2>{{be_subs_normal|int}} paying subscribers cover a month's costs, or {{be_subs_worst|int}} in the worst case</h2>
-  <p>The forecast reaches {{subs_m12|int}} in {{last_month_name|text}}. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, no number would be enough.</p>
+  <p>The forecast reaches {{subs_m12|int}} in {{last_month_name|text}} and, at today's installs, levels off near {{be_subs_limit|int}}. These counts pay no one: each {{in_pay_step_usd_month|usd0}} a month of pay needs about {{be_pay_step|int}} more. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, the costlier AI model, no number would be enough.</p>
   <!--@subscribers-->
   <p>In the last two cases, each yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month.</p>
-  <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to {{in_apple_fee_standard|pct}} when all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google's stays at {{in_google_fee_subscription|pct}}. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>
+  <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to {{in_apple_fee_standard|pct}} when all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google takes {{in_google_fee_subscription|pct}}, though in the US, Europe, the UK, Australia and Japan its page states that rate only up to a yearly sales limit. Counting {{in_apple_fee_standard|pct}} for both stores is cautious. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>
 </section>
 <section id="prices">
   <h2>What people pay</h2>
@@ -151,6 +151,7 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
 <section id="payment">
   <h2>Where one payment goes</h2>
   <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} of {{wf_gross|usd}} to pay its fixed costs, which are about {{be_fixed_normal|usd0}} a month. The store's fee and company tax do not come off the full price.</p>
+  <p>The average subscriber leaves only {{be_left_normal|usd}}, because {{subs_low_share|pct0}} are in lower-income countries and {{in_annual_share_of_subs|pct}} of new ones choose the cheaper yearly plan. So {{be_subs_normal|int}} are needed, not fewer.</p>
   <!--@payment-->
   <p><b>Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program.</b> Ask Apple to add Vantward, because the standard rate is {{in_apple_fee_standard|pct}}.</p>
   <p class="soft">The forecast owes no company tax, because it makes a loss. The bar shows the full rate, for a profitable year. These are estimates, so confirm with your Singapore accountant.</p>

@@ -411,7 +411,9 @@ def test_output_names_exact(out, inp):
     want |= {"aws_credits_runout_month"}
     want |= {f"be_{k}_{c}" for k in ("fixed", "income", "variable", "left", "subs") for c in ("normal", "fee", "busy", "worst")}
     want |= {"be_costs_month", "be_subs_month", "be_gap_month", "be_worst_costs_month", "be_worst_subs_month",
-             "be_premium_low_left", "be_sonnet_left"}
+             "be_premium_low_left", "be_sonnet_left", "be_pay_step", "be_subs_busy_free", "be_subs_worst_free", "be_subs_worst_eor",
+             "be_subs_gst", "be_gst_month", "be_subs_m24", "be_subs_m60", "be_subs_limit"}
+    want |= {f"be_reach_{c}" for c in ("normal", "fee", "busy", "worst")}
     want |= {f"scen_cost_{w}_{s}" for w in ["m12", "y1"] for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
     assert set(out) == want
     for c in ("mixed", "sonnet"):
@@ -565,5 +567,48 @@ def test_no_number_of_subscribers_is_enough_when_each_one_loses_money(inp, out):
     assert none["be_subs_normal"] == 0
 
 
+@pytest.mark.parametrize("changes", [{"free_to_paid_conv": 0.002}, {"voice_min_per_month_premium": 300}, {"free_to_paid_conv": 0.001}])
+def test_month_by_month_never_shows_zero_for_impossible(inp, changes):
+    """A month where no number of subscribers is enough says so, and the gap is not worked out from it."""
+    from build.model_ref import NEVER
+    o = compute(dict(inp, **changes))
+    for subs, gap in ((o["be_subs_month"], o["be_gap_month"]), (o["be_worst_subs_month"], None)):
+        assert 0 not in subs and all(x == NEVER or x > 0 for x in subs)
+        if gap:
+            assert [g == NEVER for g in gap] == [x == NEVER for x in subs]
+    if changes == {"free_to_paid_conv": 0.001}:       # normal still possible, worst case not
+        assert o["be_subs_normal"] > 0 and o["be_subs_worst"] == 0
+        assert o["be_worst_subs_month"][-1] == NEVER and o["be_subs_month"][-1] == o["be_subs_normal"]
+
+
 def test_yearly_premium_in_lower_income_countries_loses_money_when_use_doubles(out):
     assert out["be_premium_low_left"] == pytest.approx(1.77 - 2.62, abs=0.01)
+
+
+# ------------------------------------------------------------------- what the plan leaves out (Ruling 40)
+
+def test_what_the_plan_leaves_out(out):
+    assert 300 <= out["be_pay_step"] <= 350                      # about 325 more subscribers per $1,000 a month of pay
+    assert out["be_subs_busy_free"] == pytest.approx(296, abs=3) and out["be_subs_worst_free"] == pytest.approx(712, abs=5)
+    assert out["be_subs_worst_eor"] == pytest.approx(869, abs=5)
+    assert out["be_gst_month"] == pytest.approx(30, abs=3) and out["be_subs_gst"] == pytest.approx(159, abs=3)
+    assert [round(out[k]) for k in ("be_subs_m24", "be_subs_m60")] == [206, 279]
+    assert out["be_subs_m24"] < out["be_subs_m60"] < out["be_subs_limit"] < out["be_subs_worst"]
+    assert 12 < out["be_reach_normal"] <= 60 and out["be_reach_worst"] == 0
+
+
+def test_after_the_forecast_matches_a_longer_run(inp):
+    """Run the forecast's own subscriber sums for 60 months with the last month's new subscribers held steady."""
+    from build.model_ref import after_forecast
+    t = trace(inp)
+    ext = after_forecast(inp, t)
+    assert ext["subs"][0] == pytest.approx(t["base"]["subs"][-1])
+    assert all(b >= a for a, b in zip(ext["subs"], ext["subs"][1:]))
+
+
+def test_free_use_gst_and_pay_move_the_count(inp):
+    t = trace(inp)
+    base = breakeven_subs(inp, t, 0.15)
+    assert breakeven_subs(inp, t, 0.15, free_use=2)["subs"] > base["subs"]
+    assert breakeven_subs(inp, t, 0.15, gst=0.09)["fixed"] > base["fixed"]
+    assert breakeven_subs(inp, t, 0.15, pay=1000)["fixed"] == base["fixed"]

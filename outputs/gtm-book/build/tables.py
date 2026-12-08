@@ -73,7 +73,7 @@ def costs(v):
 
 def spend(v):
     names = ["Lean: no ads at all", "**Base: the plan**", "Push: buy ads anyway"]
-    return (["Spending level", "Ads", "Cash needed", "First month that stays profitable", "Income", "Profit after tax"],
+    return (["Spending level", "Ads", f"Cash used by {v['last_month_name']}", "First month that stays profitable", "Income", "Profit after tax"],
             [[n, show(ads, "usd0"), show(cash, "usd0"), month, show(inc, "usd0"), show(p, "usd0")]
              for n, (ads, cash, month, inc, p) in zip(names, v["tbl_spend"])])
 

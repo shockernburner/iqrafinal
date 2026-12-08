@@ -1411,5 +1411,14 @@
   "checked": "2026-12-03",
   "confidence": "high",
   "note": "sourced: proceeds in a calendar year across all linked developer accounts; above it Apple's standard commission applies"
+ },
+ {
+  "key": "pay_step_usd_month",
+  "value": 1000,
+  "unit": "USD a month",
+  "source_url": "",
+  "checked": "2026-12-08",
+  "confidence": "high",
+  "note": "assumption: a round step of monthly pay, to show how many more subscribers paying people needs"
  }
 ]

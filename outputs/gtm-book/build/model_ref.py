@@ -90,7 +90,7 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     "partial_exemption_tier1_cap_sgd", "partial_exemption_tier1_pct", "partial_exemption_tier2_cap_sgd",
     "partial_exemption_tier2_pct", "cit_rebate_ya2027", "cit_rebate_cap_sgd_ya2027",
     # API
-    "worst_usage_multiplier", "apple_fee_standard",
+    "worst_usage_multiplier", "apple_fee_standard", "pay_step_usd_month", "gst_rate", "eor_bd_monthly_fee_usd",
     "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month", "api_list_price_per_1k",
 }
 
@@ -637,13 +637,24 @@ def simulate(inp: dict, level: str, tl: dict, uc: dict, pr: dict, ctry: dict, st
 # ------------------------------------------------------------------- subscribers that cover the month's costs
 
 BE_CASES = ["normal", "fee", "busy", "worst"]
+NEVER = "No number is enough"   # month-by-month rows show this text where no number of subscribers covers the costs
 
 
 def breakeven_subs(inp: dict, tr: dict, fee: float, use: float = 1, hires: float = 0, profit: float = 0,
-                   t: int = N - 1) -> dict:
+                   free_use: float = 1, t: int = N - 1, gst: float = 0, pay: float = 0) -> dict:
+    """The public answer: fixed costs, income, variable costs and what is left per subscriber, and subscribers needed."""
+    return {k: v for k, v in _breakeven_parts(inp, tr, fee, use, hires, profit, free_use, t, gst, pay).items() if k in BE_KEYS}
+
+
+BE_KEYS = ("fixed", "income", "variable", "left", "subs")
+
+
+def _breakeven_parts(inp, tr, fee, use, hires, profit, free_use, t, gst, pay) -> dict:
     """Paying subscribers needed so that a month's income covers its costs (Ruling 39).
     fee = the stores' commission; use = times the planned questions and voice minutes of subscribers and of the free
-    team accounts; hires = people paid in Bangladesh; profit = wanted profit a month, after full company tax.
+    team accounts; hires = people paid in Bangladesh; profit = wanted profit a month, after full company tax;
+    free_use = times the planned cost of the free users; gst = Singapore GST that overseas suppliers add (Ruling 40e);
+    pay = extra monthly pay, added to the costs to cover.
     One subscriber is the average one in the forecast's last month z: same countries, plans, prices and free users.
       premium(use) = use*(cost_premium_sub_m - attach_m) + attach_m        (attachments are not multiplied)
       ex   = (ex_mon[z] + SUM(ex_ann[z-11..z])/12)/subs[z]                 (price before VAT, yearly plans spread)
@@ -651,7 +662,7 @@ def breakeven_subs(inp: dict, tr: dict, fee: float, use: float = 1, hires: float
       card = ex - comm(fee_store) - refund_rate*(ex - comm(fee_store)) - revenue[z]/subs[z]      (website card fees)
       income = ex - comm(fee) - card
       users  = ((subs[z]-prem_subs[z])*use*cost_plus_sub_m + prem_subs[z]*premium(use))/subs[z]
-      free   = free[z]*cost_free_user_m/subs[z]
+      free   = free_use*free[z]*cost_free_user_m/subs[z]
       refund = refund_rate*(ex - comm(fee))
       fx     = sg_bank_fx_spread_pct*(apple_cash[z] + google_cash[z])/subs[z]*(1-fee)/(1-fee_store)
       tracked = mtr[z]/subs[z]                                             (sales RevenueCat counts)
@@ -661,7 +672,10 @@ def breakeven_subs(inp: dict, tr: dict, fee: float, use: float = 1, hires: float
               + storage + replit_credit + resend + bank + admin + people + (marketing - ad_test) + apple_dev_usd_year/12
               + hires*(bd_hire_salary_usd_month + sg_to_bd_swift_fee_sgd/usd_sgd + sg_to_bd_swift_agent_fee_usd)
     wires = 2*sg_bank_inward_tt_fee_sgd/usd_sgd   (one transfer from Apple, one from Google, shared by all subscribers)
-    need  = fixed + wires + profit/(1-cit_rate)
+    overseas = team[t]*premium(use) + today's web users + platform + db_compute + storage + replit_credit + resend
+               + (marketing - ad_test) + apple_dev_usd_year/12      (bills from suppliers outside Singapore)
+    with gst > 0: fixed += gst*overseas;  users and free *= 1 + gst
+    need  = fixed + wires + pay + profit/(1-cit_rate)
     subs(e) = IF(e <= 0, 0, ROUNDUP(need/e, 0));  0 = no number of subscribers is enough
     rcat  = IF(subs(each)*tracked >= revenuecat_free_threshold_usd, revenuecat_fee_pct*tracked, 0)
     result = subs(each - rcat)
@@ -677,32 +691,60 @@ def breakeven_subs(inp: dict, tr: dict, fee: float, use: float = 1, hires: float
     card = (ex - comm_now) * (1 - refund) - per(b["revenue"][z])
     income = ex - comm - card
     users = per((n - b["prem_subs"][z]) * use * uc["cost_plus_sub_m"] + b["prem_subs"][z] * premium)
-    free = per(b["free"][z] * uc["cost_free_user_m"])
+    free = per(b["free"][z] * uc["cost_free_user_m"]) * free_use
     fx = inp["sg_bank_fx_spread_pct"] * per(b["apple_cash"][z] + b["google_cash"][z]) * (1 - fee) / (1 - now)
+    overseas = (b["team"][t] * premium
+                + inp["replit_90d_answers"] / 3 * (uc["cost_answer_case"] + uc["hosting_per_answer"])
+                + sum(b["lines"][k][t] for k in ("platform", "db_compute", "storage", "replit_credit", "resend", "marketing"))
+                - b["ad_test"][t] + inp["apple_dev_usd_year"] / 12)
+    overseas_each = users + free
+    users, free = users * (1 + gst), free * (1 + gst)
     variable = users + free + refund * (ex - comm) + fx
-    fixed = (b["team"][t] * premium
-             + inp["replit_90d_answers"] / 3 * (uc["cost_answer_case"] + uc["hosting_per_answer"])
-             + sum(b["lines"][k][t] for k in ("platform", "db_compute", "storage", "replit_credit", "resend", "bank",
-                                               "admin", "people", "marketing"))
-             - b["ad_test"][t] + inp["apple_dev_usd_year"] / 12
+    fixed = (overseas * (1 + gst) + sum(b["lines"][k][t] for k in ("bank", "admin", "people"))
              + hires * (inp["bd_hire_salary_usd_month"] + inp["sg_to_bd_swift_fee_sgd"] / inp["usd_sgd"]
                         + inp["sg_to_bd_swift_agent_fee_usd"]))
     wires = 2 * inp["sg_bank_inward_tt_fee_sgd"] / inp["usd_sgd"]
-    need = fixed + wires + profit / (1 - inp["cit_rate"])
+    need = fixed + wires + pay + profit / (1 - inp["cit_rate"])
     subs = lambda each: roundup_whole(need / each) if each > 0 else 0.0
     tracked = per(b["mtr"][z])
     if subs(income - variable) * tracked >= inp["revenuecat_free_threshold_usd"]:
         variable += inp["revenuecat_fee_pct"] * tracked
     needed = subs(income - variable)
     variable += wires / needed if needed else 0.0
-    return {"fixed": fixed, "income": income, "variable": variable, "left": income - variable, "subs": needed}
+    return {"fixed": fixed, "income": income, "variable": variable, "left": income - variable, "subs": needed,
+            "overseas": overseas, "overseas_each": overseas_each}
+
+
+AFTER = 60   # months after launch that the steady-installs extension runs to
+
+
+def after_forecast(inp: dict, tr: dict) -> dict:
+    """Paying subscribers after the forecast if each month brings as many new subscribers as its last month.
+    Churn, the yearly share and renewals are the same in every price group, so the sums run on totals:
+      new = SUM_b new_b[z];  mon[t] = mon[t-1]*(1-monthly_plan_churn) + new*(1-annual_share_of_subs)
+      annsale[t] = new*annual_share_of_subs + annsale[t-12]*annual_renewal_rate;  subs[t] = mon[t] + SUM(annsale[t-11..t])
+    subs[0] is month 12 (the forecast's last month), subs[AFTER-12] is month AFTER.
+      limit = IF(OR(monthly_plan_churn <= 0, annual_renewal_rate >= 1), 0,
+                 new*(1-annual_share_of_subs)/monthly_plan_churn + 12*new*annual_share_of_subs/(1-annual_renewal_rate))"""
+    band, z = tr["base"]["band"], N - 1
+    c, a, r = inp["monthly_plan_churn"], inp["annual_share_of_subs"], inp["annual_renewal_rate"]
+    new = sum(band[b]["new"][z] for b in BANDS)
+    mon = [sum(band[b]["mon"][z] for b in BANDS)]
+    sale = [sum(band[b]["annsale"][t] for b in BANDS) for t in range(N)]
+    for _ in range(AFTER - 12):
+        mon.append(mon[-1] * (1 - c) + new * (1 - a))
+        sale.append(new * a + sale[-12] * r)
+    subs = [m + sum(sale[z + i - 11:z + i + 1]) for i, m in enumerate(mon)]
+    limit = 0.0 if c <= 0 or r >= 1 else new * (1 - a) / c + 12 * new * a / (1 - r)
+    return {"subs": subs, "limit": limit}
 
 
 def breakeven(inp: dict, tr: dict) -> dict:
     """The four cases and the month-by-month rows (h[t] = 1 if the forecast already pays a hire in month t).
     normal: fee_store, planned use, h;  fee: apple_fee_standard for both stores;
     busy: the same with worst_usage_multiplier;  worst: the same with one more hire
-    be_gap_month[t] = ROUND(subs[t], 0) - be_subs_month[t]
+    be_subs_month[t], be_worst_subs_month[t] = NEVER where no number of subscribers is enough
+    be_gap_month[t] = IF(be_subs_month[t] = NEVER, NEVER, ROUND(subs[t], 0) - be_subs_month[t])
     be_premium_low_left = what one yearly Premium subscriber in lower-income countries leaves a month in the busy case:
         price_premium_y_low/12/(1+vat_band_low)*(1-refund_rate)*((1-apple_fee_standard)*(1-sg_bank_fx_spread_pct)
         - revenuecat_fee_pct) - premium(worst_usage_multiplier)       (its free users not counted)
@@ -712,9 +754,10 @@ def breakeven(inp: dict, tr: dict) -> dict:
     at = lambda c, t=N - 1: breakeven_subs(inp, tr, case[c][0], case[c][1], hired[t] + case[c][2], t=t)
     out = {f"be_{k}_{c}": v for c in BE_CASES for k, v in at(c).items()}
     normal, worst = [at("normal", t) for t in range(N)], [at("worst", t) for t in range(N)]
-    out |= {"be_costs_month": [x["fixed"] for x in normal], "be_subs_month": [x["subs"] for x in normal],
-            "be_worst_costs_month": [x["fixed"] for x in worst], "be_worst_subs_month": [x["subs"] for x in worst]}
-    out["be_gap_month"] = [excel_round(n) - x for n, x in zip(tr["base"]["subs"], out["be_subs_month"])]
+    say = lambda rows: [x["subs"] or NEVER for x in rows]
+    out |= {"be_costs_month": [x["fixed"] for x in normal], "be_subs_month": say(normal),
+            "be_worst_costs_month": [x["fixed"] for x in worst], "be_worst_subs_month": say(worst)}
+    out["be_gap_month"] = [NEVER if x == NEVER else excel_round(n) - x for n, x in zip(tr["base"]["subs"], out["be_subs_month"])]
     uc, b = tr["unit"], tr["base"]
     out["be_premium_low_left"] = (
         tr["pricing"]["price_premium_y_low"] / 12 / (1 + tr["pricing"]["vat_band"]["low"]) * (1 - inp["refund_rate"])
@@ -725,6 +768,21 @@ def breakeven(inp: dict, tr: dict) -> dict:
              + b["prem_subs"][N - 1] * (s["cost_premium_sub_m"] - uc["cost_premium_sub_m"])
              + b["free"][N - 1] * (s["cost_free_user_m"] - uc["cost_free_user_m"]))
     out["be_sonnet_left"] = out["be_left_normal"] - (extra / n if n > 0 else 0.0)
+
+    # what the plan leaves out (Ruling 40)
+    more = lambda c, **k: breakeven_subs(inp, tr, case[c][0], case[c][1], hired[N - 1] + case[c][2], **k)["subs"]
+    step = more("normal", pay=inp["pay_step_usd_month"])
+    out["be_pay_step"] = step - out["be_subs_normal"] if step and out["be_subs_normal"] else 0.0
+    out["be_subs_busy_free"], out["be_subs_worst_free"] = more("busy", free_use=busy), more("worst", free_use=busy)
+    out["be_subs_worst_eor"] = more("worst", pay=(hired[N - 1] + 1) * inp["eor_bd_monthly_fee_usd"])
+    out["be_subs_gst"] = more("normal", gst=inp["gst_rate"])
+    p = _breakeven_parts(inp, tr, *case["normal"][:2], hired[N - 1], 0, 1, N - 1, 0, 0)
+    out["be_gst_month"] = inp["gst_rate"] * (p["overseas"] + p["overseas_each"] * out["be_subs_normal"])
+    ext = after_forecast(inp, tr)
+    out["be_subs_m24"], out["be_subs_m60"], out["be_subs_limit"] = ext["subs"][12], ext["subs"][AFTER - 12], ext["limit"]
+    for c in BE_CASES:
+        need = out[f"be_subs_{c}"]
+        out[f"be_reach_{c}"] = next((12 + i for i, x in enumerate(ext["subs"]) if need and x >= need), 0)
     return out
 
 

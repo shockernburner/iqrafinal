@@ -402,8 +402,8 @@ def scenarios(book):
     ads = lambda c: f"'{CASE[key[c - 2][0]][0]}'!B{book.rows[CASE[key[c - 2][0]][0], key[c - 2][1], 'ads']}"
     r = rows_table(book, ws, r + 1, [
         ("Advertising over the 14 months", ads, USD0, False, None),
-        ("Cash needed", nm("peak_cash"), USD0, True, None),
-        ("Cash needed (SGD)", lambda c: nm("peak_cash")(c) + "*in_usd_sgd", SGD0, False, None),
+        ("Cash used by the end of the forecast (Push keeps using cash after it)", nm("peak_cash"), USD0, True, None),
+        ("Cash used by the end of the forecast (SGD)", lambda c: nm("peak_cash")(c) + "*in_usd_sgd", SGD0, False, None),
         ("First month that stays profitable", lambda c: month_or_never(nm("breakeven_month")(c)), None, False, None),
         ("Month all cash is paid back", lambda c: month_or_never(nm("cum_cash_positive_month")(c)), None, False, None),
         ("Income over the 14 months", nm("y1_revenue"), USD0, False, None),
