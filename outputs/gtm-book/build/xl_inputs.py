@@ -1,5 +1,7 @@
 """Sheets: Inputs, Sources & checks."""
+import json
 import re
+from pathlib import Path
 
 from openpyxl.worksheet.datavalidation import DataValidation
 
@@ -7,7 +9,10 @@ from build.inputs import GROUPS, RESEARCH_DIR, load_inputs
 from build.model_ref import MONTHS
 from build.research_schema import load_research
 from build.xl_whatif import whatif_table
-from build.xl_kit import MUTED, fill, header, note, put, section, title, widths
+from build.xl_kit import INK, MUTED, fill, header, note, put, section, title, widths
+
+CHECK_LOG = Path(__file__).with_name("check_log.json")
+WARN = "FF9C2B00"
 
 KIND = {"sourced": "Researched", "assumption": "Assumption", "founder": "Your figure"}
 UNITS = {"decimal": "%", "fraction": "%", "boolean": "TRUE or FALSE", "flag": "TRUE or FALSE", "string": "text",
@@ -107,16 +112,16 @@ def sources_sheet(book):
     put(ws, f"B{r + 1}", f'=SUMPRODUCT((B{first}:B{r}<>"OK")*1)', "0", bold=True, align="left")
     book.name("checks_open", ws, f"B{r + 1}")
     r = whatif_table(book, ws, r + 3) + 2
-    section(ws, r, "Check log (filled in during the final review)", 7)
+    section(ws, r, "Check log", 7)
     r += 1
     header(ws, r, ["Check", "Result", "Date", "Notes"], 18)
-    for t in ("Every formula reviewed", "Workbook recalculated with no errors", "Headline results recomputed separately",
-              "Word book and web page match this workbook", "Every source opened and confirmed"):
+    for entry in json.loads(CHECK_LOG.read_text()):
         r += 1
-        put(ws, f"A{r}", t)
-        put(ws, f"B{r}", "Not done yet", color=MUTED)
-        put(ws, f"C{r}", None)
-        put(ws, f"D{r}", None)
+        put(ws, f"A{r}", entry["check"], wrap=True)
+        put(ws, f"B{r}", entry["result"], bold=entry["result"] != "Done", color=INK if entry["result"] == "Done" else WARN)
+        put(ws, f"C{r}", entry["date"])
+        ws.merge_cells(f"D{r}:G{r}")
+        put(ws, f"D{r}", entry["notes"], wrap=True, align="left")
     r += 2
     section(ws, r, "Research sources", 7)
     r += 1

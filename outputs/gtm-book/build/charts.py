@@ -149,3 +149,13 @@ def whatif_png(values: dict, out: Path) -> Path:
 
 
 CHARTS = {f.__name__.removesuffix("_png"): f for f in (waterfall_png, breakeven_png, scenarios_png, waves_png, ads_png, whatif_png)}
+
+
+if __name__ == "__main__":  # draw every chart once from values.json, so a broken chart stops make_all.sh before the book
+    import tempfile
+
+    from build.export_values import load_values
+    with tempfile.TemporaryDirectory() as d:
+        for name, draw in CHARTS.items():
+            draw(load_values(), Path(d) / f"{name}.png")
+    print(f"{len(CHARTS)} charts drawn")
