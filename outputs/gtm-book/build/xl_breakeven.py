@@ -226,7 +226,7 @@ def breakeven(book):
     section(ws, r, "After the forecast: paying subscribers if installs stay as in its last month", 7)
     r += 1
     header(ws, r, ["Month", "New subscribers", "Monthly-plan subscribers", "Yearly plans sold", "Yearly-plan subscribers", "Paying subscribers",
-                   "Months after the forecast"], 46)
+                   f'="Month number (launch = 1, "&INDEX(month_name,{N})&" = 12)"'], 46)
     churn, share, renew = "in_monthly_plan_churn", "in_annual_share_of_subs", "in_annual_renewal_rate"
     band_sum = lambda k, c: "+".join(cell(f"{k}.{b}", c) for b in BANDS)
     first = r + 1
@@ -238,18 +238,18 @@ def breakeven(book):
         for col, k in (("C", "mon"), ("D", "annsale"), ("E", "ann")):
             put(ws, f"{col}{r}", "=" + band_sum(k, c), "#,##0.0", align="center")
         put(ws, f"F{r}", "=" + cell("subs", c), "#,##0.0", align="center")
-        put(ws, f"G{r}", f"={i - (N - 1)}" if i == N - 12 else f"=G{r - 1}+1", "0", align="center")
+        put(ws, f"G{r}", f"={i - (N - 1) + 12}" if i == N - 12 else f"=G{r - 1}+1", "0", align="center")
     last = r
     for k in range(1, AFTER - 12 + 1):
         r += 1
-        put(ws, f"A{r}", f'=G{r}&" months after "&INDEX(month_name,{N})')
+        put(ws, f"A{r}", f'="Month "&G{r}')
         put(ws, f"B{r}", f"=B{r - 1}", "#,##0.0", align="center")
         put(ws, f"C{r}", f"=C{r - 1}*(1-{churn})+B{r}*(1-{share})", "#,##0.0", align="center")
         put(ws, f"D{r}", f"=B{r}*{share}+D{r - 12}*{renew}", "#,##0.0", align="center")
         put(ws, f"E{r}", f"=SUM(D{r - 11}:D{r})", "#,##0.0", align="center")
         put(ws, f"F{r}", f"=C{r}+E{r}", "#,##0.0", bold=k in (12, AFTER - 12), align="center")
         put(ws, f"G{r}", f"=G{r - 1}+1", "0", align="center")
-        if k == 12:
+        if k == 12:   # month 24
             book.name("be_subs_m24", ws, f"F{r}")
     book.name("be_subs_m60", ws, f"F{r}")
     span = f"$F${last}:$F${r}"
@@ -259,11 +259,11 @@ def breakeven(book):
     book.name("be_subs_limit", ws, f"F{r}")
     for c, label in zip(BE_CASES, ("normal case", "stores take the higher share", "the same, with heavier use", "worst case")):
         r += 1
-        put(ws, f"A{r}", f'="Month it reaches the {label} ("&be_subs_{c}&")"')
+        put(ws, f"A{r}", f'="Month number when it reaches the {label} ("&be_subs_{c}&")"')
         put(ws, f"F{r}", f"=IF(be_subs_{c}=0,0,IF(MAX({span})<be_subs_{c},0,{AFTER + 1}-SUMPRODUCT(({span}>=be_subs_{c})*1)))",
             '0;-0;"Not by then"', align="center")
         book.name(f"be_reach_{c}", ws, f"F{r}")
-    note(ws, r + 1, '="Months count from launch, as if "&INDEX(month_name,' + str(N) + ')&" were month 12. Nothing after the forecast is in any other figure."', 7)
+    note(ws, r + 1, '="Every month number on this table counts from launch, with "&INDEX(month_name,' + str(N) + ')&" as month 12. Nothing after the forecast is in any other figure."', 7)
     r += 1
 
     # ---- two checks the notes need, and the notes

@@ -31,7 +31,7 @@ Most of the cost is the same however many people use IQRA. AI and voice for all 
 Fixed costs are the bills that stay the same however many people subscribe. Divide them by what each subscriber leaves to get the subscribers needed. One-off set-up costs and the ad test are left out. Prices stay the same in every case.
 
 - **Why a subscriber leaves so little:** {{subs_low_share|pct0}} of subscribers are in lower-income countries, where prices are lower. {{in_annual_share_of_subs|pct}} of new subscribers choose the yearly plan, which is cheaper per month.
-- **The higher store fee is cautious.** Apple's share rises above its limit. Google's page states no higher rate for subscriptions (section 5).
+- **The higher store fee is cautious.** Apple's fee goes from {{in_apple_fee_small_business|pct}} to {{in_apple_fee_standard|pct}} once all Vantward's apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google's page states no higher rate for subscriptions (section 5).
 - **Heavy use has a weak spot.** In the last two cases, a yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month. If you see use like that, raise that price or stop selling that plan.
 - **Haiku is essential.** On Sonnet, each subscriber costs more than they bring in at these prices. No number of subscribers would cover the costs.
 - **No one is paid yet.** These counts leave out pay for the founder and scholars. Each {{in_pay_step_usd_month|usd0}} a month of pay needs about {{be_pay_step|int}} more subscribers.

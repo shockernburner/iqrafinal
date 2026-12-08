@@ -140,7 +140,7 @@
   "unit": "usd/vCPU-hour",
   "source_url": "https://aws.amazon.com/apprunner/pricing/",
   "checked": "2026-12-03",
-  "confidence": "medium",
+  "confidence": "low",
   "note": "assumption: App Runner page lists no Singapore rate (US $0.064, Tokyo $0.081 vCPU-hour); Tokyo rate used as nearest Asia proxy. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {
@@ -149,7 +149,7 @@
   "unit": "usd/GB-hour",
   "source_url": "https://aws.amazon.com/apprunner/pricing/",
   "checked": "2026-12-03",
-  "confidence": "medium",
+  "confidence": "low",
   "note": "assumption: Tokyo rate $0.009 used as proxy (US $0.007); Singapore not listed. List price not re-checked on 2026-12-04: the price files are too large to read."
  },
  {

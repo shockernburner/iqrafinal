@@ -249,7 +249,7 @@ def derived(v: dict, sh: Sheets) -> dict:
         "Total cost in month 12, fixed costs and ads included", "Total cost, first 12 months", "First month that stays profitable", "What it takes")])]
     ads = sh.row("Scenarios", "How much to spend on advertising (14 months, including preparation)")
     d["tbl_spend"] = [list(x) for x in zip(*[sh.line("Scenarios", a, "BCD", ads) for a in (
-        "Advertising over the 14 months", "Cash used by the end of the forecast (Push keeps using cash after it)", "First month that stays profitable", "Income over the 14 months")],
+        "Advertising over the 14 months", "Cash needed at the lowest point (Push is still falling at the end of the forecast)", "First month that stays profitable", "Income over the 14 months")],
         [v[f"y1_profit_after_tax_{x}"] for x in ("lean", "base", "push")])]
     d["tbl_api"] = [[a, *sh.line("API", a, "BCD")] for a in (
         "Answers included per month", "Price per 1,000 answers", "Monthly price", "Extra answers, per 1,000", "Requests allowed per minute")]
