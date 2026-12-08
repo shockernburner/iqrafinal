@@ -109,6 +109,8 @@
  "ads_base": 500.0,
  "ads_lean": 0.0,
  "ads_push": 14000.0,
+ "after_1y_name": "January 2029",
+ "after_4y_name": "January 2032",
  "all_open_breakeven": 12.0,
  "all_open_cash": 3574.858960681625,
  "all_open_loss": 4328.567383951244,
@@ -167,6 +169,7 @@
   -23.0,
   -13.0
  ],
+ "be_gst_month": 31.87500887329949,
  "be_income_busy": 3.4980993902796382,
  "be_income_fee": 3.4980993902796382,
  "be_income_normal": 4.109891014562793,
@@ -175,10 +178,21 @@
  "be_left_fee": 2.4033900459093123,
  "be_left_normal": 2.967629595345114,
  "be_left_worst": 1.9574767672396056,
+ "be_pay_step": 326.0,
  "be_premium_low_left": -0.8501038927286393,
+ "be_reach_busy": 34.0,
+ "be_reach_fee": 20.0,
+ "be_reach_normal": 14.0,
+ "be_reach_normal_name": "March 2028",
+ "be_reach_worst": 0,
  "be_sonnet_left": -4.382237141660262,
  "be_subs_busy": 238.0,
+ "be_subs_busy_free": 296.0,
  "be_subs_fee": 184.0,
+ "be_subs_gst": 160.0,
+ "be_subs_limit": 298.18894736842105,
+ "be_subs_m24": 206.4914498882892,
+ "be_subs_m60": 278.5601081999403,
  "be_subs_month": [
   94.0,
   95.0,
@@ -197,6 +211,8 @@
  ],
  "be_subs_normal": 149.0,
  "be_subs_worst": 568.0,
+ "be_subs_worst_eor": 870.0,
+ "be_subs_worst_free": 712.0,
  "be_variable_busy": 1.5262514364616488,
  "be_variable_fee": 1.094709344370326,
  "be_variable_normal": 1.1422614192176785,
@@ -787,7 +803,7 @@
  "in_gdp_ppp_pc_us": 90026.5,
  "in_google_fee_first_1m": 0.15,
  "in_google_fee_subscription": 0.15,
- "in_google_payout_currency_note": "Google pays orders around the 15th of the following month (not on weekends/bank holidays; bank may take days to credit). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+ "in_google_payout_currency_note": "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
  "in_google_payout_lag_days": 15,
  "in_google_play_usd_once": 25,
  "in_gst_api_overseas_b2b": "Services supplied under contract to an overseas business customer who is outside Singapore and directly benefits from the service, and not in connection with land/goods in Singapore, can be zero-rated as international services under s21(3)(j). Conditions: contract with the overseas person, customer outside Singapore when service performed, not media sales (s21(3)(u) separate). Applies only once GST-registered; zero-rated supplies still count toward the S$1M threshold. Overseas B2B API buyers with Singapore-resident users or Singapore business customers would be standard-rated at 9%.",
@@ -821,7 +837,7 @@
  "in_ios_share_tr": 0.2157,
  "in_ios_share_us": 0.567,
  "in_islamic_app_category_note": "Muslim Pro iOS listing shows ~602K ratings (4.7); category leaders price $35-100/yr; AI chat entrants use weekly plans and hard paywalls. No cited Ramadan install-uplift % found.",
- "in_islamic_new_year_2027": "2027-06-06",
+ "in_islamic_new_year_2027": "2027-06-05",
  "in_keyword_call_cost": 0.0005,
  "in_launch_month": "2027-02",
  "in_legal_setup_usd": 1500,
@@ -853,6 +869,7 @@
  "in_partial_exemption_tier1_pct": 0.75,
  "in_partial_exemption_tier2_cap_sgd": 190000,
  "in_partial_exemption_tier2_pct": 0.5,
+ "in_pay_step_usd_month": 1000,
  "in_payback_months_target": 6,
  "in_pdf_input_tokens_per_page": 3000,
  "in_premium_share_of_subs": 0.25,
@@ -1191,7 +1208,7 @@
   25,
   1000000,
   "Apple pays in the bank account currency. Apple's bank converts proceeds into that currency, typically at the spot rate on payment date (no more than 3 business days earlier). Minimum payment threshold: Singapore bank + SGD account = USD 0.02 (effectively none); Singapore + USD account is not listed so the default USD 40 applies. Balances below threshold carry over. Use an SGD account to avoid the USD 40 floor.",
-  "Google pays orders around the 15th of the following month (not on weekends/bank holidays; bank may take days to credit). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+  "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
   "Apple: 800 price points per currency by default (up to 900 with 100 higher on request), equalized automatically to 175 storefronts from a base price accounting for tax and FX; subscription prices are not auto-adjusted for FX/tax. USD points typically end .99 (e.g. 4.99, 9.99). Google: set base price, auto-converted to local currency with local tax and rounding, manual per-country override allowed.",
   null,
   0.17,
@@ -1243,6 +1260,7 @@
   600,
   0,
   0,
+  1000,
   "assumption: Employing staff in Bangladesh as a foreign company directly creates risk of a permanent establishment/dependent-agent and local payroll, labour-law (Bangladesh Labour Act) and social obligations, and may require a local entity (BIDA/RJSC registration, tax and VAT registration) once you have a fixed place of business or contracting authority. Common alternatives: (1) independent contractor agreements (lowest cost; misclassification risk), (2) Employer of Record such as Remote (page states a foreign company can hire without own entity), (3) set up a Bangladeshi subsidiary. Get local legal advice before hiring.",
   null,
   0.02,
@@ -1255,7 +1273,7 @@
   "2027-03-08",
   "2027-03-09",
   "2027-05-16",
-  "2027-06-06",
+  "2027-06-05",
   0.3,
   0.021,
   0.12,
@@ -1642,7 +1660,7 @@
   "Yes",
   "Yes",
   "For reference",
-  "For reference",
+  "Yes",
   "Yes",
   "For reference",
   "For reference",
@@ -1672,6 +1690,7 @@
   "Yes",
   "For reference",
   null,
+  "Yes",
   "Yes",
   "Yes",
   "Yes",
@@ -2061,7 +2080,7 @@
   25,
   1000000,
   "Apple pays in the bank account currency. Apple's bank converts proceeds into that currency, typically at the spot rate on payment date (no more than 3 business days earlier). Minimum payment threshold: Singapore bank + SGD account = USD 0.02 (effectively none); Singapore + USD account is not listed so the default USD 40 applies. Balances below threshold carry over. Use an SGD account to avoid the USD 40 floor.",
-  "Google pays orders around the 15th of the following month (not on weekends/bank holidays; bank may take days to credit). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+  "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
   "Apple: 800 price points per currency by default (up to 900 with 100 higher on request), equalized automatically to 175 storefronts from a base price accounting for tax and FX; subscription prices are not auto-adjusted for FX/tax. USD points typically end .99 (e.g. 4.99, 9.99). Google: set base price, auto-converted to local currency with local tax and rounding, manual per-country override allowed.",
   null,
   0.17,
@@ -2113,6 +2132,7 @@
   600,
   0,
   0,
+  1000,
   "assumption: Employing staff in Bangladesh as a foreign company directly creates risk of a permanent establishment/dependent-agent and local payroll, labour-law (Bangladesh Labour Act) and social obligations, and may require a local entity (BIDA/RJSC registration, tax and VAT registration) once you have a fixed place of business or contracting authority. Common alternatives: (1) independent contractor agreements (lowest cost; misclassification risk), (2) Employer of Record such as Remote (page states a foreign company can hire without own entity), (3) set up a Bangladeshi subsidiary. Get local legal advice before hiring.",
   null,
   0.02,
@@ -2125,7 +2145,7 @@
   "2027-03-08",
   "2027-03-09",
   "2027-05-16",
-  "2027-06-06",
+  "2027-06-05",
   0.3,
   0.021,
   0.12,
@@ -2759,6 +2779,7 @@
  "price_premium_y_hi": 104.99,
  "price_premium_y_low": 34.99,
  "price_premium_y_mid": 62.99,
+ "push_cash_last": -655.3897090620198,
  "ramadan_year": "2027",
  "replit_90d_total": 100.47,
  "replit_storage_share": 0.8371653229819846,
@@ -3619,7 +3640,7 @@
    0.0052,
    "Researched",
    "https://deepgram.com/pricing",
-   "2026-12-03",
+   "2026-12-04",
    "in_stt_vendor2_usd_per_min"
   ],
   [
@@ -4328,8 +4349,8 @@
    "% of price",
    0.3,
    "Researched",
-   "https://developer.apple.com/app-store/small-business-program/",
-   "2026-12-03",
+   "https://developer.apple.com/app-store/subscriptions/",
+   "2026-12-04",
    "in_apple_fee_standard"
   ],
   [
@@ -4338,8 +4359,8 @@
    "% of price",
    0.15,
    "Researched",
-   "https://developer.apple.com/app-store/small-business-program/",
-   "2026-12-03",
+   "https://developer.apple.com/app-store/subscriptions/",
+   "2026-12-04",
    "in_apple_fee_subscription_after_year1"
   ],
   [
@@ -4349,7 +4370,7 @@
    0.15,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/112622",
-   "2026-12-03",
+   "2026-12-04",
    "in_google_fee_subscription"
   ],
   [
@@ -4379,7 +4400,7 @@
    15,
    "Researched",
    "https://support.google.com/paymentscenter/answer/7159355",
-   "2026-12-03",
+   "2026-12-04",
    "in_google_payout_lag_days"
   ],
   [
@@ -4439,7 +4460,7 @@
    0.15,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_bd"
   ],
   [
@@ -4459,7 +4480,7 @@
    0.14,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_eg"
   ],
   [
@@ -4479,7 +4500,7 @@
    0.2,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_tr"
   ],
   [
@@ -4499,7 +4520,7 @@
    0.08,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_my"
   ],
   [
@@ -4559,7 +4580,7 @@
    0.075,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_ng"
   ],
   [
@@ -4579,7 +4600,7 @@
    0.2,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_gb"
   ],
   [
@@ -4599,7 +4620,7 @@
    0,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_us"
   ],
   [
@@ -4619,7 +4640,7 @@
    0.19,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_de"
   ],
   [
@@ -4639,7 +4660,7 @@
    0.2,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_fr"
   ],
   [
@@ -4659,7 +4680,7 @@
    0.05,
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/138000",
-   "2026-12-03",
+   "2026-12-04",
    "in_vat_rate_ca"
   ],
   [
@@ -4846,10 +4867,10 @@
    "Stores & payments",
    "Currency and timing of Google payouts",
    "text",
-   "Google pays orders around the 15th of the following month (not on weekends/bank holidays; bank may take days to credit). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+   "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
    "Researched",
    "https://support.google.com/googleplay/android-developer/answer/137997",
-   "2026-12-03",
+   "2026-12-04",
    "in_google_payout_currency_note"
   ],
   [
@@ -5334,6 +5355,16 @@
   ],
   [
    "Team",
+   "Break-even: a step of monthly pay to show what paying people needs (USD)",
+   "USD a month",
+   1000,
+   "Assumption",
+   "assumption: a round step of monthly pay, to show how many more subscribers paying people needs",
+   "2026-12-08",
+   "in_pay_step_usd_month"
+  ],
+  [
+   "Team",
    "Bangladesh employer registration note",
    "text",
    "assumption: Employing staff in Bangladesh as a foreign company directly creates risk of a permanent establishment/dependent-agent and local payroll, labour-law (Bangladesh Labour Act) and social obligations, and may require a local entity (BIDA/RJSC registration, tax and VAT registration) once you have a fixed place of business or contracting authority. Common alternatives: (1) independent contractor agreements (lowest cost; misclassification risk), (2) Employer of Record such as Remote (page states a foreign company can hire without own entity), (3) set up a Bangladeshi subsidiary. Get local legal advice before hiring.",
@@ -5359,7 +5390,7 @@
    0.107,
    "Researched",
    "https://www.revenuecat.com/state-of-subscription-apps-2026/",
-   "2026-12-03",
+   "2026-12-04",
    "in_conv_hard_paywall"
   ],
   [
@@ -5379,7 +5410,7 @@
    0.19,
    "Researched",
    "https://www.revenuecat.com/state-of-subscription-apps-2026/",
-   "2026-12-03",
+   "2026-12-04",
    "in_monthly_churn_benchmark"
   ],
   [
@@ -5419,7 +5450,7 @@
    "2027-03-08",
    "Researched",
    "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-   "2026-12-03",
+   "2026-12-04",
    "in_ramadan_2027_end"
   ],
   [
@@ -5429,7 +5460,7 @@
    "2027-03-09",
    "Researched",
    "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-   "2026-12-03",
+   "2026-12-04",
    "in_eid_al_fitr_2027"
   ],
   [
@@ -5446,10 +5477,10 @@
    "Marketing",
    "Islamic New Year 2027 date",
    "year-month-day",
-   "2027-06-06",
+   "2027-06-05",
    "Researched",
    "https://www.khaleejtimes.com/uae/ramadan-eid-al-fitr-eid-al-adha-2027-likely-dates",
-   "2026-12-03",
+   "2026-12-04",
    "in_islamic_new_year_2027"
   ],
   [
@@ -6009,7 +6040,7 @@
    227,
    "Researched",
    "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_pk"
   ],
   [
@@ -6079,7 +6110,7 @@
    151,
    "Researched",
    "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_bd"
   ],
   [
@@ -6149,7 +6180,7 @@
    104.1,
    "Researched",
    "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_eg"
   ],
   [
@@ -6219,7 +6250,7 @@
    83.6,
    "Researched",
    "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_tr"
   ],
   [
@@ -6289,7 +6320,7 @@
    21.7,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_my"
   ],
   [
@@ -6359,7 +6390,7 @@
    28.7,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_sa"
   ],
   [
@@ -6429,7 +6460,7 @@
    6.9,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_ae"
   ],
   [
@@ -6499,7 +6530,7 @@
    120,
    "Researched",
    "https://www.pewresearch.org/religion/2025/06/09/muslim-population-change/",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_ng"
   ],
   [
@@ -6569,7 +6600,7 @@
    4.31,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_gb"
   ],
   [
@@ -6639,7 +6670,7 @@
    4.07,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_us"
   ],
   [
@@ -6709,7 +6740,7 @@
    5.44,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_de"
   ],
   [
@@ -6779,7 +6810,7 @@
    6,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_fr"
   ],
   [
@@ -6849,7 +6880,7 @@
    1.87,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_ca"
   ],
   [
@@ -6919,7 +6950,7 @@
    0.9,
    "Researched",
    "https://www.pewresearch.org/wp-content/uploads/sites/20/2025/06/PR_2025.06.09_global-religious-change_appendix-b.pdf",
-   "2026-12-03",
+   "2026-12-04",
    "in_muslim_pop_m_sg"
   ],
   [
@@ -7403,7 +7434,7 @@
    "in_current_users"
   ]
  ],
- "sources_checked": "2026-12-03",
+ "sources_checked": "2026-12-04",
  "storage_cost": [
   28.036666666666665,
   29.786666666666665,
@@ -7631,7 +7662,7 @@
   ],
   [
    "Islamic New Year",
-   "2027-06-06",
+   "2027-06-05",
    null,
    "Learn-something-new goals; ask happy users for a store review"
   ]
@@ -8081,6 +8112,7 @@
  "tok_out": 1190.0,
  "try_fee": 0.15,
  "try_fixed": 441.73139893255166,
+ "try_free_use": 1,
  "try_hires": 0,
  "try_income": 4.109891014562793,
  "try_left": 2.967629595345114,
@@ -8137,7 +8169,7 @@
  "what_conv_2_0": 0.05,
  "what_conv_2_1": 0.05,
  "what_conv_2_2": 0.05,
- "what_date": "4 December 2026",
+ "what_date": "9 December 2026",
  "what_inst_0_0": 1500,
  "what_inst_0_1": 3000,
  "what_inst_0_2": 5000,
