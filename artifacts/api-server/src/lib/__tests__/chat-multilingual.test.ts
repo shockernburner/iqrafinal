@@ -13,6 +13,7 @@ vi.mock("../retrieval.js", async (importOriginal) => ({
 }));
 vi.mock("@workspace/db", () => ({ pool: { query: vi.fn() } }));
 vi.mock("../training-data.js", () => ({ findRelevantTrainingRecords: mocks.findRelevantTrainingRecords }));
+vi.mock("../logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
 vi.mock("../iqra-llm.js", async () => {
   const NON_LATIN = /(?=\p{L})\P{Script=Latin}/u;
   return {
@@ -40,7 +41,7 @@ describe("generateIqraChatResponse search language", () => {
     const q = "বারযাখে মানুষ কীভাবে অস্তিত্ব বজায় রাখে?";
     await generateIqraChatResponse(q).catch(() => undefined);
     expect(mocks.englishSearchTerms).toHaveBeenCalledWith(q, undefined);
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(["barzakh soul resurrection", q], 6);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(["barzakh soul resurrection", q], 14);
     expect(mocks.findRelevantTrainingRecords).toHaveBeenCalledWith("barzakh or soul or resurrection", 3);
   });
 
@@ -48,13 +49,38 @@ describe("generateIqraChatResponse search language", () => {
     mocks.englishSearchTerms.mockResolvedValueOnce(null);
     const q = "বারযাখ কী?";
     await generateIqraChatResponse(q).catch(() => undefined);
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(q, 6);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(q, 14);
     expect(mocks.findRelevantTrainingRecords).toHaveBeenCalledWith(q, 3);
   });
 
   it("does not make the extra call for English questions", async () => {
     await generateIqraChatResponse("What are the rights of neighbors?").catch(() => undefined);
     expect(mocks.englishSearchTerms).not.toHaveBeenCalled();
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith("What are the rights of neighbors?", 6);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith("What are the rights of neighbors?", 14);
+  });
+});
+
+describe("library references", () => {
+  const chunk = (documentTitle: string, text: string) => ({ documentTitle, sectionHeading: null, pageNumber: 1, text, rank: 1 });
+  const llm = (answer: string, framework: string[] = []) => ({
+    answer, framework, confidence: "high", requiresScholarReferral: false, referencesHeading: "References", frameworkHeading: "Framework",
+  });
+
+  it("lists the cited books and pages under the answer", async () => {
+    mocks.searchKnowledgeChunks.mockResolvedValue([chunk("Unused", "x"), chunk("Book_of_Loans", "a\n-- 12 of 90 --\nb")]);
+    mocks.generateLlmChatResponse.mockResolvedValue(llm("Repay in full [2].", ["Amanah: keep promises [2]"]));
+    const result = await generateIqraChatResponse("Must I repay a loan?");
+    expect(result.directAnswer).toContain("Repay in full [1].");
+    expect(result.directAnswer).toContain("**References**\n\n1. Book of Loans, pp. 12–13");
+    expect(result.directAnswer).not.toContain("Unused");
+    expect(result.confidence).toBe("high");
+  });
+
+  it("doesn't claim library grounding when nothing is cited", async () => {
+    mocks.searchKnowledgeChunks.mockResolvedValue([chunk("Unused", "x")]);
+    mocks.generateLlmChatResponse.mockResolvedValue(llm("General advice."));
+    const result = await generateIqraChatResponse("Must I repay a loan?");
+    expect(result.confidence).toBe("medium");
+    expect(result.sourceLinks).toEqual([]);
   });
 });

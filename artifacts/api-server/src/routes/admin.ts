@@ -54,6 +54,7 @@ import {
 import { attachUser, requireAdmin, requireLegalAccepted } from "../lib/auth";
 import { getAdminMaintenanceStatus, startAdminMaintenance } from "../lib/admin-maintenance";
 import { storeKnowledgeUpload } from "../lib/knowledge-upload";
+import { wakeIngestionWorker } from "../lib/ingestion-signal";
 import { startDriveImport, getDriveImportStatus, cancelDriveImport } from "../lib/drive-import";
 import { addTrainingRecord, bulkAddTrainingRecords, loadTrainingRecords } from "../lib/training-data";
 import {
@@ -372,6 +373,8 @@ router.get("/documents/indexing-progress", async (_req, res) => {
       GROUP BY j.status`,
   );
   const byStatus = Object.fromEntries(counts.rows.map((r) => [r.status, Number(r.count)]));
+  // Covers documents queued by a script or another server while this one's worker sleeps.
+  if (byStatus.queued) wakeIngestionWorker();
   res.json(
     GetAdminIndexingProgressResponse.parse({
       queued: byStatus.queued ?? 0,
@@ -600,6 +603,7 @@ router.post("/documents/:id", async (req, res) => {
          AND document_version_id IN (SELECT id FROM document_versions WHERE status = 'failed')`,
       [params.id],
     );
+    if (retried.rowCount) wakeIngestionWorker();
     if (retried.rowCount === 0) {
       res.status(409).json({
         error:

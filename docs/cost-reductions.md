@@ -29,6 +29,8 @@ What that means for the 3-month launch budget (from `outputs/IQRA_AppStore_Launc
 - **Confirmed** in Replit's logs: `Answered with claude-sonnet-5-5`.
 - PR [#6](https://github.com/shockernburner/iqrafinal/pull/6).
 
+**Update, December 2026:** Claude Haiku 5.5 now answers first ($0.10/$0.50 per million tokens, a twentieth of Sonnet 5.5), with Sonnet 5.5 as the automatic fallback. The figures above are for Sonnet. If the logs show `Answered with claude-sonnet-5-5`, Replit isn't offering Haiku 5.5 and the saving hasn't started.
+
 ### 2. Prompt caching (merged, live after the current republish)
 - **The fixed instructions are cached.** They're sent with every question (about 2,000 tokens), so Claude now keeps them in its cache. Later questions read them for $0.10 per million tokens instead of $2.
 - **Saving:** about 12% per question, plus slightly faster answers.
@@ -59,6 +61,11 @@ What that means for the 3-month launch budget (from `outputs/IQRA_AppStore_Launc
 - **The problem:** the knowledge base is in English, so non-English questions found nothing in it and were answered from Claude's general knowledge.
 - **The fix:** each Bengali or Arabic question is first turned into English search keywords by Claude's smallest model, for **about $0.0005 per question** (~2% of an answer).
 - **Cost avoided:** this replaces a paid meaning-based (embeddings) search service.
+
+### 7. The database sleeps when nobody is using IQRA (December 2026)
+- **The problem:** Replit bills the database ($0.16/hour) while it is in use and for 5 minutes after the last query. The indexing worker asked "anything to index?" every 5 seconds, so the database stayed on for as long as the server did. 27 Nov – 4 Dec: 43.71 hours, $6.99.
+- **The fix:** the worker now checks once on start, then waits until a document is uploaded. The Drive import checker runs only while an import is unfinished, and the admin page's live stats pause after 2 minutes without activity.
+- **To confirm on Replit:** Usage → IQRA → Storage → "Production database compute" hours should grow more slowly per day.
 
 ## Deliberately deferred (paid, for when donations allow)
 
