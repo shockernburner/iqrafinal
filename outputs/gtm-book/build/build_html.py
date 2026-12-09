@@ -166,7 +166,34 @@ def timeline(v):
     return f'<ol class="time">{"".join(out)}</ol>'
 
 
-PARTS = {"logo": logo, "gauge": gauge, "subscribers": subscribers, "plus": lambda v: price_table("plus"), "premium": lambda v: price_table("premium"), "payment": payment,
+WC_PACKAGES = {"plus_m": "Plus, monthly", "plus_y": "Plus, yearly", "premium_m": "Premium, monthly", "premium_y": "Premium, yearly"}
+
+
+def worst(v):
+    """Paid subscribers needed for a positive month in the worst case, Sonnet against Haiku."""
+    def count(name, price=None):
+        if v[name]:
+            return f'<td class="n"><b>{fig(name, "int")}</b></td>'
+        return f'<td class="n"><b>Never</b>' + (f'<br><small>pays its own way from {fig(price, "usd")}</small>' if price else "") + "</td>"
+    body = "".join(f'<tr><th scope="row">{name}<br><small>{fig(f"in_wc_price_{k}", "usd")}</small></th>'
+                   + "".join(count(f"wc_{m}_{k}_subs", f"wc_{m}_{k}_price0") for m in ("sonnet", "haiku")) + "</tr>"
+                   for k, name in WC_PACKAGES.items())
+    body += (f'<tr><th scope="row">The planned mix of plans<br><small>{fig("wc_mix_price", "usd")} a month on average</small></th>'
+             + "".join(count(f"wc_{m}_mix_subs") for m in ("sonnet", "haiku")) + "</tr>")
+    body += (f'<tr><th scope="row">API customers alone<br><small>{fig("in_wc_api_price_per_1k", "usd")} per 1,000 answers</small></th>'
+             + "".join(count(f"wc_{m}_api_customers", f"wc_{m}_api_price0") for m in ("sonnet", "haiku")) + "</tr>")
+    needed = (f'<table><caption>Paid subscribers needed for a positive month</caption><thead><tr><th>Package</th><th class="n">Sonnet</th>'
+              f'<th class="n">Haiku</th></tr></thead><tbody>{body}</tbody></table>')
+    lines = (("pay", "Customers pay"), ("arrives", "Arrives in Airwallex"), ("running", "Running costs"), ("sg_tax", "Singapore company tax"),
+             ("left", "Left in Airwallex"), ("bd", "Arrives in Bangladesh, after fees and tax"))
+    rows_ = "".join(f'<tr><th scope="row">{"<b>" + label + "</b>" if k in ("left", "bd") else label}</th>'
+                    + "".join(f'<td class="n">{fig(f"wc_{m}_ex_{k}", "usd0")}</td>' for m in ("sonnet", "haiku")) + "</tr>" for k, label in lines)
+    month = (f'<table><caption>One month with {fig("in_wc_example_subs", "int")} paying subscribers, in the planned mix</caption><thead><tr><th>US dollars</th>'
+             f'<th class="n">Sonnet</th><th class="n">Haiku</th></tr></thead><tbody>{rows_}</tbody></table>')
+    return f'<div class="two even">{needed}{month}</div>'
+
+
+PARTS = {"logo": logo, "worst": worst, "gauge": gauge, "subscribers": subscribers, "plus": lambda v: price_table("plus"), "premium": lambda v: price_table("premium"), "payment": payment,
          "breakeven": breakeven, "waves": waves, "ai": ai, "timeline": timeline}
 
 

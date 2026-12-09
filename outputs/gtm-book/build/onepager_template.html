@@ -79,6 +79,7 @@ tbody th { color: var(--ink); font-size: 16px; }
 .row b { font-weight: 600; text-align: right; }
 .total { font-weight: 600; } .row small { display: block; line-height: 1.35; font-weight: 400; } .row br { display: none; }
 .two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px 48px; align-items: center; margin-top: 20px; }
+.two.even { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; margin: 18px 0 0; padding: 0; list-style: none; }
 .key svg { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; }
 .zero { stroke: var(--ink); stroke-width: 1; } .grid { stroke: var(--line); }
@@ -97,7 +98,7 @@ svg text.strong { font-weight: 600; } svg text.quiet { fill: var(--soft); }
 footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); max-width: 90ch; margin: 0 0 6px; }
 
 @media (max-width: 1151px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 960px) { .two, .waves, .now ol { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 960px) { .two, .two.even, .waves, .now ol { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 760px) {
   .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
   .row { grid-template-columns: minmax(0, 1fr) auto; } .row svg { grid-row: 2; grid-column: 1 / -1; }
@@ -125,9 +126,16 @@ footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); 
   <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
 </header>
 <main>
+<section id="worst">
+  <h2>Worst case: with one price everywhere, Haiku needs at least {{wc_haiku_mix_subs|int}} paying subscribers a month, and Sonnet never pays</h2>
+  <p>Every country pays the same: Plus {{in_wc_price_plus_m|usd}} a month, Premium {{in_wc_price_premium_m|usd}}. Everyone pays through Apple or Google, which take {{in_wc_store_fee|pct}}. VAT is {{in_wc_vat|pct}}, company tax the full {{in_wc_cit_rate|pct}}, and only {{wc_conv|pct2}} of installs subscribe, {{in_conv_mult_low|pct0}} of the planned rate. On Sonnet, each subscriber costs more than they bring in.</p>
+  <p><b>This is the worst case for fees, taxes and AI cost, not for demand.</b> One price lifts the average payment to {{wc_mix_price|usd}} a month, but in poorer countries fewer people will pay {{in_wc_price_plus_m|usd}} than {{price_plus_m_low|usd}}. So {{wc_haiku_mix_subs|int}} is a minimum, not a forecast, and it has no Bangladesh hire.</p>
+  <!--@worst-->
+  <p class="soft">Profit after Singapore tax goes to Bangladesh as a dividend, taxed there at up to {{in_wc_bd_dividend_tax_pct|pct}}. Paying the team fees instead may cost less tax, because IT-services income is tax-free in Bangladesh until {{in_bd_ites_exemption_end_date|date}}. Confirm with your Singapore accountant and a Bangladeshi one. Nobody has yet confirmed that Apple and Google pay into an Airwallex account, and the name must match exactly: check before launch.</p>
+</section>
 <section id="subscribers">
-  <h2>{{be_subs_normal|int}} paying subscribers cover a month's costs, or {{be_subs_worst|int}} in the worst case</h2>
-  <p>The forecast reaches {{subs_m12|int}} in {{last_month_name|text}} and, at today's installs, levels off near {{be_subs_limit|int}}. These counts pay no one: each {{in_pay_step_usd_month|usd0}} a month of pay needs about {{be_pay_step|int}} more. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, the costlier AI model, no number would be enough.</p>
+  <h2>{{be_subs_normal|int}} paying subscribers cover a month's costs, or {{be_subs_worst|int}} in the hardest planned case</h2>
+  <p>These need more than the worst case above, because prices here are set country by country, lower in poorer countries, and the hardest case also pays a hire. The forecast reaches {{subs_m12|int}} in {{last_month_name|text}} and, at today's installs, levels off near {{be_subs_limit|int}}. These counts pay no one: each {{in_pay_step_usd_month|usd0}} a month of pay needs about {{be_pay_step|int}} more. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, the costlier AI model, no number would be enough.</p>
   <!--@subscribers-->
   <p>In the last two cases, each yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month.</p>
   <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to {{in_apple_fee_standard|pct}} when all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google takes {{in_google_fee_subscription|pct}}, though in the US, Europe, the UK, Australia and Japan its page states that rate only up to a yearly sales limit. Counting {{in_apple_fee_standard|pct}} for both stores is cautious. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>

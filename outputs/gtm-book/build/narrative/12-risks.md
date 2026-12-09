@@ -46,7 +46,7 @@ This is the risk that decides the profit. Both figures are estimates until real 
 
 It would end the forecast at {{db_size_end|num}} GiB, and Replit's limit is {{in_replit_db_limit_gib|int}}. At the limit, IQRA could not add knowledge.
 
-**What to do:** find out why it is so large before adding more files (section 3).
+**What to do:** find out why it is so large before adding more files (section 4).
 
 ### Exchange rates move
 
@@ -60,13 +60,13 @@ Customers pay in their own currency, and Vantward receives Singapore dollars. If
 
 EraseAI has already had start-up credits, so IQRA may not qualify.
 
-**What to do:** ask AWS Activate openly (section 7). The plan does not depend on the answer.
+**What to do:** ask AWS Activate openly (section 8). The plan does not depend on the answer.
 
 ### The knowledge base may not be licensed for resale
 
 Using a source inside IQRA is not the same as selling its content to other companies.
 
-**What to do:** check the rights before the first API contract (section 8).
+**What to do:** check the rights before the first API contract (section 9).
 
 ### Hiring in Bangladesh may need a registration
 

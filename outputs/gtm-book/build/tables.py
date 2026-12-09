@@ -46,7 +46,7 @@ def user_costs(v):
 
 
 def storage(v):
-    return ["Option", "Saves a month, at most", "What it takes"], [[a, show(x, "usd0"), t.replace(" (Inputs)", "").replace("(see Scenarios)", "(see section 7)")] for a, x, t in v["tbl_storage"]]
+    return ["Option", "Saves a month, at most", "What it takes"], [[a, show(x, "usd0"), t.replace(" (Inputs)", "").replace("(see Scenarios)", "(see section 8)")] for a, x, t in v["tbl_storage"]]
 
 
 def payout(v):
@@ -83,7 +83,7 @@ def breakeven_cases(v):
     high = f"Stores take {show(v['in_apple_fee_standard'], 'pct')}"
     return [["normal", f"Normal: stores take {show(v['fee_store'], 'pct')}"], ["fee", high],
             ["busy", f"{high}, and subscribers use IQRA {show(v['in_worst_usage_multiplier'], 'num')} times as much"],
-            ["worst", "Worst case: the same, plus one hire in Bangladesh"]]
+            ["worst", "Hardest planned case: the same, plus one hire in Bangladesh"]]
 
 
 def breakeven(v):
@@ -181,5 +181,83 @@ def sources(v):
     return ["Topic", "Source", "Figures used"], rows
 
 
-TABLES = {f.__name__: f for f in (prices, floors, competitors, user_costs, storage, payout, web, pnl, costs, breakeven, spend, whatif, scenarios, api_packages,
+# ------------------------------------------------------------------------------------------ the worst case
+
+WC_PACKAGES = {"plus_m": "Plus, monthly", "plus_y": "Plus, yearly", "premium_m": "Premium, monthly", "premium_y": "Premium, yearly"}
+WC_MODELS = {"sonnet": "Sonnet", "haiku": "Haiku"}
+
+
+def wc_count(v, name, price=None):
+    """A count of subscribers or customers, or Never with the price at which one would pay their own way."""
+    if v[name]:
+        return f"**{show(v[name], 'int')}**"
+    return "**Never**" + (f" (pays its own way from {show(v[price], 'usd')})" if price else "")
+
+
+def wc_needed(v):
+    rows = [[name, show(v[f"in_wc_price_{k}"], "usd"), *(wc_count(v, f"wc_{m}_{k}_subs", f"wc_{m}_{k}_price0") for m in WC_MODELS)]
+            for k, name in WC_PACKAGES.items()]
+    rows.append(["The planned mix of plans", show(v["wc_mix_price"], "usd") + " a month on average",
+                 *(wc_count(v, f"wc_{m}_mix_subs") for m in WC_MODELS)])
+    rows.append(["API customers alone, per 1,000 answers", show(v["in_wc_api_price_per_1k"], "usd"),
+                 *(wc_count(v, f"wc_{m}_api_customers", f"wc_{m}_api_price0") for m in WC_MODELS)])
+    return ["Package", "Price", "With Sonnet", "With Haiku"], rows
+
+
+def _wc_subscriber(v, m):
+    lines = (("price", "Price paid", False), ("vat", "VAT or sales tax", False), ("store", "Apple or Google's share", False),
+             ("refund", "Refunds", False), ("arrives", "Arrives in Airwallex", True), ("bank", "Airwallex: receiving and currency", False),
+             ("rcat", "Subscription service (RevenueCat), counted even below its free limit", False), ("users", "AI, voice, uploads and servers for this subscriber", False),
+             ("free", "Free users this subscriber carries", False), ("left", "Left to pay fixed costs", True))
+    def name(k, key):
+        return f"wc_{k}_{key}" if key in ("price", "vat", "store", "refund", "arrives", "bank", "rcat") else f"wc_{m}_{k}_{key}"
+    bold = lambda b, t: f"**{t}**" if b else t
+    rows = [[bold(b, label), *(bold(b, show(v[name(k, key)], "usd")) for k in WC_PACKAGES)] for key, label, b in lines]
+    rows.append(["**Paid subscribers needed**", *(wc_count(v, f"wc_{m}_{k}_subs") for k in WC_PACKAGES)])
+    return ["US dollars a month", *WC_PACKAGES.values()], rows
+
+
+def wc_sonnet(v):
+    return _wc_subscriber(v, "sonnet")
+
+
+def wc_haiku(v):
+    return _wc_subscriber(v, "haiku")
+
+
+def wc_fixed(v):
+    lines = (("team", "Free accounts for the team and scholars"), ("webnow", "Answers for today's web users"),
+             ("platform", "Replit plan and today's hosting"), ("db", "Database running time"), ("storage", "Database storage"),
+             ("credit", "Replit credits used"), ("resend", "Email service"), ("ads", "Monthly advertising"),
+             ("apple", "Apple developer account, one month's share"), ("gst", "Singapore GST that overseas suppliers add"),
+             ("admin", "Company filing, secretary and accounting"), ("people", "Paid scholar review and founder salary"),
+             ("plan", "Airwallex account"), ("inward", "Airwallex fees for the store payouts"))
+    inward = (f"Airwallex fees for the store payouts, at {fmt('in_wc_airwallex_inward_fee_sgd', 'sgd0', v)} each: the dearer end of "
+              f"{fmt('in_airwallex_receive_swift_inbound_fee_sgd_range_low', 'sgd0', v)} to {fmt('in_wc_airwallex_inward_fee_sgd', 'sgd0', v)}, check with Airwallex")
+    rows = [[inward if k == "inward" else label, *(show(v[f"wc_{m}_fix_{k}"], "usd") for m in WC_MODELS)] for k, label in lines
+            if k == "plan" or any(round(v[f"wc_{m}_fix_{k}"], 2) for m in WC_MODELS)]
+    rows.append(["**Total fixed costs**", *(f"**{show(v[f'wc_{m}_fixed'], 'usd')}**" for m in WC_MODELS)])
+    return ["US dollars a month", "With Sonnet", "With Haiku"], rows
+
+
+def wc_api(v):
+    return (["Per 1,000 answers", "With Sonnet", "With Haiku"],
+            [["Price", *(show(v["in_wc_api_price_per_1k"], "usd") for _ in WC_MODELS)],
+             ["Card fees (Stripe)", *(show(v["wc_api_card"], "usd") for _ in WC_MODELS)],
+             ["AI and server time", *(show(v[f"wc_{m}_api_cost"], "usd") for m in WC_MODELS)],
+             ["**What is left**", *(f"**{show(v[f'wc_{m}_api_left'], 'usd')}**" for m in WC_MODELS)],
+             ["**API customers needed alone**", *(wc_count(v, f"wc_{m}_api_customers", f"wc_{m}_api_price0") for m in WC_MODELS)]])
+
+
+def wc_example(v):
+    lines = (("pay", "What customers pay", False), ("arrives", "Arrives in Airwallex", True), ("running", "Running costs", False),
+             ("profit", "Profit before tax", True), ("sg_tax", "Singapore company tax", False), ("left", "Left in Airwallex", True),
+             ("send", "Sending it to Bangladesh: fees and currency", False), ("bd_tax", "Bangladesh tax", False),
+             ("bd", "Arrives in Bangladesh", True))
+    bold = lambda b, t: f"**{t}**" if b else t
+    return (["One month, US dollars", "With Sonnet", "With Haiku"],
+            [[bold(b, label), *(bold(b, show(v[f"wc_{m}_ex_{k}"], "usd0")) for m in WC_MODELS)] for k, label, b in lines])
+
+
+TABLES = {f.__name__: f for f in (wc_needed, wc_sonnet, wc_haiku, wc_fixed, wc_api, wc_example, prices, floors, competitors, user_costs, storage, payout, web, pnl, costs, breakeven, spend, whatif, scenarios, api_packages,
                                   api_buyers, countries, free_channels, calendar, measure, assumptions, sources)}

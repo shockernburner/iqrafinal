@@ -12,7 +12,7 @@ from build.claims import CLAIMS, stale_claims
 from build.export_values import fmt, load_values, render
 
 ROOT = Path(__file__).resolve().parent.parent
-TITLES = ["Executive summary", "The product and its tiers", "Unit costs", "Pricing", "Money flow, tax and VAT",
+TITLES = ["Executive summary", "The worst case", "The product and its tiers", "Unit costs", "Pricing", "Money flow, tax and VAT",
           "The 12-month P&L and break-even", "Cost-down scenarios", "The API business", "Launch countries",
           "GTM and campaigns", "Risks and mitigations", "Sources"]
 CAVEAT = "confirm with your Singapore accountant"
@@ -58,13 +58,13 @@ def test_unknown_placeholder_raises(values):
         render("{{nope|usd}}", values)
 
 
-def test_all_twelve_sections_present(doc):
+def test_all_thirteen_sections_present(doc):
     assert [p.text for p in doc.paragraphs if p.style.name == "Heading 1"] == TITLES
 
 
 def test_tax_sections_carry_caveat(doc):
     s = sections(doc)
-    assert all(CAVEAT in s[TITLES[i]] for i in (4, 5))
+    assert all(CAVEAT in s[TITLES[i]] for i in (1, 5, 6))
 
 
 def test_every_section_opens_with_three_glance_lines():
@@ -85,7 +85,7 @@ def test_numbers_are_never_typed():
 
 @pytest.mark.parametrize("value,kind,shown", [
     (9.99, "usd", "$9.99"), (4374.0889, "usd0", "$4,374"), (-5238.77, "usd0", "-$5,239"), (0.021, "pct", "2.1%"),
-    (0.0105, "pct", "1.1%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
+    (0.0105, "pct", "1.1%"), (0.0105, "pct2", "1.05%"), (0.021, "pct2", "2.1%"), (0.2, "pct2", "20%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
     (0, "month", "not within the forecast"), ("2027-02", "date", "February 2027"), ("2027-02-08", "date", "8 February 2027"),
 ])
 def test_fmt(value, kind, shown):
@@ -128,7 +128,7 @@ def test_claims_catch_a_change(values, tmp_path):
 
 
 def test_claims_name_real_sections():
-    assert {c.section for c in CLAIMS} <= set(range(1, 13))
+    assert {c.section for c in CLAIMS} <= set(range(1, 14))
 
 
 def test_tables_and_charts_are_accessible(doc):
@@ -152,8 +152,8 @@ def test_derived_costs_come_from_the_cost_lines(values):
 def test_break_even_cases_are_in_the_book(doc, values):
     s = sections(doc)
     shown = [fmt(f"be_subs_{c}", "int", values) for c in ("normal", "fee", "busy", "worst")]
-    assert all(x in s[TITLES[5]] for x in shown) and shown[0] in s[TITLES[0]] and shown[3] in s[TITLES[0]]
-    assert "all your apps together" in s[TITLES[3]] and "all your apps together" in s[TITLES[4]]
+    assert all(x in s[TITLES[6]] for x in shown) and shown[0] in s[TITLES[0]] and shown[3] in s[TITLES[0]]
+    assert "all your apps together" in s[TITLES[4]] and "all your apps together" in s[TITLES[5]]
 
 
 def test_word_xml_is_in_schema_order(doc):
@@ -187,3 +187,23 @@ def test_break_even_labels_read_as_plain_english():
     wb = openpyxl.load_workbook(ROOT / "IQRA_GTM_Book.xlsx")
     labels = [str(c.value) for row in wb["Break-even"].iter_rows(min_col=1, max_col=1) for c in row if c.value and "Month number when it reaches" in str(c.value)]
     assert len(labels) == 4 and not any("the the" in x or "reaches the stores" in x for x in labels)
+
+
+def test_worst_case_section_follows_the_summary(doc, values):
+    """Section 2 has the worst-case tables, and the summary opens with its result."""
+    s = sections(doc)
+    worst = s[TITLES[1]]
+    for heading in ("Paid subscribers needed", "One subscriber, one month, with Haiku", "One subscriber, one month, with Sonnet",
+                    "Fixed costs a month", "The API, per 1,000 answers", "Arrives in Bangladesh", "Airwallex account"):
+        assert heading in worst, heading
+    assert "Never" in worst and fmt("wc_haiku_mix_subs", "int", values) in worst
+    assert fmt("wc_sonnet_plus_m_price0", "usd", values) in worst
+    glance = s[TITLES[0]].split("\n")[0]   # the At a glance box comes first
+    assert glance.startswith("At a glanceIn the worst case") and fmt("wc_haiku_mix_subs", "int", values) in glance
+
+
+def test_worst_case_explanation_is_short():
+    """At most 150 words of explanation around the tables (the glance box and table captions not counted)."""
+    text = (NARRATIVE / "02-worst-case.md").read_text().split("\n\n")[2:]
+    prose = [b for b in text if not b.startswith(("#", "@", ">"))]
+    assert len(re.sub(r"\{\{[^}]*\}\}", "x", " ".join(prose)).split()) <= 150

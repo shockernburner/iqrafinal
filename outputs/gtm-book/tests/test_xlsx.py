@@ -12,9 +12,10 @@ from build.model_ref import ISO, breakeven_subs, compute, trace
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "IQRA_GTM_Book.xlsx"
-SHEETS = ["Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", "P&L Haiku", "P&L Mixed", "P&L Sonnet",
+SHEETS = ["Worst case", "Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", "P&L Haiku", "P&L Mixed", "P&L Sonnet",
           "Money flow & tax", "API", "Scenarios", "Marketing plan", "Sources & checks"]
-ALLOWED = {"SUM", "SUMPRODUCT", "MIN", "MAX", "IF", "AND", "OR", "ROUND", "ROUNDUP", "CEILING", "INDEX", "MATCH"}
+ALLOWED = {"SUM", "SUMPRODUCT", "MIN", "MAX", "IF", "AND", "OR", "ROUND", "ROUNDUP", "CEILING", "INDEX", "MATCH",
+           "TEXT", "DATEVALUE", "DAY"}  # the last three only format text on the Worst case sheet
 
 
 @pytest.fixture(scope="session")
@@ -122,6 +123,12 @@ LIVE = {
     # the break-even month table: the worst case has no number that is enough
     "impossible": dict(free_to_paid_conv=0.001),
     "voice": dict(voice_min_per_month_premium=300),
+    # the worst case: cheaper prices, no GST, a dearer measured Sonnet, fewer subscribers in the example
+    "worst": dict(wc_price_plus_m=4.99, wc_include_gst=False, wc_vat=0.1, wc_store_fee=0.15, cost_per_answer_measured=0.03,
+                  wc_example_subs=50, wc_airwallex_inward_fee_sgd=0, wc_bd_dividend_tax_pct=0.15),
+    # the worst case where Sonnet pays its way
+    "worst_sonnet_pays": dict(wc_price_plus_m=29.99, wc_price_plus_y=299.99, wc_price_premium_m=39.99, wc_price_premium_y=399.99,
+                              wc_api_price_per_1k=60),
 }
 
 
@@ -235,7 +242,7 @@ def test_dashboard_never_shows_a_floor_as_a_price(wb_values):
 
 
 def test_founder_sheets_use_plain_english(wb_values):
-    for sheet in ("Dashboard", "Break-even", "Marketing plan"):
+    for sheet in ("Worst case", "Dashboard", "Break-even", "Marketing plan"):
         for row in wb_values[sheet].iter_rows():
             for c in row:
                 if isinstance(c.value, str):
@@ -316,3 +323,17 @@ def test_check_log_comes_from_its_file(wb_values):
     ws = wb_values["Sources & checks"]
     shown = {ws[f"A{r}"].value: (ws[f"B{r}"].value, ws[f"D{r}"].value) for r in range(1, ws.max_row + 1)}
     assert all(shown.get(e["check"]) == (e["result"], e["notes"]) for e in log) and len(log) == 6
+
+
+def test_worst_case_leads_and_says_never(wb, wb_values):
+    """The workbook opens on the worst case, and a package that can never pay shows Never with the price it would need."""
+    from build.xl_text import shown
+    assert wb.sheetnames[0] == "Worst case" and wb.active.title == "Worst case"
+    ws, o = wb_values["Worst case"], compute(inputs_dict())
+    row = next(r for r in ws.iter_rows() if r[0].value == "Plus, monthly")
+    sonnet, haiku, price = row[2], row[3], row[4]
+    assert shown(sonnet.value, wb["Worst case"][sonnet.coordinate].number_format) == "Never"
+    assert haiku.value == o["wc_haiku_plus_m_subs"] > 0 and price.value == o["wc_sonnet_plus_m_price0"]
+    text = " ".join(str(c.value) for r in ws.iter_rows() for c in r if c.value is not None)
+    assert "Not yet confirmed: that Apple and Google pay into an Airwallex account" in text
+    assert "Confirm with your Singapore accountant" in text and "Confirm with both accountants" in text

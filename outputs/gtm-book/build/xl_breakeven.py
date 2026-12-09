@@ -23,12 +23,12 @@ def breakeven(book):
           "Prices stay the same in every case.", 7, 18)
     widths(ws, 54, *[20] * 6)
     ws.merge_cells("A3:G3")
-    put(ws, "A3", f'=IF({cell("subs")}=0,"The forecast has no paying subscribers in "&INDEX(month_name,{N})&", so there is no average subscriber to work from.",IF(be_subs_normal=0,"{NEVER} to cover the costs.","IQRA needs "&be_subs_normal&" paying subscribers to cover a month\'s costs"&IF(be_subs_worst=0,". In the worst case below, no number is enough.",'
-        f'", and "&be_subs_worst&" in the worst case below."))&" The forecast reaches "&ROUND({cell("subs")},0)&" in "&INDEX(month_name,{N})&".")', bold=True, wrap=True, border=False)
+    put(ws, "A3", f'=IF({cell("subs")}=0,"The forecast has no paying subscribers in "&INDEX(month_name,{N})&", so there is no average subscriber to work from.",IF(be_subs_normal=0,"{NEVER} to cover the costs.","IQRA needs "&be_subs_normal&" paying subscribers to cover a month\'s costs"&IF(be_subs_worst=0,". In the hardest case below, no number is enough.",'
+        f'", and "&be_subs_worst&" in the hardest case below."))&" The forecast reaches "&ROUND({cell("subs")},0)&" in "&INDEX(month_name,{N})&".")', bold=True, wrap=True, border=False)
 
     # ---- the answer
     heads = ['="Normal: stores take "&ROUND({fee}*100,1)&"%"', '="Stores take "&ROUND({fee}*100,1)&"%"',
-             '="Stores take "&ROUND({fee}*100,1)&"%, and subscribers use IQRA "&{use}&" times as much"', "Worst case: the same, plus one Bangladesh hire"]
+             '="Stores take "&ROUND({fee}*100,1)&"%, and subscribers use IQRA "&{use}&" times as much"', "Hardest case: the same, plus one Bangladesh hire"]
     at = {k: i for i, k in enumerate(("subs", "fixed", "income", "variable", "left", "now"), 6)}
     labels = [("subs", "Paying subscribers needed", NUM), ("fixed", "Fixed costs", USD0), ("income", "Income per subscriber, after VAT and store fees", USD),
               ("variable", "Costs that come with each subscriber", USD), ("left", "Left per subscriber", USD)]
@@ -160,7 +160,7 @@ def breakeven(book):
     section(ws, r, "Month by month: subscribers needed at each month's costs", 7)
     r += 1
     header(ws, r, ["Month", "Costs to cover, normal case", "Subscribers needed, normal case", "Subscribers in the forecast", "Forecast minus needed (red = too few)",
-                   "Costs to cover, worst case", "Subscribers needed, worst case"], 46)
+                   "Costs to cover, hardest case", "Subscribers needed, hardest case"], 46)
     m0 = r + 1
     w, n = COLS["worst"], COLS["normal"]
 
@@ -200,8 +200,8 @@ def breakeven(book):
          "These counts are before anyone is paid: the founder and the scholars take no pay. Normal case."),
         ("be_subs_busy_free", '="Heavier use, with free users also using IQRA "&in_worst_usage_multiplier&" times as much"',
          "=" + needed(d_("fixed"), COLS["busy"], f"(in_worst_usage_multiplier-1)*{d_('free')}", "0"), never0, "Free users cost the planned amount in the four cases above."),
-        ("be_subs_worst_free", "Worst case, with the same for free users", "=" + needed(e_("fixed"), w, f"(in_worst_usage_multiplier-1)*{e_('free')}", "0"), never0, ""),
-        ("be_subs_worst_eor", "Worst case, with the hire employed through an employer-of-record service",
+        ("be_subs_worst_free", "Hardest case, with the same for free users", "=" + needed(e_("fixed"), w, f"(in_worst_usage_multiplier-1)*{e_('free')}", "0"), never0, ""),
+        ("be_subs_worst_eor", "Hardest case, with the hire employed through an employer-of-record service",
          "=" + needed(f"{e_('fixed')}+{e_('hires')}*in_eor_bd_monthly_fee_usd", w, never="0"), never0,
          "The hire is counted as a contractor. A service that employs them for you adds its monthly fee (Inputs)."),
         ("be_gst_month", "Singapore GST that overseas suppliers may add, a month (normal case)",
@@ -257,7 +257,7 @@ def breakeven(book):
     put(ws, f"A{r}", "Where it levels off", bold=True)
     put(ws, f"F{r}", f"=IF(OR({churn}<=0,{renew}>=1),0,B{last}*(1-{share})/{churn}+12*B{last}*{share}/(1-{renew}))", NUM, bold=True, align="center")
     book.name("be_subs_limit", ws, f"F{r}")
-    for c, label in zip(BE_CASES, ("the normal case", "the case where stores take the higher share", "the heavier-use case", "the worst case")):
+    for c, label in zip(BE_CASES, ("the normal case", "the case where stores take the higher share", "the heavier-use case", "the hardest case")):
         r += 1
         put(ws, f"A{r}", f'="Month number when it reaches {label} ("&be_subs_{c}&")"')
         put(ws, f"F{r}", f"=IF(be_subs_{c}=0,0,IF(MAX({span})<be_subs_{c},0,{AFTER + 1}-SUMPRODUCT(({span}>=be_subs_{c})*1)))",

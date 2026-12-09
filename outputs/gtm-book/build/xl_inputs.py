@@ -6,7 +6,7 @@ from pathlib import Path
 from openpyxl.worksheet.datavalidation import DataValidation
 
 from build.inputs import GROUPS, RESEARCH_DIR, load_inputs
-from build.model_ref import MONTHS
+from build.model_ref import ISO, MONTHS
 from build.research_schema import load_research
 from build.xl_whatif import whatif_table
 from build.xl_kit import INK, MUTED, fill, header, note, put, section, title, widths
@@ -93,6 +93,8 @@ CHECKS = [
     ("Every country group has at least one country", "MIN(pop_total_hi,pop_total_mid,pop_total_low)>0"),
     ("The launch leaves 12 months in the forecast window", "launch_pos<=3"),
     ("The database stays below Replit's size limit", "MAX(storage_gib)<in_replit_db_limit_gib"),
+    ("The worst case's VAT is at least the highest rate among the launch countries",
+     "in_wc_vat>=MAX(" + ",".join(f"in_vat_rate_{c}" for c in ISO) + ")"),
     ("Sales in 2027 stay below the Singapore GST limit (every AI case)", "MAX(gst_sales,mixed_gst_sales,sonnet_gst_sales)<in_gst_registration_threshold_sgd"),
 ]
 

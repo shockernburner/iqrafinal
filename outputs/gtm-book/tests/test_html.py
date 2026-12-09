@@ -63,7 +63,7 @@ def test_first_screen_has_the_four_answers(page, values):
 
 
 def test_every_section_is_there(page):
-    ids = ["subscribers", "prices", "payment", "breakeven", "countries", "ai", "timeline", "now"]
+    ids = ["worst", "subscribers", "prices", "payment", "breakeven", "countries", "ai", "timeline", "now"]
     assert [s.get("id") for s in page.iter("section")] == ids
     assert all(len(page.get_element_by_id(i).findall(".//svg")) for i in ("payment", "breakeven", "ai", "timeline"))
 
@@ -112,3 +112,17 @@ def test_stale_sentences_stop_the_page(values, tmp_path):
 def test_delivered_page_is_current(html):
     plain = lambda text: re.sub(r"data:image/[^\"]+", "", text)
     assert plain(DELIVERED.read_text()) == plain(html)
+
+
+def test_worst_case_block_leads_the_page(page, values):
+    """The first section: paid subscribers needed per package, Sonnet against Haiku, and the one-month example."""
+    first = next(page.iter("section"))
+    assert first.get("id") == "worst"
+    text = words(first)
+    for k in ("plus_m", "plus_y", "premium_m", "premium_y", "mix"):
+        for m in ("sonnet", "haiku"):
+            n = values[f"wc_{m}_{k}_subs"]
+            assert (fmt(f"wc_{m}_{k}_subs", "int", values) if n else "Never") in text
+    for m in ("sonnet", "haiku"):
+        assert fmt(f"wc_{m}_ex_left", "usd0", values) in text and fmt(f"wc_{m}_ex_bd", "usd0", values) in text
+    assert "Airwallex" in text and "Confirm with your Singapore accountant" in text

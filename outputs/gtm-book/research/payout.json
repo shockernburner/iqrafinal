@@ -1,0 +1,218 @@
+[
+ {
+  "key": "airwallex_plan_explore_monthly_fee_sgd",
+  "value": 0,
+  "unit": "SGD per month per legal entity",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "Explore plan is free (5 free spend users, then SGD 5 per extra user per month; GST not charged to a non-registered customer is not stated, fees are quoted excluding GST). Also stated on https://www.airwallex.com/sg/pricing. No minimum balance or setup fee stated there."
+ },
+ {
+  "key": "airwallex_plan_grow_monthly_fee_sgd",
+  "value": 79,
+  "unit": "SGD per month per legal entity",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "Grow costs SGD 79 a month (Accelerate from SGD 399). Not needed for IQRA: the only things that trigger a fee are choosing a paid plan, more than 5 spend users (SGD 5 each) or more than 10 free company cards on Explore. Instant withdrawal from Yield costs 0.2% on Explore, free on Grow."
+ },
+ {
+  "key": "airwallex_receive_usd_sgd_global_account_fee_pct",
+  "value": 0,
+  "unit": "fraction of amount received",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Fee schedule says Global Account creation is $0 and receiving funds is 0% for USD, SGD and other currencies not named (0.60% only for KRW, VND, BRL, MYR). The page does NOT list a separate inbound SWIFT fee, and does not say 'local vs SWIFT'. Other Airwallex regions charge inbound SWIFT (US schedule: USD 15 SHA / 25 OUR) and a Wise comparison page claims 0.3% on third-party incoming funds in Singapore; neither is in the Singapore schedule, so medium confidence. Intermediary banks can still deduct their own fee from a SWIFT payment before it arrives."
+ },
+ {
+  "key": "airwallex_receive_swift_inbound_fee_sgd_range_low",
+  "value": 0,
+  "unit": "SGD per inbound SWIFT payment (low end of range)",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "Not stated for Singapore. Range 0 to about 25 (US schedule shows USD 15 SHA / 25 OUR at https://www.airwallex.com/en-us/terms/fee-schedule per search snippet, not opened). Model as 0 and test with the first real payout. Prefer SGD local (FAST/GIRO) details to avoid it."
+ },
+ {
+  "key": "airwallex_fx_margin_usd_sgd_pct",
+  "value": 0.004,
+  "unit": "fraction above interbank rate",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "FX markup 0.40% for USD and SGD (and AUD, HKD, CNY, JPY, EUR, GBP, CAD, CHF, NZD). The same figure is on https://www.airwallex.com/sg/pricing (0.4% major, 0.6% others, all plans). Auto Conversion costs 1.00% instead, so convert manually. Optional rate-lock add-ons cost 0.02% to 0.30% on top."
+ },
+ {
+  "key": "airwallex_fx_margin_usd_bdt_pct",
+  "value": 0.006,
+  "unit": "fraction above interbank rate",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "BDT is listed in the 0.60% group. For a USD to SGD to BDT path the margin is paid twice (0.4% + 0.6% = about 1.0%); converting SGD to BDT directly costs 0.6%. Page says SWIFT may add a mark-up and fees; local rail aims to remove transaction fees."
+ },
+ {
+  "key": "airwallex_auto_conversion_fee_pct",
+  "value": 0.01,
+  "unit": "fraction",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "Auto Conversion fee 1.00% (instead of the 0.4%/0.6% markup). Avoid by converting manually."
+ },
+ {
+  "key": "airwallex_apple_google_payout_supported",
+  "value": "Probably yes, but unconfirmed. No Apple, Google or Airwallex page says Airwallex accounts are accepted. Apple and Google both reject payouts when the account holder name does not match the bank account exactly. Use the SGD local account details with Vantward Solutions Pte Ltd exactly as Airwallex shows them, and test with a small payout.",
+  "unit": "text",
+  "source_url": "https://developer.apple.com/help/app-store-connect/reference/banking-information/",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "Full finding: Probably yes but unconfirmed. SGD Global Account has Singapore local details (GIRO, MEPS, FAST) and accepts SWIFT; the USD Global Account receives via ACH/FedWire and SWIFT. Neither Apple nor Google nor Airwallex publishes a page saying Airwallex accounts are accepted. Known risks: (1) Apple needs the account holder name to match the bank account exactly (punctuation included; allowed characters are letters, digits and , / ? - ) ( ) and a bank code that Apple's lookup must recognise; users on Apple's forum report 'Bank key doesn't exist' and long 'pending' states for unusual banks; (2) Google rejects payouts when the account holder name is not exactly the same as the bank account name or the bank is not in the payments-profile country; (3) the Airwallex help article does not cover third-party-payment or name-matching rules. Use the SGD local account details with Vantward Solutions Pte Ltd exactly as Airwallex shows them, SGD currency, and test with a small payout. Apple page (fetched) confirms name-match and currency rules. Airwallex account types from https://help.airwallex.com/hc/en-gb/articles/900001759623. Google rules from Play Console help (https://support.google.com/googleplay/android-developer/answer/137997 and bank verification page, search snippet). No source confirms Apple or Google paying into Airwallex specifically."
+ },
+ {
+  "key": "airwallex_bdt_local_payout_supported",
+  "value": true,
+  "unit": "boolean",
+  "source_url": "https://www.airwallex.com/docs/payouts/payout-network/bank-accounts/bangladesh",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "Airwallex payout docs: BDT payout by local method over the NPSB scheme, bank account identified by a 9-digit routing number. Restriction in the docs: local BDT payouts are only for individual beneficiaries (fine for people working on IQRA). Flight time 1-2 business days for business payers (Bangladesh business days are Sunday to Thursday). SWIFT is also offered, but only in 22 foreign currencies (including USD, SGD), not in BDT, so SWIFT lands as foreign currency and the Bangladesh bank converts it."
+ },
+ {
+  "key": "airwallex_bdt_local_payout_fee_sgd",
+  "value": 0,
+  "unit": "SGD per transfer",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Local payouts are $0 on the fee schedule and pricing page ('local transfers to 120+ countries free'). The schedule does not name Bangladesh in particular, so medium. Cost is the 0.6% FX margin. The receiving bank may still charge its own fee."
+ },
+ {
+  "key": "airwallex_swift_payout_fee_sgd_sha",
+  "value": 20,
+  "unit": "SGD per SWIFT payout (SHA)",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "SWIFT (SHA) payout 20; SWIFT (OUR) payout 35. Intermediary and receiving banks may deduct more from the amount."
+ },
+ {
+  "key": "airwallex_bdt_local_payout_limit_bdt_individual_payer",
+  "value": 200000,
+  "unit": "BDT per transaction (individual payers only)",
+  "source_url": "https://www.airwallex.com/docs/payouts/payout-network/bank-accounts/bangladesh",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "Docs table: maximum per transaction 200,000 BDT for individual payers and no limit for business payers (Vantward is a business payer). Minimum 50 BDT. SWIFT: no limit stated. Airwallex may still apply account-level or compliance limits not published."
+ },
+ {
+  "key": "bd_inward_remittance_bank_fee_bdt",
+  "value": 0,
+  "unit": "BDT per inward remittance (range 0 to 1000)",
+  "source_url": "https://southeastbank.com.bd/documents/sbl_schedule_charge/Foreign%20Trade%2001.01.2026.pdf",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "No national fee; each bank sets its own. Bank schedules (search snippets, PDFs not fully read): Standard Chartered inward remittance to its customer free; Citi inward to own account nil; Meghna encashment NIL; Southeast Bank processing fee BDT 500 for non-wage-earner, non-export inward remittance; Citi BDT 1,000 when paid to another bank's account; certificates (remittance/encashment) BDT 200 to 1,150. Southeast page itself was blocked by a captcha. Ask the receiving bank; model 0 to 500 per receipt plus an intermediary SWIFT deduction if SWIFT."
+ },
+ {
+  "key": "bd_ites_exemption_in_force_2026_27",
+  "value": true,
+  "unit": "boolean",
+  "source_url": "https://www.bida.gov.bd/investment-sector/it-it-enabled-services",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "BIDA: income from IT-enabled services is tax-exempt when received through banking channels, applicable until 30 June 2027 (Sixth Schedule, Income Tax Act 2023). That covers all of income year 2026-27 (July 2026 to June 2027), but NOT income after 30 June 2027. 2026-27 budget reportedly gave no sign of extension (secondary sources); Budget proposal to widen the exemption to all freelancing is reported, not confirmed in Act text. Not read from the Act or NBR. Whether it covers an individual's salary from a foreign employer is unclear: secondary guides treat salary as ordinary employment income, so use a contractor/freelancer structure and get a Bangladeshi tax adviser."
+ },
+ {
+  "key": "bd_ites_exemption_end_date",
+  "value": "2027-06-30",
+  "unit": "date",
+  "source_url": "https://www.bida.gov.bd/investment-sector/it-it-enabled-services",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Condition: all income comes in by bank transfer (secondary source rebatebhai.com). The 2030 date seen online belongs to a hardware manufacturing incentive, not ITES. Extension after June 2027 is unconfirmed; plan for it ending."
+ },
+ {
+  "key": "bd_dividend_tax_rate_resident_individual",
+  "value": 0.15,
+  "unit": "fraction",
+  "source_url": "https://taxsummaries.pwc.com/bangladesh/individual/income-determination",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "PwC: 15% withholding/tax on dividends for a resident individual (Bangladeshi-company dividends); KPMG Bangladesh Tax 2026 and PwC Finance Act 2026 note are said to confirm a flat 15% for individuals, but those PDFs could not be read. How a FOREIGN dividend is taxed was not found on any page: residents are taxed on worldwide income, and PwC says residents get a credit for foreign tax paid. Singapore charges none, so assume 15% in Bangladesh with no credit. Low confidence for the foreign case."
+ },
+ {
+  "key": "sg_dividend_withholding_tax_rate",
+  "value": 0,
+  "unit": "fraction",
+  "source_url": "https://www.iras.gov.sg/taxes/withholding-tax/payments-to-non-resident-company/payments-that-are-not-subject-to-withholding-tax",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "IRAS: 'Singapore currently does not impose withholding tax on dividends' and there is no need to withhold, even where treaties list a dividend rate. Singapore's one-tier system means company tax is final."
+ },
+ {
+  "key": "sg_bd_treaty_dividend_rate",
+  "value": "Not confirmed. A third-party site says 15%, which conflicts with its own signing date, so unreliable. Irrelevant while Singapore imposes no dividend withholding tax.",
+  "unit": "text",
+  "source_url": "https://cdn5.ogrlegal.com/files/dtaa/Bangladesh-Singapore-DTAA.pdf",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "The 1982 Singapore-Bangladesh treaty exists (notified in Bangladesh by S.R.O. 124-L/82); the PDF is scanned and I could not read Article 10. Check the treaty text if Singapore ever adds dividend withholding."
+ },
+ {
+  "key": "bd_income_tax_tax_free_threshold_bdt",
+  "value": 400000,
+  "unit": "BDT per year (general individual)",
+  "source_url": "https://bdadvocacy.com/guides/income-tax-rates-tax-free-limit-bangladesh/",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Finance Act 2026 (passed 29 June 2026, raised from the proposed 375,000): 400,000 for tax year 2026-27 (income year 2025-26) and also 400,000 for tax year 2027-28, which is when income of July 2026 to June 2027 is assessed. Women and age 65+: 450,000; disability: 525,000; war-wounded freedom fighters: 550,000. Dhaka Tribune and UNB confirm the 4 lakh figure. Gazette/NBR text not read. Prior year (tax year 2025-26) was 350,000."
+ },
+ {
+  "key": "bd_income_tax_slabs_2026_27",
+  "value": "After the tax-free amount: 10% on next 300,000; 15% on next 400,000; 20% on next 500,000; 25% on next 2,000,000; 30% on the rest. The old 5% entry slab was removed. Minimum tax BDT 5,000 (BDT 1,000 for a first-time taxpayer, per the guide). Top rate reported to rise to 35% from FY2028-29 (bdnews24, on the budget proposal).",
+  "unit": "text",
+  "source_url": "https://bdadvocacy.com/guides/income-tax-rates-tax-free-limit-bangladesh/",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Slab ladder is for tax year 2026-27 (income year 2025-26); the same ladder is assumed for 2027-28 but not confirmed. Secondary source, consistent with a second guide and press reports."
+ },
+ {
+  "key": "bd_ait_on_inward_remittance",
+  "value": "No source tax for IT/ITES freelancing remittance: Bangladesh Bank circular (1 Oct 2023) says banks cannot deduct source tax from the IT freelancing sector. A later 7.5% deduction on freelancers and content creators was dropped. A 10% deduction applied to inward remittance against service and revenue sharing in older rules. Dividend remittance: assume bank may treat as ordinary income; not confirmed.",
+  "unit": "text",
+  "source_url": "https://www.tbsnews.net/economy/banking/no-source-tax-can-be-deducted-it-freelancing-sector-cenbank-710314",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "Based on press reports of the circular and of the policy reversal (Dhaka Tribune, Daily Star); not an NBR or Bangladesh Bank page and the 2026 position was not checked there. Banks reportedly started crediting back tax wrongly deducted."
+ },
+ {
+  "key": "bd_cash_incentive_freelancer_ites_pct",
+  "value": 0.025,
+  "unit": "fraction",
+  "source_url": "https://thefinancialexpress.com.bd/trade/bb-announces-export-incentives-for-43-sectors-for-fy26-27",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "Two different 2.5% items. (a) The 2.5% inward-remittance incentive is for wage earners only (Bangladesh Bank rule, via TBS) - a Singapore company paying a Bangladeshi in Bangladesh does not qualify. (b) Separately, Bangladesh Bank's FY2026-27 export incentive circular gives individual freelancers exporting software and ITES 2.50% (companies 6%) on exports shipped 1 July 2026 to 30 June 2027, subject to the usual export-proceeds paperwork. A second source says that incentive is taxable and 5% is withheld at source. Whether IQRA workers can claim (b) depends on whether they are 'freelancers' exporting services, not salaried staff; unconfirmed."
+ },
+ {
+  "key": "sg_withholding_tax_on_fees_to_individuals_in_bangladesh",
+  "value": 0,
+  "unit": "fraction",
+  "source_url": "https://www.iras.gov.sg/taxes/withholding-tax/payments-to-non-resident-professional-(consultant-trainer-coach-etc-)/tax-obligations-for-non-resident-professional",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "IRAS: a non-resident professional is not subject to withholding tax on income for services rendered wholly outside Singapore, even if paid by a Singapore company, and the payer has no withholding duty. This is stated for professionals; for salaried employees working wholly outside Singapore, general rule is that employment income from work done abroad is not Singapore-sourced, but I did not read that IRAS page, so treat as medium for salary."
+ },
+ {
+  "key": "sg_service_fees_deductible_for_company",
+  "value": true,
+  "unit": "boolean",
+  "source_url": "https://www.iras.gov.sg/taxes/corporate-income-tax/income-deductions-for-companies/business-expenses",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "IRAS: expenses wholly and exclusively incurred in producing income, and not capital or private, are deductible; staff remuneration is listed as deductible. No IRAS page found that treats overseas-based contractors differently, but I did not find one that says so explicitly either. Keep contracts and invoices; payments to related parties must be at arm's length."
+ }
+]

@@ -13,8 +13,9 @@ from build.xl_kit import CASE, Book
 from build.xl_money import api_sheet, money_flow, scenario_working, scenarios
 from build.xl_pnl import pnl
 from build.xl_text import fit_rows
+from build.xl_worst import worst_case
 
-SHEETS = ["Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", *[s for s, _ in CASE.values()], "Money flow & tax",
+SHEETS = ["Worst case", "Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", *[s for s, _ in CASE.values()], "Money flow & tax",
           "API", "Scenarios", "Marketing plan", "Sources & checks", "Scenario working"]
 
 
@@ -26,6 +27,7 @@ def build_workbook(path: Path) -> None:
     for prefix in CASE:
         pnl(book, prefix)
     breakeven(book)
+    worst_case(book)
     money_flow(book)
     api_sheet(book)
     scenario_working(book)

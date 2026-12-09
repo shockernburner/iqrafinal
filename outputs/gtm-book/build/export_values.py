@@ -19,9 +19,9 @@ from build.recalc import evaluate, outputs_from
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "IQRA_GTM_Book.xlsx"
 VALUES = Path(__file__).with_name("values.json")
-Kind = Literal["usd", "sgd", "pct", "int", "month", "pct0", "usd0", "sgd0", "num", "date", "text"]
+Kind = Literal["usd", "sgd", "pct", "pct2", "int", "month", "pct0", "usd0", "sgd0", "num", "date", "text"]
 PLAN = "P&L Haiku"
-CODE_CHECKED = "2026-12-03"  # the day the live app's code was read for section 2; change it only after reading the code again
+CODE_CHECKED = "2026-12-03"  # the day the live app's code was read for section 3; change it only after reading the code again
 
 
 # ------------------------------------------------------------------------------------------ formatting
@@ -45,6 +45,8 @@ def fmt(name: str, kind: Kind, values: dict | None = None) -> str:
         return _money(v if name.endswith("_sgd") else v * values["in_usd_sgd"], "S$", 0 if kind == "sgd0" else 2)
     if kind == "pct":
         return f"{_round(v * 100, 1):f}".removesuffix(".0") + "%"
+    if kind == "pct2":  # up to two decimals, for small shares such as 1.05%
+        return f"{_round(v * 100, 2):f}".rstrip("0").removesuffix(".") + "%"
     if kind == "pct0":
         return f"{_round(v * 100, 0)}%"
     if kind == "int":

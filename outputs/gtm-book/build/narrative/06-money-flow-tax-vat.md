@@ -17,7 +17,7 @@ Customers pay Apple or Google, which take off VAT, commission and refunds. The r
 - Ask Apple to add Vantward to its Small Business Program. The {{in_apple_fee_small_business|pct}} commission depends on it. The standard rate is {{in_apple_fee_standard|pct}}.
 - Have the stores pay into a Singapore dollar account. Both stores hold back small payments to US dollar accounts until they reach a minimum. The table still takes off {{in_sg_bank_fx_spread_pct|pct}} for changing currency, to be cautious.
 
-**Apple's share can rise to {{in_apple_fee_standard|pct}}.** This happens when all your apps together, not only IQRA, earn more than {{in_apple_small_business_limit_usd|usd0}} a year. A subscriber who stays over a year goes back to {{in_apple_fee_subscription_after_year1|pct}}. Google takes {{in_google_fee_subscription|pct}} on subscriptions. In the US, Europe, the UK, Australia and Japan, Google's page states that rate only up to a yearly sales limit, and not what applies above it. Section 6 shows what a higher fee does to IQRA.
+**Apple's share can rise to {{in_apple_fee_standard|pct}}.** This happens when all your apps together, not only IQRA, earn more than {{in_apple_small_business_limit_usd|usd0}} a year. A subscriber who stays over a year goes back to {{in_apple_fee_subscription_after_year1|pct}}. Google takes {{in_google_fee_subscription|pct}} on subscriptions. In the US, Europe, the UK, Australia and Japan, Google's page states that rate only up to a yearly sales limit, and not what applies above it. Section 7 shows what a higher fee does to IQRA.
 
 **RevenueCat,** the service that keeps track of subscriptions in the apps, is free until sales reach {{in_revenuecat_free_threshold_usd|usd0}} a month. The forecast stays below that.
 
@@ -60,6 +60,6 @@ Confirm with your Singapore accountant:
 
 ## Paying someone in Bangladesh
 
-The forecast adds a first paid hire in Bangladesh only above {{in_hire_threshold_subs|int}} paying subscribers, which it does not reach. At a salary of {{in_bd_hire_salary_usd_month|usd0}} a month, the total with bank fees would be about {{hire_cost|usd0}}. The bank may also take about {{hire_fx_margin|usd0}} a month when it changes the currency, which is not in the forecast. Pay by bank transfer, because Wise does not let companies send taka. Employing someone there directly may mean registering as an employer, so take local advice first (section 11).
+The forecast adds a first paid hire in Bangladesh only above {{in_hire_threshold_subs|int}} paying subscribers, which it does not reach. At a salary of {{in_bd_hire_salary_usd_month|usd0}} a month, the total with bank fees would be about {{hire_cost|usd0}}. The bank may also take about {{hire_fx_margin|usd0}} a month when it changes the currency, which is not in the forecast. Pay by bank transfer, because Wise does not let companies send taka. Employing someone there directly may mean registering as an employer, so take local advice first (section 12).
 
 **Tax on the salary.** The employee's own income tax in Bangladesh is theirs to pay. Singapore normally takes no withholding tax (tax held back from a payment abroad) and no CPF (its pension contributions) for work done wholly in Bangladesh. Please confirm with your Singapore accountant.

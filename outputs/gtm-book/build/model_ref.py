@@ -92,6 +92,12 @@ REQUIRED_KEYS: set[str] = {f"{p}_{c}" for p in _PER_COUNTRY for c in ISO} | {
     # API
     "worst_usage_multiplier", "apple_fee_standard", "pay_step_usd_month", "gst_rate", "eor_bd_monthly_fee_usd",
     "api_start_month", "api_customers_by_m12", "api_answers_per_customer_month", "api_list_price_per_1k",
+    # worst case
+    "wc_store_fee", "wc_vat", "wc_cit_rate", "wc_price_plus_m", "wc_price_plus_y", "wc_price_premium_m", "wc_price_premium_y",
+    "wc_api_price_per_1k", "wc_include_gst", "wc_example_subs", "wc_store_payouts_month", "wc_airwallex_inward_fee_sgd",
+    "wc_bd_transfers_month", "wc_bd_bank_inward_fee_bdt", "wc_bd_dividend_tax_pct", "usd_bdt",
+    "airwallex_plan_explore_monthly_fee_sgd", "airwallex_receive_usd_sgd_global_account_fee_pct", "airwallex_fx_margin_usd_sgd_pct",
+    "airwallex_fx_margin_usd_bdt_pct", "airwallex_bdt_local_payout_fee_sgd",
 }
 
 
@@ -915,6 +921,132 @@ def api(inp: dict, uc: dict) -> dict:
     return {"api_floor_per_1k": floor, "api_price_per_1k": price, "api_y1_revenue": rev}
 
 
+# ------------------------------------------------------------------------------------------ worst case
+
+WC_MODELS = ["sonnet", "haiku"]
+WC_PACKAGES = ["plus_m", "plus_y", "premium_m", "premium_y"]
+WC_FIXED = ["team", "webnow", "platform", "db", "storage", "credit", "resend", "ads", "apple", "gst", "admin", "people",
+            "plan", "inward"]
+
+
+def worst_case(inp: dict, tr: dict) -> dict:
+    """The worst case (Task 8): one price in every country, every subscriber buys in the stores, the stores take
+    wc_store_fee, VAT is wc_vat everywhere, conversion is the lower-income one, and Sonnet's dearer cost per answer.
+    Compares Sonnet and Haiku; everything else is fixed. Money arrives in Airwallex Singapore and the profit left after
+    Singapore tax goes to Bangladesh as a dividend. All USD a month; yearly plans spread over 12 months.
+
+    wc_conv = free_to_paid_conv*conv_mult_low
+    wc_answer_cost_sonnet = MAX(cost_per_answer_measured, cost_answer_sonnet55);  wc_answer_cost_haiku = cost_answer_haiku55
+    g = wc_gst_factor = 1 + gst_rate*IF(wc_include_gst, 1, 0)       (GST on what overseas suppliers bill)
+    Per model m, user costs as user_costs() with the wc answer cost and m's input price:
+      cost_plus_m, cost_premium_m, cost_free_m;  free_load_m = free_load(cost_free_m, wc_conv)
+    Per package k with monthly price P (yearly price/12):
+      vat = P*wc_vat/(1+wc_vat);  store = wc_store_fee*(P - vat);  refund = refund_rate*(P - vat - store)
+      arrives = P - vat - store - refund
+      bank = arrives*(airwallex_receive_usd_sgd_global_account_fee_pct + airwallex_fx_margin_usd_sgd_pct)
+      rcat = revenuecat_fee_pct*(P - vat)*(1 - refund_rate)       (worst case: always above RevenueCat's free limit)
+      users_m_k = cost_<tier>_m*g;  free_m_k = free_load_m*g
+      left_m_k = arrives - bank - rcat - users - free
+      subs_m_k = IF(left <= 0, 0, ROUNDUP(fixed_m/left, 0))     (0 = never)
+      price0_m_k = roundup_99(months*(users + free)/kk), kk = (1-refund_rate)/(1+wc_vat)*((1-wc_store_fee)
+                   *(1 - receive fee - fx in) - revenuecat_fee_pct), months = 12 for yearly plans; 0 if kk <= 0
+    Fixed costs of model m, from the planned case's month-12 lines z (base spending):
+      overseas = team_premium_accounts*cost_premium_m + replit_90d_answers/3*(wc_answer_cost_m + hosting_per_answer)
+                 + platform[z] + db_compute[z] + storage[z] + replit_credit[z] + resend[z] + marketing[z] - ad_test[z]
+                 + apple_dev_usd_year/12
+      gst = (g - 1)*overseas;  plan = airwallex_plan_explore_monthly_fee_sgd/usd_sgd
+      inward = wc_store_payouts_month*wc_airwallex_inward_fee_sgd/usd_sgd
+      fixed_m = overseas + gst + admin[z] + people[z] + plan + inward      (the DBS bank fee is gone; no hire)
+    The planned case's mix in its last month: wp = prem_subs[z]/subs[z], wy = SUM_b ann_b[z]/subs[z] (0 if no subs);
+      mix_plus_m = (1-wp)(1-wy), mix_plus_y = (1-wp)wy, mix_premium_m = wp(1-wy), mix_premium_y = wp*wy
+      mix_left_m = SUM_k mix_k*left_m_k;  mix_subs_m = IF(mix_left <= 0, 0, ROUNDUP(fixed_m/mix_left, 0))
+    API, per 1,000 answers: card = wc_api_price_per_1k*(stripe_fee_pct + stripe_intl_card_extra_pct + stripe_fx_fee_pct)
+                 + stripe_fee_fixed_usd*1000/api_answers_per_customer_month      (one charge per customer a month)
+      api_cost_m = (wc_answer_cost_m + hosting_per_answer)*1000*g;  api_left_m = price - card - api_cost_m
+      api_customers_m = IF(api_left <= 0, 0, ROUNDUP(fixed_m/(api_left*api_answers_per_customer_month/1000), 0))
+      api_price0_m = ROUNDUP((api_cost_m + stripe_fee_fixed_usd*1000/api_answers_per_customer_month)/(1 - stripe pct), 0)
+    One month at n = wc_example_subs subscribers, in the planned mix:
+      pay = n*SUM mix*P;  arrives = n*SUM mix*arrives;  running = n*SUM mix*(bank + rcat + users + free) + fixed_m
+      profit = arrives - running;  sg_tax = MAX(0, profit)*wc_cit_rate;  left = profit - sg_tax
+      send = IF(left <= 0, 0, left*airwallex_fx_margin_usd_bdt_pct + wc_bd_transfers_month
+             *(airwallex_bdt_local_payout_fee_sgd/usd_sgd + wc_bd_bank_inward_fee_bdt/usd_bdt))
+      bd_tax = IF(left <= 0, 0, MAX(0, left - send)*wc_bd_dividend_tax_pct);  bd = IF(left <= 0, 0, left - send - bd_tax)"""
+    uc, b, z = tr["unit"], tr["base"], N - 1
+    host, refund, rc = uc["hosting_per_answer"], inp["refund_rate"], inp["revenuecat_fee_pct"]
+    vat, fee, usd_sgd = inp["wc_vat"], inp["wc_store_fee"], inp["usd_sgd"]
+    g = 1 + inp["gst_rate"] * _num(inp["wc_include_gst"])
+    conv = inp["free_to_paid_conv"] * inp["conv_mult_low"]
+    fx_in = inp["airwallex_receive_usd_sgd_global_account_fee_pct"] + inp["airwallex_fx_margin_usd_sgd_pct"]
+    out = {"wc_conv": conv, "wc_gst_factor": g}
+    months = {"plus_m": 1, "plus_y": 12, "premium_m": 1, "premium_y": 12}
+    for k in WC_PACKAGES:
+        P = inp[f"wc_price_{k}"] / months[k]
+        v = P * vat / (1 + vat)
+        store = fee * (P - v)
+        ref = refund * (P - v - store)
+        arrives = P - v - store - ref
+        out |= {f"wc_{k}_price": P, f"wc_{k}_vat": v, f"wc_{k}_store": store, f"wc_{k}_refund": ref,
+                f"wc_{k}_arrives": arrives, f"wc_{k}_bank": arrives * fx_in, f"wc_{k}_rcat": rc * (P - v) * (1 - refund)}
+    n = b["subs"][z]
+    wp = b["prem_subs"][z] / n if n > 0 else 0.0
+    wy = sum(b["band"][x]["ann"][z] for x in BANDS) / n if n > 0 else 0.0
+    mix = {"plus_m": (1 - wp) * (1 - wy), "plus_y": (1 - wp) * wy, "premium_m": wp * (1 - wy), "premium_y": wp * wy}
+    out |= {f"wc_mix_{k}": w for k, w in mix.items()}
+    stripe = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
+    fixed_charge = inp["stripe_fee_fixed_usd"] * 1000 / inp["api_answers_per_customer_month"]
+    out["wc_api_card"] = inp["wc_api_price_per_1k"] * stripe + fixed_charge
+    kk = (1 - refund) / (1 + vat) * ((1 - fee) * (1 - fx_in) - rc)
+    L = lambda k: b["lines"][k][z]
+    shared = {"platform": L("platform"), "db": L("db_compute"), "storage": L("storage"), "credit": L("replit_credit"),
+              "resend": L("resend"), "ads": L("marketing") - b["ad_test"][z], "apple": inp["apple_dev_usd_year"] / 12}
+    p_in = {"sonnet": inp["anthropic_sonnet55_in"], "haiku": inp["anthropic_haiku55_in"]}
+    answer = {"sonnet": max(inp["cost_per_answer_measured"], uc["cost_answer_sonnet55"]), "haiku": uc["cost_answer_haiku55"]}
+    for m in WC_MODELS:
+        u = user_costs(inp, answer[m], host, p_in[m])
+        load = free_load(inp, u["cost_free_user_m"], conv)
+        out |= {f"wc_answer_cost_{m}": answer[m], f"wc_{m}_cost_plus": u["cost_plus_sub_m"],
+                f"wc_{m}_cost_premium": u["cost_premium_sub_m"], f"wc_{m}_cost_free": u["cost_free_user_m"], f"wc_{m}_free_load": load}
+        fx = {"team": inp["team_premium_accounts"] * u["cost_premium_sub_m"],
+              "webnow": inp["replit_90d_answers"] / 3 * (answer[m] + host), **shared}
+        fx["gst"] = (g - 1) * sum(fx.values())
+        fx |= {"admin": L("admin"), "people": L("people"),
+               "plan": inp["airwallex_plan_explore_monthly_fee_sgd"] / usd_sgd,
+               "inward": inp["wc_store_payouts_month"] * inp["wc_airwallex_inward_fee_sgd"] / usd_sgd}
+        fixed = sum(fx[k] for k in WC_FIXED)
+        out |= {f"wc_{m}_fix_{k}": fx[k] for k in WC_FIXED} | {f"wc_{m}_fixed": fixed}
+        need = lambda left: roundup_whole(fixed / left) if left > 0 else 0.0
+        for k in WC_PACKAGES:
+            users = u[f"cost_{k.split('_')[0]}_sub_m"] * g
+            free = load * g
+            left = out[f"wc_{k}_arrives"] - out[f"wc_{k}_bank"] - out[f"wc_{k}_rcat"] - users - free
+            out |= {f"wc_{m}_{k}_users": users, f"wc_{m}_{k}_free": free, f"wc_{m}_{k}_left": left,
+                    f"wc_{m}_{k}_subs": need(left),
+                    f"wc_{m}_{k}_price0": roundup_99(months[k] * (users + free) / kk) if kk > 0 else 0.0}
+        mix_left = sum(mix[k] * out[f"wc_{m}_{k}_left"] for k in WC_PACKAGES)
+        out |= {f"wc_{m}_mix_left": mix_left, f"wc_{m}_mix_subs": need(mix_left)}
+        cost = (answer[m] + host) * 1000 * g
+        api_left = inp["wc_api_price_per_1k"] - out["wc_api_card"] - cost
+        out |= {f"wc_{m}_api_cost": cost, f"wc_{m}_api_left": api_left,
+                f"wc_{m}_api_customers": roundup_whole(fixed / (api_left * inp["api_answers_per_customer_month"] / 1000))
+                if api_left > 0 else 0.0,
+                f"wc_{m}_api_price0": roundup_whole((cost + fixed_charge) / (1 - stripe))}
+        n_ex = inp["wc_example_subs"]
+        each = lambda row: n_ex * sum(mix[k] * out[f"wc_{row(k)}"] for k in WC_PACKAGES)
+        pay, arrives = each(lambda k: f"{k}_price"), each(lambda k: f"{k}_arrives")
+        running = (each(lambda k: f"{k}_bank") + each(lambda k: f"{k}_rcat") + each(lambda k: f"{m}_{k}_users")
+                   + each(lambda k: f"{m}_{k}_free") + fixed)
+        profit = arrives - running
+        tax = max(0.0, profit) * inp["wc_cit_rate"]
+        left = profit - tax
+        send = (left * inp["airwallex_fx_margin_usd_bdt_pct"] + inp["wc_bd_transfers_month"]
+                * (inp["airwallex_bdt_local_payout_fee_sgd"] / usd_sgd + inp["wc_bd_bank_inward_fee_bdt"] / inp["usd_bdt"])) if left > 0 else 0.0
+        bd_tax = max(0.0, left - send) * inp["wc_bd_dividend_tax_pct"] if left > 0 else 0.0
+        out |= {f"wc_{m}_ex_pay": pay, f"wc_{m}_ex_arrives": arrives, f"wc_{m}_ex_running": running,
+                f"wc_{m}_ex_profit": profit, f"wc_{m}_ex_sg_tax": tax, f"wc_{m}_ex_left": left, f"wc_{m}_ex_send": send,
+                f"wc_{m}_ex_bd_tax": bd_tax, f"wc_{m}_ex_bd": left - send - bd_tax if left > 0 else 0.0}
+    return out
+
+
 # ------------------------------------------------------------------------------------------------ main
 
 def trace(inp: dict, case: str = "haiku") -> dict:
@@ -976,6 +1108,7 @@ def compute(inp: dict) -> dict:
     out = _case_outputs(tr) | waterfall(inp, tr["unit"], tr["pricing"]) | api(inp, tr["unit"])
     out |= scenarios(inp, tr["timeline"], tr["unit"], tr["storage"], tr["base"])
     out |= breakeven(inp, tr)
+    out |= worst_case(inp, tr)
     for case in ("mixed", "sonnet"):
         o = compute_case(inp, case)
         out |= {f"{case}_{k}": o[k] for k in PER_CASE}
