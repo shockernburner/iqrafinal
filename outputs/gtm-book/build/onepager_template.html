@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IQRA GTM Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Outfit:wght@400;600&display=swap">
+<style>
+/* VOICE    a calm briefing for a founder and partners
+   IDEA     how far the plan's installs are from paying for themselves
+   PICTURE  one gauge at the top, then one picture for each question
+   COLOUR   IQRA's forest green, gold and cream
+   TYPE     Fraunces for headings, Outfit for text and figures, as in the app */
+:root {
+  --bg: hsl(45 33% 96%); --card: hsl(45 60% 99%); --ink: hsl(153 57% 10%); --soft: hsl(153 20% 32%); --line: hsl(46 20% 82%);
+  --keep: #1c7a50; --out: #b07d18; --rest: #8a958c; --band: hsl(153 57% 15%); --band-ink: hsl(45 33% 96%); --band-soft: hsl(45 25% 82%); --gold: hsl(46 65% 56%);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: hsl(153 57% 7%); --card: hsl(153 45% 11%); --ink: hsl(45 33% 92%); --soft: hsl(45 18% 72%); --line: hsl(153 30% 22%);
+    --keep: #259060; --out: #c99027; --rest: #75857c; --band: hsl(153 52% 13%);
+  }
+}
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: hsl(153 57% 7%); --card: hsl(153 45% 11%); --ink: hsl(45 33% 92%); --soft: hsl(45 18% 72%); --line: hsl(153 30% 22%);
+    --keep: #259060; --out: #c99027; --rest: #75857c; --band: hsl(153 52% 13%);
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.5 Outfit, system-ui, sans-serif; overflow-x: clip; }
+header, section, footer { padding: clamp(32px, 4.5vw, 60px) max(16px, calc((100vw - 1120px) / 2)); }
+h1, h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(30px, 4.4vw, 46px); max-width: 20em; }
+h2 { font-size: clamp(25px, 3vw, 34px); max-width: 24em; }
+h3 { font-size: 20px; line-height: 1.25; font-weight: 600; margin: 0; }
+p { margin: 12px 0 0; max-width: 66ch; }
+svg { display: block; width: 100%; overflow: visible; }
+svg text { font: 400 14px Outfit, system-ui, sans-serif; fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+small, .soft { font-size: 15px; color: var(--soft); }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+section + section { border-top: 1px solid var(--line); }
+.keep { fill: var(--keep); } .out { fill: var(--out); } .rest { fill: var(--rest); } .track { fill: var(--line); }
+
+.dark { background: var(--band); color: var(--band-ink); }
+.dark .soft, .dark small { color: var(--band-soft); }
+header { padding-block: 20px clamp(28px, 3vw, 44px); }
+.brand { display: flex; align-items: center; gap: 12px; margin-bottom: clamp(16px, 2.4vw, 30px); }
+.brand img { width: 52px; height: 46px; padding: 4px 6px; border-radius: 10px; background: #fbf9f4; }
+.brand a { margin-left: auto; padding: 10px 0; white-space: nowrap; }
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px 28px; margin: clamp(18px, 2.6vw, 34px) 0 0; }
+.figures div { display: flex; flex-direction: column; }
+.figures dt { order: 2; font-size: 15px; line-height: 1.35; }
+.figures dd { margin: 0; font-size: clamp(32px, 4.4vw, 52px); font-weight: 600; line-height: 1.1; color: var(--gold); }
+.gauge { margin-top: clamp(18px, 2.4vw, 32px); }
+.gauge p { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 8px; max-width: none; font-size: 15px; }
+.gauge p span { white-space: nowrap; }
+.gauge .track { fill: hsl(153 30% 34%); } .gauge .keep { fill: var(--gold); }
+
+.cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.card .big { margin: 6px 0 0; font-size: 32px; font-weight: 600; line-height: 1.2; }
+.card p { font-size: 16px; } .big small { font-weight: 400; }
+caption { text-align: left; font-size: 15px; color: var(--soft); padding-bottom: 8px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th { font-weight: 400; text-align: left; color: var(--soft); font-size: 15px; vertical-align: bottom; }
+th, td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); }
+tr:last-child > * { border-bottom: 0; }
+tbody th { color: var(--ink); font-size: 16px; }
+.n { text-align: right; padding-right: 0; padding-left: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.card table { margin-top: 12px; font-size: 15px; } .card tbody th { font-size: 15px; white-space: nowrap; padding-right: 0; }
+
+.rows { margin-top: 24px; display: grid; gap: 14px; }
+.row { display: grid; grid-template-columns: 21rem minmax(0, 1fr) 5rem; gap: 4px 18px; align-items: center; }
+.row b { font-weight: 600; text-align: right; }
+.total { font-weight: 600; } .row small { display: block; line-height: 1.35; font-weight: 400; } .row br { display: none; }
+.two { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 24px 48px; align-items: center; margin-top: 20px; }
+.key { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 15px; margin: 18px 0 0; padding: 0; list-style: none; }
+.key svg { display: inline-block; width: 14px; height: 14px; margin-right: 7px; vertical-align: -1px; }
+.zero { stroke: var(--ink); stroke-width: 1; } .grid { stroke: var(--line); }
+.curve { fill: none; stroke: var(--rest); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .curve.plan { stroke: var(--keep); stroke-width: 3; }
+.mark { stroke: var(--bg); stroke-width: 2; } .hit { fill: transparent; }
+svg text.strong { font-weight: 600; } svg text.quiet { fill: var(--soft); }
+.narrow { display: none; }
+.waves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 40px; margin-top: 26px; }
+.waves p { margin: 2px 0 10px; }
+.time { margin: 24px 0 0; padding: 0; list-style: none; }
+.time li { display: grid; grid-template-columns: 15rem minmax(0, 1fr) minmax(0, 1.1fr); gap: 4px 28px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line); }
+.time li > div:first-child { display: grid; } .time .what { font-size: 16px; }
+.time .months { border: 0; padding: 0 0 2px; } .time .months svg text { fill: var(--soft); }
+.now ol { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 44px; }
+.now li > span { color: var(--gold); font-weight: 600; }
+footer { padding-block: 28px; } footer p { font-size: 15px; color: var(--soft); max-width: 90ch; margin: 0 0 6px; }
+
+@media (max-width: 1151px) { .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 960px) { .two, .waves, .now ol { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto; } .row svg { grid-row: 2; grid-column: 1 / -1; }
+  .time li { grid-template-columns: minmax(0, 1fr); } .time .months { display: none; }
+  .wide { display: none; } .narrow { display: block; }
+}
+@media (max-width: 560px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+<header id="top" class="dark">
+  <div class="brand"><!--@logo--><span>IQRA launch plan</span><a href="#now">What to do now</a></div>
+  <h1>IQRA is cheap to launch, but needs more installs to pay for itself</h1>
+  <dl class="figures">
+    <div><dt>cash needed, at the lowest point in {{peak_cash_when|text}}</dt><dd>{{peak_cash_base|usd0}}</dd></div>
+    <div><dt>loss over {{n_months|int}} months, at today's assumptions</dt><dd>{{loss_base|usd0}}</dd></div>
+    <div><dt>free installs a month for the whole {{n_months|int}}-month forecast to break even, once every country is open</dt><dd>{{what_breakeven_installs|int}}</dd></div>
+    <div><dt>a month for Plus in higher-income countries, from {{price_plus_m_low|usd}} elsewhere</dt><dd>{{price_plus_m_hi|usd}}</dd></div>
+  </dl>
+  <div class="gauge">
+    <p><span>Planned: {{in_organic_installs_month|int}} <span class="wide">free installs </span>a month</span><span>Needed<span class="wide"> for the whole forecast</span>: {{what_breakeven_installs|int}} a month</span></p>
+    <!--@gauge-->
+  </div>
+  <p class="soft">Profit depends on two guesses: how many people install IQRA, and how many of them subscribe.</p>
+</header>
+<main>
+<section id="subscribers">
+  <h2>{{be_subs_normal|int}} paying subscribers cover a month's costs, or {{be_subs_worst|int}} in the worst case</h2>
+  <p>The forecast reaches {{subs_m12|int}} in {{last_month_name|text}} and, at today's installs, levels off near {{be_subs_limit|int}}. These counts pay no one: each {{in_pay_step_usd_month|usd0}} a month of pay needs about {{be_pay_step|int}} more. Fixed costs, divided by what each subscriber leaves, give the number needed. On Sonnet, the costlier AI model, no number would be enough.</p>
+  <!--@subscribers-->
+  <p>In the last two cases, each yearly Premium subscriber in lower-income countries loses IQRA about {{premium_low_loss|usd}} a month.</p>
+  <p class="soft">One-off set-up costs and the ad test are left out. Apple's share rises to {{in_apple_fee_standard|pct}} when all your apps together earn more than {{in_apple_small_business_limit_usd|usd0}} a year. Google takes {{in_google_fee_subscription|pct}}, though in the US, Europe, the UK, Australia and Japan its page states that rate only up to a yearly sales limit. Counting {{in_apple_fee_standard|pct}} for both stores is cautious. Company tax is zero at this point, because it is on profit. Confirm with your Singapore accountant.</p>
+</section>
+<section id="prices">
+  <h2>What people pay</h2>
+  <div class="cards">
+    <div class="card"><h3>Free</h3><p class="big">No charge</p>
+      <p>{{in_free_lifetime_msgs|int}} messages, then {{in_free_daily_msgs|int}} free question a day.</p>
+      <p>Answers come in the user's own language, with their sources.</p></div>
+    <div class="card"><h3>Plus</h3><p class="big"><small>up to </small>{{price_plus_m_hi|usd}}<small> a month</small></p>
+      <p>Unlimited text questions, with a fair-use limit of {{in_fair_use_cap_per_day|int}} a day.</p><!--@plus--></div>
+    <div class="card"><h3>Premium</h3><p class="big"><small>up to </small>{{price_premium_m_hi|usd}}<small> a month</small></p>
+      <p>Plus, with voice chat and file uploads. Both still have to be built or finished.</p><!--@premium--></div>
+    <div class="card"><h3>IQRA API</h3><p class="big">{{api_price_per_1k|usd0}}<small> per 1,000 answers</small></p>
+      <p>For companies that want IQRA's answers in their own apps, from {{api_start_when|text}}.</p>
+      <p>This is extra: no other figure here counts it. First check that the sources may be resold.</p></div>
+  </div>
+  <p class="soft">Prices are in US dollars. Plus and Premium include VAT (sales tax).</p>
+</section>
+<section id="payment">
+  <h2>Where one payment goes</h2>
+  <p>One month of Plus in a higher-income country. IQRA keeps {{wf_profit|usd}} after tax, out of {{wf_gross|usd}}, to pay its fixed costs, which are about {{be_fixed_normal|usd0}} a month. The store's fee and company tax do not come off the full price.</p>
+  <p>Before company tax, this payment leaves {{wf_before_tax|usd}}. The average subscriber leaves only {{be_left_normal|usd}} before tax, because {{subs_low_share|pct0}} are in lower-income countries and {{in_annual_share_of_subs|pct}} of new ones choose the cheaper yearly plan. So {{be_subs_normal|int}} are needed, not fewer.</p>
+  <!--@payment-->
+  <p><b>Apple's {{in_apple_fee_small_business|pct}} needs its Small Business Program.</b> Ask Apple to add Vantward, because the standard rate is {{in_apple_fee_standard|pct}}.</p>
+  <p class="soft">The forecast owes no company tax, because it makes a loss. The bar shows the full rate, for a profitable year. These are estimates, so confirm with your Singapore accountant.</p>
+</section>
+<section id="breakeven">
+  <h2>More installs turn the loss into a profit</h2>
+  <p>Profit or loss over {{n_months|int}} months, for three shares of installs that subscribe in higher-income countries. If more people subscribe, fewer installs are needed.</p>
+  <!--@breakeven-->
+</section>
+<section id="countries">
+  <h2>{{n_countries|int}} countries, in three waves</h2>
+  <!--@waves-->
+  <p><b>Worth considering:</b> put the app on sale everywhere on the first day. The loss over {{n_months|int}} months falls from {{loss_base|usd0}} to {{all_open_loss|usd0}}.</p>
+</section>
+<section id="ai">
+  <h2>Haiku saves about {{sonnet_extra|usd0}} in the first year, compared with Sonnet</h2>
+  <p>Total cost of running IQRA in the first year after launch, for the same users. Haiku and Sonnet are the AI models that write the answers.</p>
+  <!--@ai-->
+  <p class="soft">Amazon's free credits are not certain, because another Vantward product has already had some. Ask first, and do not move until the answer is yes.</p>
+</section>
+<section id="timeline">
+  <h2>Launch for Ramadan {{ramadan_year|text}}, if the apps are ready</h2>
+  <p>If the Android and iOS versions are late, do not rush. Open the web chat to mosque groups in Ramadan, and launch the apps before Dhul Hijjah.</p>
+  <!--@timeline-->
+  <p class="soft">Moon sighting can move a date by a day.</p>
+</section>
+<section id="now" class="dark now">
+  <h2>What to do now</h2>
+  <ol>
+    <li><span>This week</span><h3>Have scholars check Haiku's answers</h3>
+      <p>The live app already asks for Haiku, and no scholar has reviewed its answers.</p></li>
+    <li><span>From the first full month</span><h3>Measure installs and subscribers first</h3>
+      <p>The plan expects {{installs_m1|int}} installs in {{launch_name|text}}, and {{conv_m1|pct}} of them to subscribe. Win them for free, through scholars, mosques and app-store search.</p></li>
+    <li><span>{{ad_test_when|text}}</span><h3>Run one {{in_ad_test_budget_usd|usd0}} ad test in {{ad_test_where|text}}</h3>
+      <p>Today, ads pay back in no country. If a new subscriber costs more than about {{ad_test_sub_limits|text}}, stop.</p></li>
+  </ol>
+</section>
+</main>
+<footer>
+  <p>Figures as of {{what_date|text}}, in US dollars. In Singapore dollars, the cash needed is {{peak_cash_base|sgd0}} and the loss is {{loss_base|sgd0}}. The forecast runs from {{first_month_name|text}} to {{last_month_name|text}}.</p>
+  <p>Vantward Solutions Pte Ltd, Singapore. The Word book has the reasons, and the workbook has every sum and source.</p>
+</footer>
+</body>
+</html>

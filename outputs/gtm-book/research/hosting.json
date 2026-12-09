@@ -1,0 +1,308 @@
+[
+ {
+  "key": "replit_core_monthly",
+  "value": 20,
+  "unit": "usd/month",
+  "source_url": "https://replit.com/pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Core monthly billing; includes $20 monthly credits toward usage."
+ },
+ {
+  "key": "replit_core_annual_monthly",
+  "value": 18,
+  "unit": "usd/month",
+  "source_url": "https://replit.com/pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Core billed annually, $18/month equivalent; includes $20 monthly credits."
+ },
+ {
+  "key": "replit_pro_monthly",
+  "value": 100,
+  "unit": "usd/month",
+  "source_url": "https://replit.com/pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pro $100/month ($90/month annual); includes $100 credits plus $100 toward most powerful models per pricing page."
+ },
+ {
+  "key": "replit_autoscale_base_fee",
+  "value": 2,
+  "unit": "usd/month",
+  "source_url": "https://docs.replit.com/billing/deployment-pricing",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "docs.replit.com/billing/deployment-pricing says $2/month; the Aug 2026 update page says $1/month 'unchanged'. Docs conflict; $2 used as conservative value (difference immaterial)."
+ },
+ {
+  "key": "replit_compute_unit_price_per_million",
+  "value": 0.6,
+  "unit": "usd/million compute units",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Effective 1 Aug 2026 (was $3.20). Rates: 18 units per CPU-second, 2 units per RAM-second per usage docs."
+ },
+ {
+  "key": "replit_request_price_per_million",
+  "value": 0.4,
+  "unit": "usd/million requests",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Effective 1 Aug 2026 (was $1.20)."
+ },
+ {
+  "key": "replit_reserved_vm_1vcpu_4gb_monthly",
+  "value": 35,
+  "unit": "usd/month",
+  "source_url": "https://docs.replit.com/billing/deployment-pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Dedicated 1 vCPU/4 GiB. Cross-check: $0.0486/hr x 730 = $35.5 (Aug 2026 update page)."
+ },
+ {
+  "key": "replit_reserved_vm_2vcpu_8gb_monthly",
+  "value": 50,
+  "unit": "usd/month",
+  "source_url": "https://docs.replit.com/billing/deployment-pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Dedicated 2 vCPU/8 GiB. Cross-check: $0.0694/hr x 730 = $50.7."
+ },
+ {
+  "key": "replit_pg_compute_per_hour",
+  "value": 0.16,
+  "unit": "usd/compute hour",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Counts active hours incl. 5 idle minutes after last request."
+ },
+ {
+  "key": "replit_pg_storage_per_gib_month",
+  "value": 0.35,
+  "unit": "usd/GiB-month",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Effective 1 Aug 2026 (was $1.50). Measured as monthly maximum; 100 GiB cap per production DB."
+ },
+ {
+  "key": "replit_object_storage_per_gib_month",
+  "value": 0.015,
+  "unit": "usd/GiB-month",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "App Storage data storage, from 1 Aug 2026 (was $0.03); plus operations $0.0004/1k basic, $0.005/1k advanced."
+ },
+ {
+  "key": "replit_egress_per_gib",
+  "value": 0.05,
+  "unit": "usd/GiB",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Outbound transfer for Deployments from 1 Aug 2026 (was $0.10); 100 GiB allowance on Core per usage docs."
+ },
+ {
+  "key": "replit_storage_line_covers",
+  "value": "Database storage: docs define 'Data storage' as total volume stored across all databases in the account. Object storage (App Storage) is billed as a separate category on the pricing-update page; docs do not say explicitly how the Usage page labels it.",
+  "unit": "text",
+  "source_url": "https://docs.replit.com/billing/about-usage-based-billing",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: the Usage-page Storage line most likely reflects database storage ($0.35/GiB) but could include App Storage; verify in Usage page breakdown."
+ },
+ {
+  "key": "implied_storage_gib",
+  "value": 80,
+  "unit": "GiB",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: $84.11/3 = $28.04/month; / $0.35 per GiB-month DB storage = ~80 GiB (if all object storage at $0.015 it would be ~1,869 GiB, implausible). 80 GiB is below 100 GiB cap but far above docs' 5.5 GB estimate; may include dev DB, bloat/indexes, or billed max not average."
+ },
+ {
+  "key": "aws_region",
+  "value": "ap-southeast-1",
+  "unit": "text",
+  "source_url": "https://aws.amazon.com/pricing/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Singapore, as instructed."
+ },
+ {
+  "key": "aws_apprunner_vcpu_hour",
+  "value": 0.081,
+  "unit": "usd/vCPU-hour",
+  "source_url": "https://aws.amazon.com/apprunner/pricing/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: App Runner page lists no Singapore rate (US $0.064, Tokyo $0.081 vCPU-hour); Tokyo rate used as nearest Asia proxy. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_apprunner_gb_hour",
+  "value": 0.009,
+  "unit": "usd/GB-hour",
+  "source_url": "https://aws.amazon.com/apprunner/pricing/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Tokyo rate $0.009 used as proxy (US $0.007); Singapore not listed. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_fargate_vcpu_hour",
+  "value": 0.05056,
+  "unit": "usd/vCPU-hour",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "AWS Price List API, ap-southeast-1 Linux/x86 on-demand. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_fargate_gb_hour",
+  "value": 0.00553,
+  "unit": "usd/GB-hour",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonECS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "AWS Price List API, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_rds_pg_db_t4g_medium_hour",
+  "value": 0.102,
+  "unit": "usd/hour",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "RDS PostgreSQL Single-AZ on-demand, ap-southeast-1 (~$74.5/month). List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_rds_gp3_per_gb_month",
+  "value": 0.138,
+  "unit": "usd/GB-month",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "RDS PostgreSQL Single-AZ gp3 provisioned storage, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_aurora_serverless_acu_hour",
+  "value": 0.2,
+  "unit": "usd/ACU-hour",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Aurora PostgreSQL Serverless v2, Standard config, ap-southeast-1 (I/O-Optimized is $0.26). List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_aurora_storage_per_gb_month",
+  "value": 0.11,
+  "unit": "usd/GB-month",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Aurora PostgreSQL Standard storage; plus $0.22 per million I/O requests. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_s3_standard_per_gb_month",
+  "value": 0.025,
+  "unit": "usd/GB-month",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "First 50 TB, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_s3_glacier_ir_per_gb_month",
+  "value": 0.005,
+  "unit": "usd/GB-month",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonS3/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Glacier Instant Retrieval, ap-southeast-1. List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_egress_per_gb",
+  "value": 0.12,
+  "unit": "usd/GB",
+  "source_url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AWSDataTransfer/current/ap-southeast-1/index.json",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "First 10 TB/month to internet from ap-southeast-1. 100 GB/month aggregate free (AWS data transfer free allowance, per aws.amazon.com/ec2/pricing). List price not re-checked on 2026-12-04: the price files are too large to read."
+ },
+ {
+  "key": "aws_activate_founders_credit_usd",
+  "value": 5000,
+  "unit": "usd",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Founders (self-funded): start at $1,000, select participants up to $5,000."
+ },
+ {
+  "key": "aws_activate_self_funded_start_usd",
+  "value": 1000,
+  "unit": "usd",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Founders (self-funded): start at $1,000, select participants up to $5,000."
+ },
+ {
+  "key": "aws_activate_portfolio_credit_max_usd",
+  "value": 200000,
+  "unit": "usd",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Portfolio (VC/accelerator-backed via Activate Provider Org ID): up to $200,000."
+ },
+ {
+  "key": "aws_activate_eligibility",
+  "value": "Pre-Series B; founded within last 10 years; AWS account on Paid Tier Plan; must be new to Activate Credits or request more than previously received. FAQ lists questions on reapplying with same Org ID and a second startup but answers not retrievable; AWS may accept or reject in sole discretion; government entities ineligible; credits not transferable to end customers.",
+  "unit": "text",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Company incorporated Feb 2026 so age is fine. Whether a company already receiving credits for another product can get them again: page says only if requesting more than before (FAQ answer not visible) - treat as uncertain."
+ },
+ {
+  "key": "aws_activate_credit_validity_months",
+  "value": 12,
+  "unit": "months",
+  "source_url": "https://aws.amazon.com/awscredits/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no official page states Activate validity (expiry shown on credit code); 12 months is the commonly cited Founders term, Portfolio often up to 24. Verify in console."
+ },
+ {
+  "key": "aws_bedrock_credit_eligible",
+  "value": true,
+  "unit": "boolean",
+  "source_url": "https://aws.amazon.com/activate/terms/",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Activate terms: credits can offset AWS Marketplace fees for third-party foundation models on Bedrock ('Bedrock 3P Model Spend'); Marketplace otherwise ineligible per awscredits terms. Confirm Claude specifically in your credit terms."
+ },
+ {
+  "key": "resend_pro_monthly",
+  "value": 20,
+  "unit": "usd/month",
+  "source_url": "https://resend.com/pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Pro: 50,000 emails/month; $35/month tier gives 100,000."
+ },
+ {
+  "key": "resend_free_emails_month",
+  "value": 3000,
+  "unit": "emails/month",
+  "source_url": "https://resend.com/pricing",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Free plan, daily limit 100 emails."
+ }
+]

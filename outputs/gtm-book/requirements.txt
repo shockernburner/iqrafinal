@@ -1,0 +1,5 @@
+openpyxl
+formulas
+python-docx
+matplotlib
+pytest

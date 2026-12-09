@@ -1,0 +1,1424 @@
+[
+ {
+  "key": "free_lifetime_msgs",
+  "value": 5,
+  "unit": "messages",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact: current product rule"
+ },
+ {
+  "key": "free_daily_msgs",
+  "value": 1,
+  "unit": "messages per day",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact: current product rule"
+ },
+ {
+  "key": "fair_use_cap_per_day",
+  "value": 100,
+  "unit": "messages per day",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: fair-use cap on Plus/Premium text, set in the product brief"
+ },
+ {
+  "key": "target_margin",
+  "value": 0.3,
+  "unit": "fraction of net price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: product brief: prices must leave a 30% margin over cost"
+ },
+ {
+  "key": "annual_months_charged",
+  "value": 7,
+  "unit": "months",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: 7 months for 12, so yearly Plus matches what similar apps charge; Hallow $69.99"
+ },
+ {
+  "key": "q_per_day_free_active",
+  "value": 0.4,
+  "unit": "answers per active free user per day",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: estimated from the 496 answers by 58 users over 90 days, rounded up for launch engagement"
+ },
+ {
+  "key": "q_per_day_plus",
+  "value": 3,
+  "unit": "answers per user per day",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess for a paying text user; check against first paid cohort"
+ },
+ {
+  "key": "q_per_day_premium",
+  "value": 4,
+  "unit": "answers per user per day",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess for a paying voice/attachment user; check against first paid cohort"
+ },
+ {
+  "key": "voice_min_per_month_premium",
+  "value": 60,
+  "unit": "minutes per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess for typical Premium voice use"
+ },
+ {
+  "key": "attachments_per_month_premium",
+  "value": 20,
+  "unit": "attachments per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess for typical Premium attachment use"
+ },
+ {
+  "key": "attachment_extra_input_tokens",
+  "value": 3000,
+  "unit": "tokens per attachment",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: about one PDF page or image (research pdf_input_tokens_per_page)"
+ },
+ {
+  "key": "cost_per_answer_measured",
+  "value": 0.0245,
+  "unit": "USD per answer",
+  "source_url": "founder: Replit Usage page Sep 5–Dec 3 2026 / founder: IQRA admin dashboard 3 Dec 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact: base case, measured"
+ },
+ {
+  "key": "non_english_share",
+  "value": 0.3,
+  "unit": "fraction of answers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess; non-English text uses more tokens"
+ },
+ {
+  "key": "keyword_call_cost",
+  "value": 0.0005,
+  "unit": "USD per call",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small Haiku call to extract search keywords; sized from Haiku 5.5 prices"
+ },
+ {
+  "key": "team_premium_accounts",
+  "value": 20,
+  "unit": "accounts",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: partners, scholars and educators get free Premium; count is a planning figure"
+ },
+ {
+  "key": "hire_threshold_subs",
+  "value": 2000,
+  "unit": "paying subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hire a Bangladesh BD lead only once revenue can carry the salary"
+ },
+ {
+  "key": "bd_hire_salary_usd_month",
+  "value": 600,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: typical Dhaka salary for a business development hire; confirm when hiring"
+ },
+ {
+  "key": "web_share_of_subs",
+  "value": 0.15,
+  "unit": "fraction of subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: guess: share who buy on the web (Stripe) instead of the stores"
+ },
+ {
+  "key": "annual_share_of_subs",
+  "value": 0.35,
+  "unit": "fraction of subscribers",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: close to RevenueCat annual-plan share benchmark of 0.34"
+ },
+ {
+  "key": "free_to_paid_conv",
+  "value": 0.021,
+  "unit": "share of installs",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "sourced: research key conv_freemium, the median for apps with a free tier (35 days after install). 3.5% and 5% are shown as what-ifs; 5% is above the top quarter of such apps (4.5%)"
+ },
+ {
+  "key": "monthly_churn",
+  "value": 0.12,
+  "unit": "fraction per month",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: RevenueCat benchmark is 0.19 for monthly-only plans; 35% of IQRA subscribers are annual, which churn far slower, so blended 0.12"
+ },
+ {
+  "key": "refund_rate",
+  "value": 0.035,
+  "unit": "fraction of revenue",
+  "source_url": "https://www.revenuecat.com/state-of-subscription-apps-2026/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: equals research refund_rate_benchmark (RevenueCat midpoint of category medians)"
+ },
+ {
+  "key": "payback_months_target",
+  "value": 6,
+  "unit": "months",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spend on ads only while a paying subscriber pays back within 6 months"
+ },
+ {
+  "key": "api_start_month",
+  "value": 6,
+  "unit": "model month number",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: IQRA API starts billing at M6, shown as upside"
+ },
+ {
+  "key": "haiku_share_mixed",
+  "value": 0.7,
+  "unit": "fraction of answers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of answers a cheaper Haiku model can handle in the mixed-model case"
+ },
+ {
+  "key": "replit_90d_ai",
+  "value": 11.82,
+  "unit": "USD",
+  "source_url": "founder: Replit Usage page Sep 5–Dec 3 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "replit_90d_hosting",
+  "value": 3.92,
+  "unit": "USD",
+  "source_url": "founder: Replit Usage page Sep 5–Dec 3 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "replit_90d_traffic",
+  "value": 0.62,
+  "unit": "USD",
+  "source_url": "founder: Replit Usage page Sep 5–Dec 3 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "replit_90d_storage",
+  "value": 84.11,
+  "unit": "USD",
+  "source_url": "founder: Replit Usage page Sep 5–Dec 3 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "replit_90d_answers",
+  "value": 496,
+  "unit": "answers",
+  "source_url": "founder: IQRA admin dashboard 3 Dec 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "current_users",
+  "value": 58,
+  "unit": "users",
+  "source_url": "founder: IQRA admin dashboard 3 Dec 2026",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "storage_gib_now",
+  "value": 80,
+  "unit": "GiB",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: equals research implied_storage_gib ($84.11 / 3 months / $0.35 per GiB-month)"
+ },
+ {
+  "key": "storage_growth_gb_month_initial",
+  "value": 5,
+  "unit": "GiB per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: indexing is 100,747 of 106,490 files, so the database grows ~5.7% once more, used for M-1 to M1"
+ },
+ {
+  "key": "storage_growth_gb_month_steady",
+  "value": 0.5,
+  "unit": "GiB per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: new uploads only after indexing is done"
+ },
+ {
+  "key": "incorporation",
+  "value": "2026-02",
+  "unit": "year-month",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "gst_registered",
+  "value": false,
+  "unit": "boolean",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "aws_credits_usd_scenario",
+  "value": 5000,
+  "unit": "USD",
+  "source_url": "https://aws.amazon.com/startups/credits",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: equals research aws_activate_founders_credit_usd, the top Founders tier; shown with and without"
+ },
+ {
+  "key": "launch_month",
+  "value": "2027-02",
+  "unit": "year-month",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "fye",
+  "value": "12-31",
+  "unit": "month-day",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: assumed financial year end, since the first-year filing date is not yet fixed"
+ },
+ {
+  "key": "organic_installs_month",
+  "value": 1500,
+  "unit": "installs per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: store search plus scholars' networks plus the existing 58 users"
+ },
+ {
+  "key": "legal_setup_usd",
+  "value": 1500,
+  "unit": "USD one-off",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: updated Terms and Privacy Policy for subscriptions"
+ },
+ {
+  "key": "scholar_review_usd_month",
+  "value": 0,
+  "unit": "USD per month",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "founder_salary_usd_month",
+  "value": 0,
+  "unit": "USD per month",
+  "source_url": "founder: stated by founder",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "founder fact"
+ },
+ {
+  "key": "acra_annual_return_fee_sgd",
+  "value": 60,
+  "unit": "SGD per year",
+  "source_url": "https://www.acra.gov.sg/manage/companies/service-transaction-fees/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: midpoint of range in singapore_tax annual_filing_costs_sgd"
+ },
+ {
+  "key": "corp_secretary_sgd_year",
+  "value": 550,
+  "unit": "SGD per year",
+  "source_url": "https://www.acra.gov.sg/manage/companies/service-transaction-fees/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: midpoint of range in singapore_tax annual_filing_costs_sgd"
+ },
+ {
+  "key": "accounting_tax_filing_sgd_year",
+  "value": 2250,
+  "unit": "SGD per year",
+  "source_url": "https://www.acra.gov.sg/manage/companies/service-transaction-fees/",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: midpoint of range in singapore_tax annual_filing_costs_sgd"
+ },
+ {
+  "key": "band_sa",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_ae",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_gb",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_us",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_de",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_fr",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_ca",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_sg",
+  "value": "hi",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_my",
+  "value": "mid",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_tr",
+  "value": "mid",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_id",
+  "value": "low",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_pk",
+  "value": "low",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_bd",
+  "value": "low",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_eg",
+  "value": "low",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "band_ng",
+  "value": "low",
+  "unit": "price band",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country price band by purchasing power: hi, mid or low"
+ },
+ {
+  "key": "w_muslim_pop",
+  "value": 0.4,
+  "unit": "weight",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country-score weight, weights sum to 1"
+ },
+ {
+  "key": "w_smartphone",
+  "value": 0.2,
+  "unit": "weight",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country-score weight, weights sum to 1"
+ },
+ {
+  "key": "w_ppp",
+  "value": 0.25,
+  "unit": "weight",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country-score weight, weights sum to 1"
+ },
+ {
+  "key": "w_inv_cpi",
+  "value": 0.15,
+  "unit": "weight",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: country-score weight, weights sum to 1"
+ },
+ {
+  "key": "days_per_month",
+  "value": 30.4,
+  "unit": "days per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: average days in a month (365/12, rounded) used to turn daily usage into monthly"
+ },
+ {
+  "key": "tokens_in_per_answer",
+  "value": 7400,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_out_per_answer",
+  "value": 800,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_cached_per_answer",
+  "value": 1500,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x)"
+ },
+ {
+  "key": "tokens_thinking_per_answer",
+  "value": 150,
+  "unit": "tokens per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: token profile per answer from outputs/IQRA_AppStore_Launch_Budget_3mo.xlsx Inputs tab (Sonnet 4.6 tokenizer; the model multiplies by tokenizer_factor_5x); thinking tokens at low effort are already 5.x tokens, not multiplied"
+ },
+ {
+  "key": "premium_share_of_subs",
+  "value": 0.25,
+  "unit": "fraction of subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one in four payers picks Premium for voice and attachments; check against first paid cohort"
+ },
+ {
+  "key": "annual_renewal_rate",
+  "value": 0.6,
+  "unit": "fraction of annual subscribers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of annual subscribers who renew after 12 months; no renewals fall inside the 14-month window at a Feb 2027 launch"
+ },
+ {
+  "key": "free_user_monthly_retention",
+  "value": 0.4,
+  "unit": "fraction per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of non-paying installs still active the next month (free tier is 1 question a day)"
+ },
+ {
+  "key": "emails_per_mau_month",
+  "value": 2,
+  "unit": "emails per MAU per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: sign-up/login and receipt emails sent through Resend per monthly active user"
+ },
+ {
+  "key": "hosting_active_seconds_per_answer",
+  "value": 20,
+  "unit": "instance-seconds per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance is billed while an answer streams (~20 s); conservative because concurrent answers share an instance"
+ },
+ {
+  "key": "hosting_instance_vcpu",
+  "value": 1,
+  "unit": "vCPU",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance size used to price compute per answer"
+ },
+ {
+  "key": "hosting_instance_ram_gib",
+  "value": 2,
+  "unit": "GiB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Autoscale instance memory used to price compute per answer"
+ },
+ {
+  "key": "replit_cu_per_vcpu_second",
+  "value": 18,
+  "unit": "compute units per vCPU-second",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: rate from Replit usage docs quoted in the replit_compute_unit_price_per_million research note"
+ },
+ {
+  "key": "replit_cu_per_gib_second",
+  "value": 2,
+  "unit": "compute units per GiB-second",
+  "source_url": "https://docs.replit.com/billing/aug-cloud-billing-updates",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: rate from Replit usage docs quoted in the replit_compute_unit_price_per_million research note"
+ },
+ {
+  "key": "requests_per_answer",
+  "value": 20,
+  "unit": "HTTP requests per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: page, API and streaming requests behind one answer"
+ },
+ {
+  "key": "data_per_answer_mb",
+  "value": 0.5,
+  "unit": "MB transferred out per answer",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: answer text, citations and page assets sent to the user per answer"
+ },
+ {
+  "key": "attachment_size_mb",
+  "value": 2,
+  "unit": "MB per attachment",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: average uploaded file size kept in object storage"
+ },
+ {
+  "key": "attachment_retention_months",
+  "value": 12,
+  "unit": "months",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: attachments kept for a year; a month's uploads are costed for the whole year up front"
+ },
+ {
+  "key": "wave_size",
+  "value": 5,
+  "unit": "countries per wave",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: 15 candidate countries launched in three waves of five, by country score"
+ },
+ {
+  "key": "wave2_start_month",
+  "value": 4,
+  "unit": "model month number",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: second wave goes live three months after launch"
+ },
+ {
+  "key": "wave3_start_month",
+  "value": 7,
+  "unit": "model month number",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: third wave goes live six months after launch"
+ },
+ {
+  "key": "api_customers_by_m12",
+  "value": 3,
+  "unit": "API customers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: conservative B2B pipeline, ramping linearly from api_start_month"
+ },
+ {
+  "key": "api_answers_per_customer_month",
+  "value": 20000,
+  "unit": "answers per customer per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small developer/organisation usage per API customer"
+ },
+ {
+  "key": "aws_fargate_tasks",
+  "value": 1,
+  "unit": "tasks",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one always-on Fargate task serves M12 volume (cheapest; no standby)"
+ },
+ {
+  "key": "aws_task_vcpu",
+  "value": 1,
+  "unit": "vCPU per task",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Fargate task size matching the Replit instance"
+ },
+ {
+  "key": "aws_task_mem_gb",
+  "value": 2,
+  "unit": "GB per task",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Fargate task size matching the Replit instance"
+ },
+ {
+  "key": "aws_hours_month",
+  "value": 730,
+  "unit": "hours per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: always-on hours in an average month (8,760/12)"
+ },
+ {
+  "key": "aws_s3_gb",
+  "value": 5,
+  "unit": "GB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: attachments, backups and static files kept in S3 Standard"
+ },
+ {
+  "key": "price_covers_free_users",
+  "value": true,
+  "unit": "flag",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: each price also carries the cost of the free users a paying subscriber brings along; the design forbids prices that look profitable only because free-user costs were left out"
+ },
+ {
+  "key": "price_mult_hi",
+  "value": 1.4,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "price_mult_mid",
+  "value": 1.2,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "price_mult_low",
+  "value": 1.0,
+  "unit": "multiple of cost-based price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: design says prices are worked back from cost, then adjusted by market income; US Islamic/faith apps charge $10-13 a month (see competitor_prices)"
+ },
+ {
+  "key": "conv_mult_hi",
+  "value": 1.0,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "conv_mult_mid",
+  "value": 0.8,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "conv_mult_low",
+  "value": 0.5,
+  "unit": "multiple of free_to_paid_conv",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: paid conversion is lower in lower-income markets; no country-level benchmark found"
+ },
+ {
+  "key": "price_ceiling_plus_hi",
+  "value": 9.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_plus_mid",
+  "value": 5.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_plus_low",
+  "value": 2.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_hi",
+  "value": 14.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_mid",
+  "value": 8.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "price_ceiling_premium_low",
+  "value": 4.99,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: hi anchored on US Islamic/faith app prices in competitor_prices ($7-13/mo); mid and low scaled down by purchasing power; no country-level price data found"
+ },
+ {
+  "key": "organic_weight_hi",
+  "value": 0.3,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "organic_weight_mid",
+  "value": 0.1,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "organic_weight_low",
+  "value": 0.6,
+  "unit": "share of organic installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: share of organic installs a band brings once it has a live country; not re-scaled when other bands are not launched"
+ },
+ {
+  "key": "price_at_market",
+  "value": true,
+  "unit": "flag",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: list prices sit at the market ceiling so subscriptions also pay fixed costs; if false, prices follow cost plus the band multiple. Conversion is held fixed either way"
+ },
+ {
+  "key": "db_active_hours_month",
+  "value": 730,
+  "unit": "hours per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: conservative: the database stays awake all month under steady traffic after launch"
+ },
+ {
+  "key": "monthly_plan_churn",
+  "value": 0.19,
+  "unit": "fraction per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: research benchmark for monthly plans (monthly_churn_benchmark); used for monthly-plan subscribers only. The blended monthly_churn stays for the free-user load and the payback rule"
+ },
+ {
+  "key": "replit_credits_available_to_iqra",
+  "value": 0,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: the founder's Replit account already uses about $91 a month across all projects, more than the plan's included credits, so none are counted as free for IQRA"
+ },
+ {
+  "key": "apple_dev_usd_year",
+  "value": 99,
+  "unit": "USD per year",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Apple developer fee, charged in Dec 2026 and again in Dec 2027; kept in the first month as conservative although the accounts may already be paid"
+ },
+ {
+  "key": "google_play_usd_once",
+  "value": 25,
+  "unit": "USD one-off",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Google Play registration fee; kept as conservative although the account may already be paid"
+ },
+ {
+  "key": "free_share_store_search",
+  "value": 0.35,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_scholars",
+  "value": 0.3,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_short_video",
+  "value": 0.2,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "free_share_referrals",
+  "value": 0.15,
+  "unit": "share of free installs",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: target mix for installs that cost nothing; replace with the real mix after the first month"
+ },
+ {
+  "key": "api_pkg_starter_answers",
+  "value": 5000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: one small app or school"
+ },
+ {
+  "key": "api_pkg_growth_answers",
+  "value": 20000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: matches the model's typical API customer"
+ },
+ {
+  "key": "api_pkg_scale_answers",
+  "value": 100000,
+  "unit": "answers per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: a large prayer or finance app"
+ },
+ {
+  "key": "api_pkg_starter_rate",
+  "value": 30,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_growth_rate",
+  "value": 60,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_scale_rate",
+  "value": 300,
+  "unit": "requests per minute",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: protects the app from one customer using all capacity"
+ },
+ {
+  "key": "api_pkg_starter_mult",
+  "value": 1.3,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small customers pay more per answer; 1.0 is the API list price"
+ },
+ {
+  "key": "api_pkg_growth_mult",
+  "value": 1.15,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small customers pay more per answer; 1.0 is the API list price"
+ },
+ {
+  "key": "api_pkg_scale_mult",
+  "value": 1.0,
+  "unit": "multiple of API base price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: volume price; 1.0 is the API list price"
+ },
+ {
+  "key": "api_overage_mult",
+  "value": 1.2,
+  "unit": "multiple of package price",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: answers above the allowance cost more, so customers choose the right package"
+ },
+ {
+  "key": "storage_cut_unused_share",
+  "value": 0.2,
+  "unit": "share of database",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: not measured yet; check table and index sizes in the Replit database first"
+ },
+ {
+  "key": "storage_cold_share",
+  "value": 0.4,
+  "unit": "share of database",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: not measured yet; share of knowledge text that is rarely read"
+ },
+ {
+  "key": "storage_expected_gib",
+  "value": 5.5,
+  "unit": "GiB",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: IQRA's own estimate for about 64 GB of source files (docs/knowledge-upload-60gb-plan.md); Replit's bill implies far more, so find out what fills the rest"
+ },
+ {
+  "key": "replit_db_limit_gib",
+  "value": 100,
+  "unit": "GiB",
+  "source_url": "https://docs.replit.com/billing/about-usage-based-billing",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: Replit limit per production database on paid plans, as noted in docs/knowledge-upload-60gb-plan.md"
+ },
+ {
+  "key": "api_list_price_per_1k",
+  "value": 20,
+  "unit": "USD per 1,000 answers",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: no market benchmark researched; test with the first customers"
+ },
+ {
+  "key": "ad_test_budget_usd",
+  "value": 500,
+  "unit": "USD one-off",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: small paid test in month 3 to learn the real install cost; no installs are credited"
+ },
+ {
+  "key": "push_ad_budget_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: ads bought from month 4 in the country closest to paying back, even if it does not; shows what forcing growth costs"
+ },
+ {
+  "key": "ad_test_max_ratio",
+  "value": 2,
+  "unit": "multiple of the limit",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: install-cost estimates could be off by half, so a country up to this many times over its limit may still pay back and is worth a test"
+ },
+ {
+  "key": "ad_budget_wave1_usd_month",
+  "value": 3000,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_budget_wave2_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_budget_wave3_usd_month",
+  "value": 1500,
+  "unit": "USD per month",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: spent only in the countries of this wave where an ad pays back in time"
+ },
+ {
+  "key": "ad_share_meta_w1",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w1",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w1",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w1",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w1",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_meta_w2",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w2",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w2",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w2",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w2",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_meta_w3",
+  "value": 0.35,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_google_app_w3",
+  "value": 0.25,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_tiktok_w3",
+  "value": 0.2,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_youtube_w3",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "ad_share_apple_search_w3",
+  "value": 0.1,
+  "unit": "share of ad spend",
+  "source_url": "",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: starting split for this launch wave; replace it after the first ad test"
+ },
+ {
+  "key": "worst_usage_multiplier",
+  "value": 2,
+  "unit": "times the planned use",
+  "source_url": "",
+  "checked": "2026-12-04",
+  "confidence": "low",
+  "note": "assumption: the worst case asks what happens if subscribers use IQRA this many times as much as planned"
+ },
+ {
+  "key": "apple_small_business_limit_usd",
+  "value": 1000000,
+  "unit": "USD per year, all apps together",
+  "source_url": "https://developer.apple.com/app-store/small-business-program/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "sourced: proceeds in a calendar year across all linked developer accounts; above it Apple's standard commission applies"
+ },
+ {
+  "key": "pay_step_usd_month",
+  "value": 1000,
+  "unit": "USD a month",
+  "source_url": "",
+  "checked": "2026-12-08",
+  "confidence": "high",
+  "note": "assumption: a round step of monthly pay, to show how many more subscribers paying people needs"
+ }
+]

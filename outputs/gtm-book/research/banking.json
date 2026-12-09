@@ -1,0 +1,146 @@
+[
+ {
+  "key": "usd_sgd",
+  "value": 1.2942,
+  "unit": "SGD per USD",
+  "source_url": "https://open.er-api.com/v6/latest/USD",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Market reference dated 2026-12-03 00:02 UTC (open.er-api.com). MAS page (eservices.mas.gov.sg/statistics/msb/ExchangeRates.aspx) could not be read programmatically, so not a MAS figure; assumption: MAS daily rate is within ~0.2% of this."
+ },
+ {
+  "key": "usd_bdt",
+  "value": 123.98,
+  "unit": "BDT per USD",
+  "source_url": "https://www.bb.org.bd/econdata/exchange_rate/exchange_rate_28_10_2026.pdf",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "Bangladesh Bank weighted-average rate for 2026-10-28 (latest BB file found; later PDFs not readable). Market reference on 2026-12-03 is 125.23 (open.er-api.com), so BDT has weakened ~1%; use 125.2 for a current-day view."
+ },
+ {
+  "key": "apple_payout_currency_note",
+  "value": "Apple pays in the bank account currency. Apple's bank converts proceeds into that currency, typically at the spot rate on payment date (no more than 3 business days earlier). Minimum payment threshold: Singapore bank + SGD account = USD 0.02 (effectively none); Singapore + USD account is not listed so the default USD 40 applies. Balances below threshold carry over. Use an SGD account to avoid the USD 40 floor.",
+  "unit": "text",
+  "source_url": "https://developer.apple.com/help/app-store-connect/reference/minimum-payment-threshold/",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Also see https://developer.apple.com/help/app-store-connect/getting-paid/overview-of-receiving-payments/ and /reference/banking-information/. Apple's conversion margin is not published; assumption: Apple FX is at spot per its docs, with any bank-side margin on top only if the account is not SGD."
+ },
+ {
+  "key": "google_payout_currency_note",
+  "value": "Google pays orders around the 15th of the following month (not on weekends/bank holidays; EFT transfers take 2-3 business days to arrive, wire payouts 5-7). Minimum earned balance at payout: USD 1 for local-currency payouts, USD 100 for USD wire payouts. The page does not say how conversion works for Singapore; Google pays in the local currency where supported, otherwise USD by wire, so confirm the payout currency in Play Console payments profile.",
+  "unit": "text",
+  "source_url": "https://support.google.com/googleplay/android-developer/answer/137997",
+  "checked": "2026-12-04",
+  "confidence": "medium",
+  "note": "Thresholds from the Play Console help page. Singapore local-currency (SGD) payout availability not confirmed on the page; assumption: SGD payout is supported for SG merchants."
+ },
+ {
+  "key": "sg_bank_inward_tt_fee_sgd",
+  "value": 10,
+  "unit": "SGD per transaction",
+  "source_url": "https://dbs.com.sg/corporate/forms-and-guides/deposit-account-and-transaction-fees",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "DBS handling fee per inward telegraphic transfer; agent/overseas bank fees not included. A DBS pricing guide mentions inward TT fee waivers for some packages (unconfirmed which)."
+ },
+ {
+  "key": "sg_bank_fx_spread_pct",
+  "value": 0.01,
+  "unit": "fraction",
+  "source_url": "https://dbs.com.sg/corporate/forms-and-guides/deposit-account-and-transaction-fees",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: DBS does not publish a corporate FX margin in its tariff; 0.5%-1.5% is typical for SG bank USD/SGD retail/SME board rates, 1% used as midpoint. Avoided if Apple/Google pay in SGD or Stripe pays out in SGD (Stripe itself converts)."
+ },
+ {
+  "key": "sg_bank_business_account_monthly_fee_sgd",
+  "value": 40,
+  "unit": "SGD per month",
+  "source_url": "https://dbs.com.sg/corporate/forms-and-guides/deposit-account-and-transaction-fees",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "DBS Corporate/Business Multi-Currency Account service charge S$40/month (plus S$40 annual account fee), waived if average daily balance >= S$10,000 equivalent."
+ },
+ {
+  "key": "sg_to_bd_swift_fee_sgd",
+  "value": 30,
+  "unit": "SGD per transfer",
+  "source_url": "https://dbs.com.sg/corporate/forms-and-guides/deposit-account-and-transaction-fees",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "DBS outward TT: commission 1/8% (min S$10, max S$120) + cable charge S$20 via IDEAL (S$35 at branch). For a typical salary under S$8,000 the commission hits the S$10 minimum, so S$30 per transfer."
+ },
+ {
+  "key": "sg_to_bd_swift_agent_fee_usd",
+  "value": 20,
+  "unit": "USD per transfer",
+  "source_url": "https://www.dbs.com.sg/documents/276102/282855/pricing-guide.pdf",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: DBS says agent bank fees are added on top but publishes no figure; USD 15-30 per intermediary/receiving-bank deduction is the commonly cited range."
+ },
+ {
+  "key": "wise_sg_to_bd_fee_pct",
+  "value": 0.008,
+  "unit": "fraction",
+  "source_url": "https://wise.com/help/articles/2932161/guide-to-bdt-transfers",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "Wise Business does NOT support BDT transfers (help page: 'You can't send business transfers to BDT'); only personal accounts can. assumption: 0.8% is a third-party-reported personal-account figure; no official Wise fee found for SGD-BDT. Do not model Wise Business as an available route."
+ },
+ {
+  "key": "wise_sg_to_bd_fixed_sgd",
+  "value": 1.6,
+  "unit": "SGD per transfer",
+  "source_url": "https://wise.com/help/articles/2932161/guide-to-bdt-transfers",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "assumption: third-party reported ~USD 1.17 fixed (about SGD 1.5-1.6) for personal accounts. Same caveat: not available to Wise Business."
+ },
+ {
+  "key": "wise_business_supports_bdt_payout",
+  "value": false,
+  "unit": "boolean",
+  "source_url": "https://wise.com/help/articles/2932161/guide-to-bdt-transfers",
+  "checked": "2026-12-03",
+  "confidence": "high",
+  "note": "Wise help: business transfers to BDT are not allowed; BDT cannot be funded into Wise externally. Personal accounts only; paying staff from a company via a personal account would breach Wise terms."
+ },
+ {
+  "key": "bd_inward_remittance_incentive_pct",
+  "value": 0.025,
+  "unit": "fraction",
+  "source_url": "https://www.worldremit.com/en-us/bangladesh-cash-incentive",
+  "checked": "2026-12-03",
+  "confidence": "medium",
+  "note": "2.5% government cash incentive on inward wage remittances; continuation in FY2026-27 budget reported by Dhaka Tribune/Prothom Alo (June 2026). Eligibility: sender is a Bangladeshi national gainfully employed overseas (or businessperson), sent via legal channel. Salary from a SG company to a BD-resident employee is NOT an overseas-worker remittance, so it likely does NOT qualify; assumption: model 0% incentive. Incentive is paid to the recipient, not the company."
+ },
+ {
+  "key": "bd_income_tax_note",
+  "value": "assumption: A BD-resident individual is taxable in Bangladesh on worldwide income, so salary paid by a foreign company is assessable; employee files a return and pays under National Board of Revenue progressive slabs (tax-free threshold roughly BDT 350,000/yr for men, higher for women/seniors; top rate 30%). Foreign employer is generally not required to withhold BD tax absent a local entity, but the employee carries the compliance burden. Not costed. Confirm with a BD tax adviser.",
+  "unit": "text",
+  "source_url": "https://nbr.gov.bd",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "No primary NBR page was read; statement is from general knowledge of the Income Tax Act 2023, flagged low."
+ },
+ {
+  "key": "bd_employer_registration_note",
+  "value": "assumption: Employing staff in Bangladesh as a foreign company directly creates risk of a permanent establishment/dependent-agent and local payroll, labour-law (Bangladesh Labour Act) and social obligations, and may require a local entity (BIDA/RJSC registration, tax and VAT registration) once you have a fixed place of business or contracting authority. Common alternatives: (1) independent contractor agreements (lowest cost; misclassification risk), (2) Employer of Record such as Remote (page states a foreign company can hire without own entity), (3) set up a Bangladeshi subsidiary. Get local legal advice before hiring.",
+  "unit": "text",
+  "source_url": "https://remote.com/en-in/country-explorer/bangladesh/employer-of-record",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "Only the EOR/no-entity statement is from a vendor page; PE and registration points are general knowledge, not verified against BIDA/NBR sources."
+ },
+ {
+  "key": "eor_bd_monthly_fee_usd",
+  "value": 599,
+  "unit": "USD per employee per month",
+  "source_url": "https://remote.com/en-in/country-explorer/bangladesh/employer-of-record",
+  "checked": "2026-12-03",
+  "confidence": "low",
+  "note": "Remote EOR starts at $599/employee/month on annual contracts per the page; another Remote page variant and Atlas HXM show $699, Deel lists from $599 (deel.com/hiring/employees/bangladesh/). Employer statutory costs (Deel est. 8.93% of salary) are extra. Prices conflict across pages, so low confidence."
+ }
+]

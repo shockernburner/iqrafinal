@@ -1,0 +1,14 @@
+[
+ {"check": "Independent recalculation", "result": "Done", "date": "2026-12-04",
+  "notes": "A separate model, written only from the formula notes, matched 24 of 24 headline outputs. Differences above 0.01%: none."},
+ {"check": "Break-even rerun", "result": "Done", "date": "2026-12-04",
+  "notes": "The four break-even cases were confirmed by rerunning the whole forecast with enough installs for each."},
+ {"check": "Sources: stores, tax, banking, AI", "result": "Done", "date": "2026-12-04",
+  "notes": "About 98 records checked; no value contradicted. Citations and Google's fee note corrected."},
+ {"check": "Sources: markets and hosting", "result": "Done", "date": "2026-12-04",
+  "notes": "Headline benchmarks, competitor prices, Replit and AWS credit rules confirmed; one date corrected. Some country populations and AWS list prices could not be confirmed."},
+ {"check": "World Bank figures", "result": "Done", "date": "2026-12-04",
+  "notes": "All 30 match the latest published data."},
+ {"check": "Opened in Excel and Word", "result": "Not done", "date": "2026-12-04",
+  "notes": "The files were checked by recalculating without Excel and by reading the Word file's text. Open both once in Excel and Word before sharing."}
+]
