@@ -74,7 +74,7 @@ def allowed(values: dict) -> set[str]:
                 known |= set(read(x))
             elif x is not None:
                 v = {name: x, "in_usd_sgd": values["in_usd_sgd"]}
-                known |= {fmt(name, kind, v) for kind in ("usd", "usd0", "sgd", "sgd0", "pct", "pct0", "int", "num")}
+                known |= {fmt(name, kind, v) for kind in ("usd", "usd0", "sgd", "sgd0", "pct", "pct2", "pct0", "int", "num")}
     cells = [c for name, table in TABLES.items() if name != "sources" for row in table(values)[1] for c in row]
     printed = {f for t in [*cells, *html_texts(PLACEHOLDER.sub(" ", source(values)))] for f in read(t)}
     return asked | printed & known

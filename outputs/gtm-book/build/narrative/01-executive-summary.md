@@ -1,6 +1,6 @@
 # Executive summary
 
-> In the worst case, with one price in every country, Haiku needs {{wc_haiku_mix_subs|int}} paying subscribers for a positive month. With Sonnet, no number of subscribers is enough (section 2).
+> In the worst case, with one price in every country, Haiku needs at least {{wc_haiku_mix_subs|int}} paying subscribers for a positive month. With Sonnet, no number of subscribers is enough (section 2). It is the worst case for fees, taxes and AI cost, not for demand.
 > In the planned case, IQRA needs little cash to launch: about {{peak_cash_base|usd0}} ({{peak_cash_base|sgd0}}). With {{in_organic_installs_month|int}} free installs a month it still loses money over the forecast, and income does not yet cover the monthly costs at the end. (In this book, income is what IQRA keeps after VAT, store fees and refunds.)
 > The job is free growth. At about {{what_breakeven_installs|int}} free installs a month, once every country is open, IQRA breaks even over the {{n_months|int}}-month forecast.
 
@@ -12,7 +12,7 @@ Launch the paid app on Google Play and the App Store for Ramadan {{ramadan_year|
 
 | The question | The answer |
 |---|---|
-| What if everything goes against IQRA? | With one price everywhere, the stores' highest share and full tax: **{{wc_haiku_mix_subs|int}}** paying subscribers on Haiku, and **never** on Sonnet (section 2) |
+| What if everything goes against IQRA? | With one price everywhere, the stores' highest share and full tax: **{{wc_haiku_mix_subs|int}}** paying subscribers on Haiku, and **never** on Sonnet (section 2). That is fewer than below because one price lifts the average payment to {{wc_mix_price|usd}} and nobody is hired. In poorer countries fewer people will pay {{in_wc_price_plus_m|usd}} than {{price_plus_m_low|usd}}, so it is a minimum, not a forecast |
 | How much cash does IQRA need? | **{{peak_cash_base|usd0}}** ({{peak_cash_base|sgd0}}), with the lowest point in {{peak_cash_when|text}} |
 | What does it lose over the forecast? | **{{loss_base|usd0}}** ({{loss_base|sgd0}}) over {{n_months|int}} months, {{n_prep|int}} of them before launch |
 | When does income cover the monthly costs? | **Not within the forecast.** In {{last_month_name|text}} income is still {{gap_m12|usd0}} short, with about {{subs_m12|int}} paying subscribers |

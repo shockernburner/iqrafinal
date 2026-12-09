@@ -24,6 +24,8 @@ def similar(v):
 CLAIMS = [Claim(*c) for c in (
     (1, "In the worst case Haiku makes a positive month and Sonnet never does",
      lambda v: v["wc_haiku_mix_subs"] > 0 and v["wc_sonnet_mix_subs"] == 0),
+    (1, "The worst case needs fewer subscribers than the normal planned case, because its one price is above the planned lower-income price",
+     lambda v: v["wc_haiku_mix_subs"] < v["be_subs_normal"] and v["in_wc_price_plus_m"] > v["price_plus_m_low"]),
     (2, "In the worst case Sonnet never pays, for any package, the mix or the API",
      lambda v: not any(v[f"wc_sonnet_{k}_subs"] for k in WC) and v["wc_sonnet_mix_subs"] == v["wc_sonnet_api_customers"] == 0),
     (2, "In the worst case Haiku pays for every package, the mix and the API",

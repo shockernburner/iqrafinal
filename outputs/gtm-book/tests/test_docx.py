@@ -85,7 +85,7 @@ def test_numbers_are_never_typed():
 
 @pytest.mark.parametrize("value,kind,shown", [
     (9.99, "usd", "$9.99"), (4374.0889, "usd0", "$4,374"), (-5238.77, "usd0", "-$5,239"), (0.021, "pct", "2.1%"),
-    (0.0105, "pct", "1.1%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
+    (0.0105, "pct", "1.1%"), (0.0105, "pct2", "1.05%"), (0.021, "pct2", "2.1%"), (0.2, "pct2", "20%"), (0.15, "pct", "15%"), (4400, "int", "4,400"), (12.0, "month", "month 12"),
     (0, "month", "not within the forecast"), ("2027-02", "date", "February 2027"), ("2027-02-08", "date", "8 February 2027"),
 ])
 def test_fmt(value, kind, shown):

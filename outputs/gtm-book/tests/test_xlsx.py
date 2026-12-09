@@ -14,7 +14,8 @@ ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "IQRA_GTM_Book.xlsx"
 SHEETS = ["Worst case", "Dashboard", "Break-even", "Inputs", "Unit costs", "Pricing", "Countries", "P&L Haiku", "P&L Mixed", "P&L Sonnet",
           "Money flow & tax", "API", "Scenarios", "Marketing plan", "Sources & checks"]
-ALLOWED = {"SUM", "SUMPRODUCT", "MIN", "MAX", "IF", "AND", "OR", "ROUND", "ROUNDUP", "CEILING", "INDEX", "MATCH"}
+ALLOWED = {"SUM", "SUMPRODUCT", "MIN", "MAX", "IF", "AND", "OR", "ROUND", "ROUNDUP", "CEILING", "INDEX", "MATCH",
+           "TEXT", "DATEVALUE", "DAY"}  # the last three only format text on the Worst case sheet
 
 
 @pytest.fixture(scope="session")

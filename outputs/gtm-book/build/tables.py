@@ -207,7 +207,7 @@ def wc_needed(v):
 def _wc_subscriber(v, m):
     lines = (("price", "Price paid", False), ("vat", "VAT or sales tax", False), ("store", "Apple or Google's share", False),
              ("refund", "Refunds", False), ("arrives", "Arrives in Airwallex", True), ("bank", "Airwallex: receiving and currency", False),
-             ("rcat", "Subscription service (RevenueCat)", False), ("users", "AI, voice, uploads and servers for this subscriber", False),
+             ("rcat", "Subscription service (RevenueCat), counted even below its free limit", False), ("users", "AI, voice, uploads and servers for this subscriber", False),
              ("free", "Free users this subscriber carries", False), ("left", "Left to pay fixed costs", True))
     def name(k, key):
         return f"wc_{k}_{key}" if key in ("price", "vat", "store", "refund", "arrives", "bank", "rcat") else f"wc_{m}_{k}_{key}"
@@ -232,7 +232,9 @@ def wc_fixed(v):
              ("apple", "Apple developer account, one month's share"), ("gst", "Singapore GST that overseas suppliers add"),
              ("admin", "Company filing, secretary and accounting"), ("people", "Paid scholar review and founder salary"),
              ("plan", "Airwallex account"), ("inward", "Airwallex fees for the store payouts"))
-    rows = [[label, *(show(v[f"wc_{m}_fix_{k}"], "usd") for m in WC_MODELS)] for k, label in lines
+    inward = (f"Airwallex fees for the store payouts, at {fmt('in_wc_airwallex_inward_fee_sgd', 'sgd0', v)} each: the dearer end of "
+              f"{fmt('in_airwallex_receive_swift_inbound_fee_sgd_range_low', 'sgd0', v)} to {fmt('in_wc_airwallex_inward_fee_sgd', 'sgd0', v)}, check with Airwallex")
+    rows = [[inward if k == "inward" else label, *(show(v[f"wc_{m}_fix_{k}"], "usd") for m in WC_MODELS)] for k, label in lines
             if k == "plan" or any(round(v[f"wc_{m}_fix_{k}"], 2) for m in WC_MODELS)]
     rows.append(["**Total fixed costs**", *(f"**{show(v[f'wc_{m}_fixed'], 'usd')}**" for m in WC_MODELS)])
     return ["US dollars a month", "With Sonnet", "With Haiku"], rows

@@ -24,7 +24,9 @@ def worst_case(book):
     ws.merge_cells("A3:G3")
     put(ws, "A3", '=IF(wc_haiku_mix_subs=0,"With Haiku, no number of subscribers is enough.","With Haiku, "&wc_haiku_mix_subs&" paying subscribers '
         'make a month positive, in the planned mix of plans.")&IF(wc_sonnet_mix_subs=0," With Sonnet, every subscriber costs more than they '
-        'bring in, so no number is enough."," With Sonnet, "&wc_sonnet_mix_subs&" are needed.")', bold=True, wrap=True, border=False)
+        'bring in, so no number is enough."," With Sonnet, "&wc_sonnet_mix_subs&" are needed.")&" This is the worst case for fees, taxes and AI cost, not for demand. One price lifts '
+        'the average payment, but in poorer countries fewer people will pay it than the planned local price."&" So treat the number as a minimum, not a '
+        'forecast. Unlike the hardest case on Break-even, nobody is hired."', bold=True, wrap=True, border=False)
 
     # ---- the answer
     r = 5
@@ -42,7 +44,7 @@ def worst_case(book):
     r += 3
 
     # ---- one month at the example number of subscribers
-    section(ws, r, '="One month with "&in_wc_example_subs&" paying subscribers, in the planned mix of plans"', 7)
+    section(ws, r, '="One month with "&TEXT(in_wc_example_subs,"#,##0")&" paying subscribers, in the planned mix of plans"', 7)
     r += 1
     header(ws, r, ["US dollars", "With Sonnet", "With Haiku"], 20)
     example = {}
@@ -59,7 +61,7 @@ def worst_case(book):
          'there. Bangladesh taxes it at up to "&ROUND(in_wc_bd_dividend_tax_pct*100,0)&"%. A loss shows as a negative number, with nothing sent. '
          f'{CONFIRM} and a Bangladeshi accountant."', 7, 44)
     note(ws, r + 2, '="Another way, which may cost less tax: pay the Bangladesh team fees or a salary before profit is taxed. Fees are '
-         'deducted from the Singapore profit, and income from IT services is tax-free in Bangladesh until "&in_bd_ites_exemption_end_date&". '
+         'deducted from the Singapore profit, and income from IT services is tax-free in Bangladesh until "&DAY(DATEVALUE(in_bd_ites_exemption_end_date))&" "&TEXT(DATEVALUE(in_bd_ites_exemption_end_date),"mmmm yyyy")&". '
          'Confirm with both accountants."', 7, 44)
     r += 4
 
@@ -73,7 +75,7 @@ def worst_case(book):
                                       ("store", "Apple or Google's share", USD, False), ("refund", "Refunds", USD, False),
                                       ("arrives", "Arrives in Airwallex", USD, True),
                                       ("bank", "Airwallex: receiving and currency cost", USD, False),
-                                      ("rcat", "Subscription service (RevenueCat)", USD, False),
+                                      ("rcat", "RevenueCat, counted even below its free limit", USD, False),
                                       ("users", "AI, voice, uploads and server time for this subscriber", USD, False),
                                       ("free", "Free users this subscriber carries", USD, False),
                                       ("left", "Left to pay fixed costs", USD, True),
@@ -93,7 +95,7 @@ def worst_case(book):
                      ("credit", "Replit credits used"), ("resend", "Email service"), ("ads", "Monthly advertising"),
                      ("apple", "Apple developer account, one month's share"), ("gst", "Singapore GST that overseas suppliers add"),
                      ("admin", "Company filing, secretary and accounting"), ("people", "Paid scholar review and founder salary"),
-                     ("plan", "Airwallex account"), ("inward", "Airwallex fees for the store payouts"), ("fixed", "Total fixed costs")):
+                     ("plan", "Airwallex account"), ("inward", "Airwallex fees for the store payouts (estimate)"), ("fixed", "Total fixed costs")):
         r += 1
         fixed[k] = r
         put(ws, f"A{r}", label, bold=k == "fixed")
@@ -111,7 +113,7 @@ def worst_case(book):
         r += 1
         api[k] = r
         put(ws, f"A{r}", label, bold=k in ("left", "customers"))
-    note(ws, r + 1, '="Each API customer is counted at "&in_api_answers_per_customer_month&" answers a month, paying once a month."', 7)
+    note(ws, r + 1, '="Each API customer is counted at "&TEXT(in_api_answers_per_customer_month,"#,##0")&" answers a month, paying once a month."', 7)
     r += 3
 
     section(ws, r, "How the figures are worked out", 7)
@@ -137,7 +139,11 @@ def worst_case(book):
         put(ws, f"A{r}", label)
         shared[k] = (r, fmt)
     note(ws, r + 1, "Sonnet's cost per answer is the higher of the measured one and the one worked out from its price list. "
-         "Free users: new free installs per new subscriber, times how long a free user stays, times how often subscribers leave.", 7, 30)
+         "Free users: new free installs per new subscriber, times how long a free user stays, times how often subscribers leave. "
+         "Uploads are read at each model's own price. The planned mix takes the shares on Premium and on yearly plans as independent.", 7, 44)
+    note(ws, r + 2, '="The fee per store payout, S$"&in_wc_airwallex_inward_fee_sgd&", is the dearer end of S$0 to S$25: Airwallex Singapore lists none. '
+         'Check with Airwallex."', 7)
+    r += 1
     note(ws, r + 2, UNCONFIRMED, 7)
 
     # ---- formulas: the working first, then everything that uses it
