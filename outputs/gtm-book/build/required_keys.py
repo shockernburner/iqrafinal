@@ -271,5 +271,13 @@ REQUIRED_KEYS = {
   "islamic_new_year_2027",
   "competitor_prices",
   "islamic_app_category_note"
+ ],
+ "payout": [
+  "airwallex_plan_explore_monthly_fee_sgd",
+  "airwallex_receive_usd_sgd_global_account_fee_pct",
+  "airwallex_fx_margin_usd_sgd_pct",
+  "airwallex_fx_margin_usd_bdt_pct",
+  "airwallex_bdt_local_payout_fee_sgd",
+  "sg_dividend_withholding_tax_rate"
  ]
 }

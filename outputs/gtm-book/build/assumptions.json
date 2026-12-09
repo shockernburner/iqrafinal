@@ -1420,5 +1420,140 @@
   "checked": "2026-12-08",
   "confidence": "high",
   "note": "assumption: a round step of monthly pay, to show how many more subscribers paying people needs"
+ },
+ {
+  "key": "wc_store_fee",
+  "value": 0.3,
+  "unit": "fraction of the price before VAT",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. Apple's standard rate, and Google's above USD 1M a year in the US, Europe, the UK, Australia and Japan"
+ },
+ {
+  "key": "wc_vat",
+  "value": 0.2,
+  "unit": "fraction of the price before VAT",
+  "source_url": "",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "assumption: worst case. One price everywhere, so assume the highest VAT or sales tax among the 15 launch countries (Turkey, the UK and France charge 20%)"
+ },
+ {
+  "key": "wc_cit_rate",
+  "value": 0.17,
+  "unit": "fraction of profit",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. Singapore's flat 17% on profit, with no start-up or partial exemption"
+ },
+ {
+  "key": "wc_price_plus_m",
+  "value": 9.99,
+  "unit": "USD per month",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. One Plus price in every country, so nobody can buy cheap in one country and resell in another"
+ },
+ {
+  "key": "wc_price_plus_y",
+  "value": 69.99,
+  "unit": "USD per year",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. One yearly Plus price in every country"
+ },
+ {
+  "key": "wc_price_premium_m",
+  "value": 14.99,
+  "unit": "USD per month",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. One Premium price in every country"
+ },
+ {
+  "key": "wc_price_premium_y",
+  "value": 104.99,
+  "unit": "USD per year",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. One yearly Premium price in every country"
+ },
+ {
+  "key": "wc_api_price_per_1k",
+  "value": 20,
+  "unit": "USD per 1,000 answers",
+  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "founder fact: worst case. One API price"
+ },
+ {
+  "key": "wc_include_gst",
+  "value": true,
+  "unit": "flag",
+  "source_url": "",
+  "checked": "2026-12-09",
+  "confidence": "medium",
+  "note": "assumption: worst case. Overseas suppliers add Singapore GST that Vantward cannot claim back, because it is not GST-registered"
+ },
+ {
+  "key": "wc_example_subs",
+  "value": 1000,
+  "unit": "paying subscribers",
+  "source_url": "",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "assumption: a round number of subscribers for the one-month example"
+ },
+ {
+  "key": "wc_store_payouts_month",
+  "value": 2,
+  "unit": "transfers per month",
+  "source_url": "",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "assumption: one payout a month from Apple and one from Google"
+ },
+ {
+  "key": "wc_airwallex_inward_fee_sgd",
+  "value": 25,
+  "unit": "SGD per incoming transfer",
+  "source_url": "https://www.airwallex.com/en-sg/terms/fee-schedule",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "assumption: worst case. Airwallex Singapore lists no fee for an incoming SWIFT payment; other regions charge one, so take the dearer end of SGD 0 to 25 (research: airwallex_receive_swift_inbound_fee_sgd_range_low)"
+ },
+ {
+  "key": "wc_bd_transfers_month",
+  "value": 1,
+  "unit": "transfers per month",
+  "source_url": "",
+  "checked": "2026-12-09",
+  "confidence": "high",
+  "note": "assumption: profit is sent to Bangladesh once a month"
+ },
+ {
+  "key": "wc_bd_bank_inward_fee_bdt",
+  "value": 1000,
+  "unit": "BDT per transfer received",
+  "source_url": "https://southeastbank.com.bd/documents/sbl_schedule_charge/Foreign%20Trade%2001.01.2026.pdf",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "assumption: worst case. Each Bangladeshi bank sets its own fee, from BDT 0 to about 1,000; take the dearer end (research: bd_inward_remittance_bank_fee_bdt)"
+ },
+ {
+  "key": "wc_bd_dividend_tax_pct",
+  "value": 0.3,
+  "unit": "fraction of the dividend received",
+  "source_url": "https://taxsummaries.pwc.com/bangladesh/individual/income-determination",
+  "checked": "2026-12-09",
+  "confidence": "low",
+  "note": "assumption: worst case. A dividend from a foreign company taxed at Bangladesh's top personal rate (research: bd_income_tax_slabs_2026_27). The 15% rate is for dividends from Bangladeshi companies only. Confirm with your accountant"
  }
 ]

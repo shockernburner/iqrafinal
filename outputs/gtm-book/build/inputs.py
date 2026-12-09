@@ -9,7 +9,7 @@ HERE = Path(__file__).resolve().parent
 RESEARCH_DIR = HERE.parent / "research"
 ASSUMPTIONS = HERE / "assumptions.json"
 
-GROUPS = ["Traffic", "Usage", "AI", "Voice & attachments", "Hosting", "Stores & payments", "Tax",
+GROUPS = ["Worst case", "Traffic", "Usage", "AI", "Voice & attachments", "Hosting", "Stores & payments", "Tax",
           "Banking", "Team", "Marketing", "Countries", "API", "Founder facts"]
 
 # Assumption/founder keys allowed to replace a research record of the same key.
@@ -176,7 +176,22 @@ META = {'free_lifetime_msgs': ('Free tier: lifetime free messages before the dai
  'replit_db_limit_gib': ('Replit database size limit', 'Hosting'),
  'worst_usage_multiplier': ('Worst case: how many times the planned use subscribers make of IQRA', 'Usage'),
  'apple_small_business_limit_usd': ('Apple Small Business Program: yearly limit, all apps together (USD)', 'Stores & payments'),
- 'pay_step_usd_month': ('Break-even: a step of monthly pay to show what paying people needs (USD)', 'Team')}
+ 'pay_step_usd_month': ('Break-even: a step of monthly pay to show what paying people needs (USD)', 'Team'),
+ 'wc_store_fee': ('Worst case: share Apple and Google take', 'Worst case'),
+ 'wc_vat': ('Worst case: VAT or sales tax in every country', 'Worst case'),
+ 'wc_cit_rate': ('Worst case: Singapore company tax on profit', 'Worst case'),
+ 'wc_price_plus_m': ('Worst case: Plus, one price a month everywhere', 'Worst case'),
+ 'wc_price_plus_y': ('Worst case: Plus, one price a year everywhere', 'Worst case'),
+ 'wc_price_premium_m': ('Worst case: Premium, one price a month everywhere', 'Worst case'),
+ 'wc_price_premium_y': ('Worst case: Premium, one price a year everywhere', 'Worst case'),
+ 'wc_api_price_per_1k': ('Worst case: API price per 1,000 answers', 'Worst case'),
+ 'wc_include_gst': ('Worst case: overseas suppliers add Singapore GST', 'Worst case'),
+ 'wc_example_subs': ('Worst case: paying subscribers in the one-month example', 'Worst case'),
+ 'wc_store_payouts_month': ('Worst case: store payouts received a month', 'Worst case'),
+ 'wc_airwallex_inward_fee_sgd': ('Worst case: Airwallex fee per incoming store payout (SGD)', 'Worst case'),
+ 'wc_bd_transfers_month': ('Worst case: transfers to Bangladesh a month', 'Worst case'),
+ 'wc_bd_bank_inward_fee_bdt': ('Worst case: Bangladeshi bank fee per transfer received (taka)', 'Worst case'),
+ 'wc_bd_dividend_tax_pct': ('Worst case: Bangladesh tax on a dividend from Singapore', 'Worst case')}
 
 COUNTRIES = {
     "id": "Indonesia", "pk": "Pakistan", "bd": "Bangladesh", "eg": "Egypt", "tr": "Turkey", "my": "Malaysia",
@@ -325,6 +340,30 @@ _EXACT = {
     "refund_rate_benchmark": ("Benchmark refund rate", "Marketing"),
     "competitor_prices": ("Competitor subscription prices", "Marketing"),
     "islamic_app_category_note": ("Note on the Islamic app category", "Marketing"),
+    "airwallex_plan_explore_monthly_fee_sgd": ("Airwallex Explore plan, per month (SGD)", "Worst case"),
+    "airwallex_receive_usd_sgd_global_account_fee_pct": ("Airwallex fee for receiving US or Singapore dollars", "Worst case"),
+    "airwallex_fx_margin_usd_sgd_pct": ("Airwallex currency margin, US to Singapore dollars", "Worst case"),
+    "airwallex_fx_margin_usd_bdt_pct": ("Airwallex currency margin, to Bangladeshi taka", "Worst case"),
+    "airwallex_bdt_local_payout_fee_sgd": ("Airwallex fee per local payout in Bangladesh (SGD)", "Worst case"),
+    "sg_dividend_withholding_tax_rate": ("Singapore tax withheld on dividends paid abroad", "Worst case"),
+    "airwallex_plan_grow_monthly_fee_sgd": ("Airwallex Grow plan, per month (SGD)", "Banking"),
+    "airwallex_receive_swift_inbound_fee_sgd_range_low": ("Airwallex fee per incoming SWIFT payment, low end (SGD)", "Banking"),
+    "airwallex_auto_conversion_fee_pct": ("Airwallex automatic currency conversion fee", "Banking"),
+    "airwallex_apple_google_payout_supported": ("Can Apple and Google pay into an Airwallex account?", "Banking"),
+    "airwallex_bdt_local_payout_supported": ("Airwallex can pay out in taka in Bangladesh", "Banking"),
+    "airwallex_swift_payout_fee_sgd_sha": ("Airwallex SWIFT payout fee, shared charges (SGD)", "Banking"),
+    "airwallex_bdt_local_payout_limit_bdt_individual_payer": ("Airwallex taka payout limit for individual payers (BDT)", "Banking"),
+    "bd_inward_remittance_bank_fee_bdt": ("Bangladeshi bank fee per transfer received, low end (BDT)", "Banking"),
+    "bd_cash_incentive_freelancer_ites_pct": ("Bangladesh cash incentive for IT freelancers' export income", "Banking"),
+    "bd_ites_exemption_in_force_2026_27": ("Bangladesh tax exemption for IT services income in force", "Tax"),
+    "bd_ites_exemption_end_date": ("Bangladesh IT services tax exemption ends", "Tax"),
+    "bd_dividend_tax_rate_resident_individual": ("Bangladesh tax on a Bangladeshi company's dividend, resident individual", "Tax"),
+    "sg_bd_treaty_dividend_rate": ("Singapore-Bangladesh tax treaty rate on dividends", "Tax"),
+    "bd_income_tax_tax_free_threshold_bdt": ("Bangladesh tax-free income per year (BDT)", "Tax"),
+    "bd_income_tax_slabs_2026_27": ("Bangladesh income tax rates, 2026-27", "Tax"),
+    "bd_ait_on_inward_remittance": ("Bangladesh tax deducted at source on money received from abroad", "Tax"),
+    "sg_withholding_tax_on_fees_to_individuals_in_bangladesh": ("Singapore tax withheld on fees paid to people in Bangladesh", "Tax"),
+    "sg_service_fees_deductible_for_company": ("Fees paid for services can be deducted from Singapore profit", "Tax"),
 }
 
 
