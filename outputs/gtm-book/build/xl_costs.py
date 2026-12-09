@@ -58,7 +58,7 @@ def unit_costs(book):
         ("Free user", "cost_free_user_m", "in_q_per_day_free_active*" + per, USD, "Answers per day x days x cost per answer"),
         ("Plus subscriber", "cost_plus_sub_m", "in_q_per_day_plus*" + per, USD, "Answers per day x days x cost per answer"),
         ("Premium subscriber", "cost_premium_sub_m", "in_q_per_day_premium*" + per + "+{p}voice_m+{p}attach_read+{p}attach_store", USD, "The same, plus voice and attachments"),
-        ("Plus subscriber who uses the full daily limit", "cost_plus_sub_at_cap_m", "in_fair_use_cap_per_day*" + per, USD, "Worst case: why the fair-use limit exists"),
+        ("Plus subscriber who uses the full daily limit", "cost_plus_sub_at_cap_m", "in_fair_use_cap_per_day*" + per, USD, "The heaviest use: why the fair-use limit exists"),
     ]
     for label, name, f, fmt, why in rows:
         r += 1

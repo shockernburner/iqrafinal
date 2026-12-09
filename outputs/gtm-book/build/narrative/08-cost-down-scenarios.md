@@ -34,4 +34,4 @@ With the full {{in_aws_credits_usd_scenario|usd0}}, the first year would cost {{
 2. Write to AWS Activate, Amazon's start-up programme, from that account. Say openly that Vantward has had credits before.
 3. Ask: can a second product of the same company apply? Does the new request have to be larger? Can the credits pay for Claude models on Amazon?
 
-If the answer is no, stay on Replit and work on the database size instead (section 3).
+If the answer is no, stay on Replit and work on the database size instead (section 4).

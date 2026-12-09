@@ -20,7 +20,7 @@ ALLOWED_LITERALS = {
     r"(Haiku|Sonnet) 5\.5|claude-haiku-5-5": "names of AI models",
     r"\b[Ww]ave [123]\b": "names of the launch waves",
     r"\b[Ss]ections? \d+\b": "references to the book's sections",
-    r"\b12-month P&L": "the title of section 6, set in the approved design",
+    r"\b12-month P&L": "the title of section 7, set in the approved design",
     r"\b1,000 answers\b|\bper 1,000\b": "the unit the API and AI costs are quoted in",
 }
 MONTH = "Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?"

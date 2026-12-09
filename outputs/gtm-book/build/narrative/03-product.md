@@ -31,7 +31,7 @@ Answers come in the language the question was asked in. The menus and screens ar
 
 The apps may not point people to the web price, except where store rules allow it, such as in the United States. The main website stays at iqra.live.
 
-**The web is cheaper for IQRA at higher prices, and dearer at the lowest one.** On a {{price_plus_m_low|usd}} payment, Stripe takes {{stripe_low|usd}}, more than the stores would (section 5).
+**The web is cheaper for IQRA at higher prices, and dearer at the lowest one.** On a {{price_plus_m_low|usd}} payment, Stripe takes {{stripe_low|usd}}, more than the stores would (section 6).
 
 ## Free accounts for the team
 

@@ -21,7 +21,7 @@ BOOK = ROOT / "IQRA_GTM_Book.xlsx"
 VALUES = Path(__file__).with_name("values.json")
 Kind = Literal["usd", "sgd", "pct", "int", "month", "pct0", "usd0", "sgd0", "num", "date", "text"]
 PLAN = "P&L Haiku"
-CODE_CHECKED = "2026-12-03"  # the day the live app's code was read for section 2; change it only after reading the code again
+CODE_CHECKED = "2026-12-03"  # the day the live app's code was read for section 3; change it only after reading the code again
 
 
 # ------------------------------------------------------------------------------------------ formatting
