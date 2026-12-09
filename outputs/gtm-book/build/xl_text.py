@@ -42,6 +42,8 @@ def shown(value, fmt):
     if isinstance(value, bool) or isinstance(value, str) or fmt in ("General", "@"):
         return f"{value:.8g}" if isinstance(value, float) else str(value)
     parts = fmt.split(";")
+    if value == 0 and len(parts) > 2 and re.fullmatch(r'"[^"]*"', parts[2]):  # a zero shown as words, such as "Never"
+        return parts[2].strip('"')
     sign = "-" if value < 0 and len(parts) > 1 else ""
     body = re.sub(r"\[[^\]]*\]", "", parts[0])
     pre = "".join(re.findall(r'"([^"]*)"', body)) + ("$" if "$" in re.sub(r'"[^"]*"', "", body) else "")
