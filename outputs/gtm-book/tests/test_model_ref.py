@@ -415,6 +415,17 @@ def test_output_names_exact(out, inp):
              "be_subs_gst", "be_gst_month", "be_subs_m24", "be_subs_m60", "be_subs_limit"}
     want |= {f"be_reach_{c}" for c in ("normal", "fee", "busy", "worst")}
     want |= {f"scen_cost_{w}_{s}" for w in ["m12", "y1"] for s in ["replit_sonnet", "haiku", "mixed", "aws_credits", "aws_nocredits"]}
+    pkgs = ["plus_m", "plus_y", "premium_m", "premium_y"]
+    want |= {"wc_conv", "wc_gst_factor", "wc_api_card"} | {f"wc_mix_{k}" for k in pkgs}
+    want |= {f"wc_{k}_{r}" for k in pkgs for r in ("price", "vat", "store", "refund", "arrives", "bank", "rcat")}
+    for m in ("sonnet", "haiku"):
+        want |= {f"wc_answer_cost_{m}", f"wc_{m}_fixed", f"wc_{m}_mix_left", f"wc_{m}_mix_subs", f"wc_{m}_free_load"}
+        want |= {f"wc_{m}_cost_{t}" for t in ("plus", "premium", "free")}
+        want |= {f"wc_{m}_{k}_{r}" for k in pkgs for r in ("users", "free", "left", "subs", "price0")}
+        want |= {f"wc_{m}_fix_{x}" for x in ("team", "webnow", "platform", "db", "storage", "credit", "resend", "ads", "apple", "gst",
+                                             "admin", "people", "plan", "inward")}
+        want |= {f"wc_{m}_api_{x}" for x in ("cost", "left", "customers", "price0")}
+        want |= {f"wc_{m}_ex_{x}" for x in ("pay", "arrives", "running", "profit", "sg_tax", "left", "send", "bd_tax", "bd")}
     assert set(out) == want
     for c in ("mixed", "sonnet"):
         alone = compute_case(inp, c)
