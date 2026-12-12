@@ -115,4 +115,32 @@ describe.skipIf(!url)("Postgres Drive import store", () => {
     expect(cancelled?.finishedAt).not.toBeNull();
     expect(await store.claimStale("44444444-0000-0000-0000-00000000000d", 120_000)).toBeNull();
   });
+
+  it("reopens a failed import: failed files are retried, finished ones kept, and it can be claimed", async () => {
+    await pool.query("DELETE FROM drive_import_jobs");
+    const owner = "55555555-0000-0000-0000-00000000000e";
+    const d = job("aaaaaaaa-0000-0000-0000-000000000005");
+    await store.createJob(d, "folder", userId, owner);
+    d.status = "running";
+    d.totalFiles = 3;
+    await store.saveFileList(d, owner, [{ id: "f1", name: "a.pdf" }, { id: "f2", name: "b.pdf" }, { id: "f3", name: "c.pdf" }]);
+    d.processed = 2;
+    d.imported = 1;
+    d.failed = 1;
+    await store.markAttempt(d.id, 1);
+    await store.recordFile(d, owner, 0, { fileName: "a.pdf", outcome: "imported", detail: null });
+    await store.recordFile(d, owner, 1, { fileName: "b.pdf", outcome: "failed", detail: "HTTP 500" });
+    d.status = "failed";
+    d.error = "Connection terminated unexpectedly";
+    d.finishedAt = new Date().toISOString();
+    await store.finishJob(d, owner);
+
+    const reopened = await store.reopenForRetry();
+    expect(reopened).toMatchObject({ status: "running", finishedAt: null, error: null, processed: 1, failed: 0, imported: 1 });
+    // Only one import may be unfinished, so it can't be reopened twice.
+    expect(await store.reopenForRetry()).toBeNull();
+
+    const claimed = await store.claimStale("66666666-0000-0000-0000-00000000000f", 120_000);
+    expect(claimed?.pending.map((f) => [f.id, f.attempts])).toEqual([["f2", 0], ["f3", 0]]);
+  });
 });

@@ -2,8 +2,8 @@ import { assessIqraPolicy, COMPARATIVE_RELIGION_REFUSAL } from "./iqra-policy";
 import { formatBasmala } from "./iqra-response";
 import { formatReference, resolveCitations, type Reference } from "./citations";
 import { logger } from "./logger";
-import { extractKeywords, searchKnowledgeChunks } from "./retrieval";
-import { findRelevantTrainingRecords } from "./training-data";
+import { searchKnowledgeChunks, type RetrievedChunk } from "./retrieval";
+import { formatScripture, scriptureCitation, verifyScripture, type ScriptureItem } from "./scripture";
 import { englishSearchTerms, generateLlmChatResponse, localizeMessage, needsEnglishSearchTerms } from "./iqra-llm";
 
 export type ChatApiPayload = {
@@ -20,6 +20,9 @@ export type ChatApiPayload = {
 // Library excerpts given to the model. At Haiku 5.5 prices all of them together
 // cost about a tenth of a cent per question.
 const EXCERPTS = 14;
+// Excerpts per query when the model searches again, and at most this many new ones in all.
+const MORE_EXCERPTS_PER_QUERY = 6;
+const MORE_EXCERPTS = 12;
 
 const CONFIDENCE_ORDER = { low: 0, medium: 1, high: 2 } as const;
 
@@ -35,8 +38,8 @@ function composeDisplayMarkdown(args: {
   answer: string;
   framework: string[];
   frameworkHeading: string;
-  sourceQuote: string;
-  sourceAttribution: string;
+  scripture: ScriptureItem[];
+  scriptureHeading: string;
   clarifyingQuestion: string | null;
   clarifyingLabel: string;
   requiresScholarReferral: boolean;
@@ -46,17 +49,17 @@ function composeDisplayMarkdown(args: {
 }): string {
   const parts: string[] = [args.basmala, "", args.answer];
 
+  if (args.scripture.length > 0) {
+    parts.push("", `**${args.scriptureHeading}**`);
+    for (const item of args.scripture) {
+      parts.push("", formatScripture(item));
+    }
+  }
+
   if (args.framework.length > 0) {
     parts.push("", `**${args.frameworkHeading}**`, "");
     for (const item of args.framework) {
       parts.push(`- ${item}`);
-    }
-  }
-
-  if (args.sourceQuote) {
-    parts.push("", `> ${args.sourceQuote}`);
-    if (args.sourceAttribution) {
-      parts.push(`> — *${args.sourceAttribution}*`);
     }
   }
 
@@ -76,6 +79,21 @@ function composeDisplayMarkdown(args: {
   return parts.join("\n");
 }
 
+/** More excerpts for the model's own search queries, leaving out those it already has. */
+async function searchMore(queries: string[], given: RetrievedChunk[]): Promise<RetrievedChunk[]> {
+  const seen = new Set(given.map((chunk) => chunk.text.slice(0, 200)));
+  const found: RetrievedChunk[] = [];
+  const results = await Promise.all(queries.map((query) => searchKnowledgeChunks(query, MORE_EXCERPTS_PER_QUERY)));
+  for (const chunk of results.flat()) {
+    const fingerprint = chunk.text.slice(0, 200);
+    if (seen.has(fingerprint)) continue;
+    seen.add(fingerprint);
+    found.push(chunk);
+    if (found.length >= MORE_EXCERPTS) break;
+  }
+  return found;
+}
+
 export async function generateIqraChatResponse(prompt: string, signal?: AbortSignal): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
 
@@ -92,20 +110,21 @@ export async function generateIqraChatResponse(prompt: string, signal?: AbortSig
   }
 
   // Non-English questions are also searched with English keywords, because the
-  // knowledge base and training Q&As are in English. English terms go first; the
+  // knowledge base is mostly in English. English terms go first; the
   // original wording still fills any remaining places (e.g. from Bengali books).
   const startedAt = Date.now();
   const englishTerms = needsEnglishSearchTerms(prompt) ? await englishSearchTerms(prompt, signal) : null;
   const searchStartedAt = Date.now();
-  const [chunks, examples] = await Promise.all([
-    searchKnowledgeChunks(englishTerms ? [englishTerms, prompt] : prompt, EXCERPTS),
-    findRelevantTrainingRecords(englishTerms ? extractKeywords(englishTerms).join(" or ") : prompt, 3),
-  ]);
+  const firstChunks = await searchKnowledgeChunks(englishTerms ? [englishTerms, prompt] : prompt, EXCERPTS);
 
   const answerStartedAt = Date.now();
-  const llm = await generateLlmChatResponse(prompt, chunks, examples, signal);
+  const { result: llm, chunks } = await generateLlmChatResponse(prompt, firstChunks, {
+    search: (queries) => searchMore(queries, firstChunks),
+    signal,
+  });
   const { texts, references } = resolveCitations([llm.answer, ...llm.framework], chunks);
   const [answer = "", ...framework] = texts;
+  const scripture = verifyScripture(llm.scripture, chunks);
 
   // Server log only: shows which step is slow when an answer takes long.
   logger.info(
@@ -113,8 +132,11 @@ export async function generateIqraChatResponse(prompt: string, signal?: AbortSig
       translateMs: searchStartedAt - startedAt,
       searchMs: answerStartedAt - searchStartedAt,
       answerMs: Date.now() - answerStartedAt,
-      excerpts: chunks.length,
+      excerpts: firstChunks.length,
+      moreExcerpts: chunks.length - firstChunks.length,
       references: references.length,
+      scripture: scripture.length,
+      arabicShown: scripture.filter((item) => item.arabic).length,
     },
     "Answer timing",
   );
@@ -131,7 +153,9 @@ export async function generateIqraChatResponse(prompt: string, signal?: AbortSig
   const source =
     titles.length > 0
       ? `Grounded in the IQRA knowledge base: ${titles.join("; ")}`
-      : llm.sourceAttribution || "Classical Islamic scholarship";
+      : scripture.length > 0
+        ? scripture.map(scriptureCitation).join("; ")
+        : "Classical Islamic scholarship";
   const sourceLinks = references.map((reference) => ({ label: formatReference(reference), href: "" }));
 
   return {
@@ -143,8 +167,8 @@ export async function generateIqraChatResponse(prompt: string, signal?: AbortSig
       references,
       referencesHeading: llm.referencesHeading,
       frameworkHeading: llm.frameworkHeading,
-      sourceQuote: llm.sourceQuote,
-      sourceAttribution: llm.sourceAttribution,
+      scripture,
+      scriptureHeading: llm.scriptureHeading,
       clarifyingQuestion: llm.clarifyingQuestion,
       clarifyingLabel: llm.clarifyingLabel,
       requiresScholarReferral,

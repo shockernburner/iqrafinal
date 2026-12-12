@@ -18,7 +18,15 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import logoPng from "@/assets/logo.png";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { type Components } from "react-markdown";
+
+// Each paragraph, list item and quote takes its direction from its own text,
+// so Qur'an and Hadith Arabic reads right to left inside a left-to-right answer.
+const RTL_AWARE: Components = {
+  p: ({ node: _node, ...props }) => <p dir="auto" {...props} />,
+  li: ({ node: _node, ...props }) => <li dir="auto" {...props} />,
+  blockquote: ({ node: _node, ...props }) => <blockquote dir="auto" {...props} />,
+};
 
 const CHAT_GENERATION_TIMEOUT_MS = 95_000;
 const CHAT_SAVE_TIMEOUT_MS = 15_000;
@@ -341,7 +349,7 @@ export default function Chat() {
                       msg.content
                     ) : (
                       <div className="markdown-content">
-                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        <ReactMarkdown components={RTL_AWARE}>{msg.content}</ReactMarkdown>
                         {(() => {
                           const confidence = (msg.responsePayload as Record<string, unknown> | null)?.confidence;
                           if (confidence === "high" || confidence === "medium" || confidence === "low") {

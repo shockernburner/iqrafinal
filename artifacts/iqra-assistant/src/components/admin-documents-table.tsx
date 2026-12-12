@@ -1,8 +1,9 @@
 import { memo, useEffect, useState } from "react";
-import { keepPreviousData } from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
 import {
   useGetAdminIndexingProgress,
   useListAdminDocuments,
+  useRetryFailedAdminDocuments,
   type AdminIndexingProgress,
 } from "@workspace/api-client-react";
 import { ChevronLeft, ChevronRight, Loader2, MoreHorizontal, Search } from "lucide-react";
@@ -12,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { useToast } from "@/hooks/use-toast";
 
 const PAGE_SIZE = 50;
 const SEARCH_DEBOUNCE_MS = 300;
@@ -30,6 +32,22 @@ export function IndexingProgress() {
       refetchIntervalInBackground: false,
     },
   } as any);
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  const retryFailed = useRetryFailedAdminDocuments({
+    mutation: {
+      onSuccess: ({ retried }) => {
+        toast({
+          title: retried > 0 ? `Indexing ${retried.toLocaleString()} failed document${retried === 1 ? "" : "s"} again` : "Nothing to retry",
+          description: retried > 0 ? undefined : "Failed documents that were already indexed once must be uploaded again.",
+        });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/documents/indexing-progress"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/documents"] });
+      },
+      onError: (err: any) =>
+        toast({ title: "Could not retry", description: err?.data?.error ?? err?.message, variant: "destructive" }),
+    },
+  });
   if (!data) return null;
   const total = data.queued + data.processing + data.succeeded + data.failed;
   if (total === 0) return null;
@@ -50,9 +68,17 @@ export function IndexingProgress() {
         </span>
       </div>
       <Progress value={(finished / total) * 100} aria-label="Indexing progress" />
-      <p className="text-sm text-muted-foreground tabular-nums">
-        {n(data.succeeded)} indexed, {n(data.processing)} indexing now, {n(data.queued)} waiting, {n(data.failed)} failed
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground tabular-nums">
+          {n(data.succeeded)} indexed, {n(data.processing)} indexing now, {n(data.queued)} waiting, {n(data.failed)} failed
+        </p>
+        {data.failed > 0 && (
+          <Button size="sm" variant="outline" onClick={() => retryFailed.mutate()} disabled={retryFailed.isPending}>
+            {retryFailed.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
+            Retry all failed
+          </Button>
+        )}
+      </div>
     </div>
   );
 }
