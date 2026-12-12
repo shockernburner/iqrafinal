@@ -96,6 +96,7 @@ export * from './readinessStatus';
 export * from './readinessStatusChecks';
 export * from './registerInput';
 export * from './resetPasswordInput';
+export * from './retryFailedDocumentsResult';
 export * from './session';
 export * from './siteContent';
 export * from './siteHero';

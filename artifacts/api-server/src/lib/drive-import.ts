@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isTransientDbError } from "./db-errors";
 import { storeKnowledgeUpload } from "./knowledge-upload";
 import { logger } from "./logger";
 import type { DriveImportFile, DriveImportJob, DriveImportResult, DriveImportStore } from "./drive-import-store";
@@ -26,6 +27,8 @@ export type { DriveImportJob, DriveImportResult } from "./drive-import-store";
  * the next server to start (or any running one) resumes it from the first file
  * without an outcome. Files already stored are deduplicated by sha256, so a file
  * that was mid-flight at the interruption is at worst reported as a duplicate.
+ * A dropped database connection is handled the same way: the import pauses and
+ * resumes once the database answers again, instead of failing.
  */
 
 const SUPPORTED_EXTENSIONS = new Set(["pdf", "docx", "txt", "html"]);
@@ -316,6 +319,8 @@ async function storeOne(ready: Extract<DownloadReady, { kind: "store" }>, userId
     }
     return { fileName: ready.file.name, outcome: "imported", detail: null };
   } catch (error) {
+    // The database dropped: pause the import (the file is redone on resume) rather than fail the file.
+    if (isTransientDbError(error)) throw error;
     return {
       fileName: ready.file.name,
       outcome: "failed",
@@ -344,6 +349,7 @@ async function executeImport(
     if (check.cancelRequested) state.cancelRequested = true;
   };
 
+  let paused = false;
   try {
     let files = pending;
     if (files === null) {
@@ -422,10 +428,21 @@ async function executeImport(
     job.status = state.cancelRequested ? "cancelled" : "succeeded";
   } catch (error) {
     if (state.stopping || state.ownershipLost) return;
+    if (isTransientDbError(error)) {
+      // Leave the job unfinished and hand it over; the resumer (this server or
+      // another) picks it up once the database answers again.
+      paused = true;
+      state.ownershipLost = true;
+      logger.warn({ jobId: job.id, err: error }, "Drive import paused by a database connection error; it will resume when the database is back");
+      return;
+    }
     job.status = "failed";
     job.error = error instanceof Error ? error.message : "Import failed.";
   } finally {
-    if (state.stopping || state.ownershipLost) {
+    if (paused) {
+      await store.release(instanceId).catch(() => undefined); // if the database is still down, the heartbeat goes stale instead
+      watchForInterruptedImport();
+    } else if (state.stopping || state.ownershipLost) {
       logger.info({ jobId: job.id }, "Drive import paused here; it will resume on another server start");
     } else {
       if (state.cancelRequested && job.status !== "failed") job.status = "cancelled";
@@ -532,6 +549,21 @@ export async function resumeDriveImport(): Promise<boolean> {
   );
   runImport(store, claimed.job, claimed.folderId, claimed.userId, scanFinished ? claimed.pending : null);
   return true;
+}
+
+/**
+ * Retries the latest import's failed files and continues any files it never
+ * reached, without downloading the rest again. False when an import is still
+ * running or there is nothing to retry.
+ */
+export async function retryDriveImport(): Promise<{ started: boolean; job: DriveImportJob | null }> {
+  const store = await getStore();
+  if (isRunningHere()) return { started: false, job: state.job };
+  const reopened = await store.reopenForRetry();
+  if (!reopened) return { started: false, job: await store.latestJob() };
+  logger.info({ jobId: reopened.id }, "Retrying a Drive import's failed and remaining files");
+  if (!(await resumeDriveImport())) watchForInterruptedImport();
+  return { started: true, job: state.job ?? reopened };
 }
 
 let resumerStarted = false;

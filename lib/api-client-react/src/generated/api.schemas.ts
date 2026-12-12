@@ -499,6 +499,11 @@ export interface DriveImportJob {
   error: string | null;
 }
 
+export interface RetryFailedDocumentsResult {
+  /** Number of documents queued for indexing again */
+  retried: number;
+}
+
 export interface DriveImportStatus {
   job: DriveImportJob | null;
 }

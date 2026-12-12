@@ -1,0 +1,105 @@
+import type { RetrievedChunk } from "./retrieval";
+
+/** A Qur'an verse or Hadith shown under the answer's "Reference" heading. */
+export type ScriptureItem =
+  | { kind: "quran"; surah: number; ayahFrom: number; ayahTo: number; arabic: string; translation: string }
+  | { kind: "hadith"; narrator: string; collection: string; number: string; arabic: string; translation: string };
+
+/** Verses in each surah, 1–114 (6,236 in all). */
+export const AYAH_COUNTS = [
+  7, 286, 200, 176, 120, 165, 206, 75, 129, 109, 123, 111, 43, 52, 99, 128, 111, 110, 98, 135, 112, 78, 118, 64, 77,
+  227, 93, 88, 69, 60, 34, 30, 73, 54, 45, 83, 182, 88, 75, 85, 54, 53, 89, 59, 37, 35, 38, 29, 18, 45, 60, 49, 62, 55,
+  78, 96, 29, 22, 24, 13, 14, 11, 11, 18, 12, 12, 30, 52, 52, 44, 28, 28, 20, 56, 40, 31, 50, 40, 46, 42, 29, 19, 36,
+  25, 22, 17, 19, 26, 30, 20, 15, 21, 11, 8, 8, 19, 5, 8, 8, 11, 11, 8, 3, 9, 5, 4, 7, 3, 6, 3, 5, 4, 5, 6,
+];
+
+const str = (value: unknown): string => (typeof value === "string" ? value.trim() : "");
+const int = (value: unknown): number => {
+  const n = typeof value === "string" ? Number(value) : value;
+  return typeof n === "number" && Number.isInteger(n) ? n : 0;
+};
+
+/** Reads the model's "scripture" field. Malformed items are left out. */
+export function parseScripture(value: unknown): ScriptureItem[] {
+  if (!Array.isArray(value)) return [];
+  const items: ScriptureItem[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const item = raw as Record<string, unknown>;
+    const translation = str(item.translation);
+    const arabic = str(item.arabic);
+    if (item.kind === "quran") {
+      const surah = int(item.surah);
+      const ayahFrom = int(item.ayahFrom);
+      const ayahTo = int(item.ayahTo) || ayahFrom;
+      items.push({ kind: "quran", surah, ayahFrom, ayahTo, arabic, translation });
+    } else if (item.kind === "hadith") {
+      const number = typeof item.number === "number" ? String(item.number) : str(item.number);
+      items.push({ kind: "hadith", narrator: str(item.narrator), collection: str(item.collection), number, arabic, translation });
+    }
+  }
+  return items;
+}
+
+/**
+ * Arabic reduced to its letters, so text from a PDF matches the same words typed
+ * with or without vowel marks: compatibility forms (PDF presentation forms) to
+ * plain letters, alef and ya variants unified, everything else removed.
+ */
+export function arabicLetters(text: string): string {
+  return text
+    .normalize("NFKC")
+    .replace(/[آأإٱ]/g, "ا")
+    .replace(/ى/g, "ي")
+    .replace(/[^ء-غف-ي]/g, "");
+}
+
+/** Shorter Arabic than this could match a library excerpt by chance. */
+const MIN_ARABIC_LETTERS = 10;
+
+function verseExists(surah: number, from: number, to: number): boolean {
+  const count = AYAH_COUNTS[surah - 1];
+  return count !== undefined && from >= 1 && to >= from && to <= count;
+}
+
+/**
+ * Keeps the references that can be trusted:
+ * - Arabic is kept only when the same text is in one of the library excerpts
+ *   the answer was given; otherwise only the translation and citation are shown.
+ * - A Qur'an verse that doesn't exist, or a Hadith without its narrator or
+ *   collection, is left out.
+ */
+export function verifyScripture(items: ScriptureItem[], chunks: RetrievedChunk[]): ScriptureItem[] {
+  let library: string | null = null;
+  const inLibrary = (arabic: string) => {
+    const letters = arabicLetters(arabic);
+    if (letters.length < MIN_ARABIC_LETTERS) return false;
+    library ??= chunks.map((chunk) => arabicLetters(chunk.text)).join("|");
+    return library.includes(letters);
+  };
+  return items
+    .filter((item) =>
+      item.kind === "quran"
+        ? verseExists(item.surah, item.ayahFrom, item.ayahTo)
+        : item.narrator.length > 0 && item.collection.length > 0,
+    )
+    .map((item) => (item.arabic && !inLibrary(item.arabic) ? { ...item, arabic: "" } : item))
+    .filter((item) => item.arabic || item.translation);
+}
+
+export function scriptureCitation(item: ScriptureItem): string {
+  if (item.kind === "quran") {
+    const ayahs = item.ayahTo > item.ayahFrom ? `${item.ayahFrom}–${item.ayahTo}` : `${item.ayahFrom}`;
+    return `Qur'an ${item.surah}:${ayahs}`;
+  }
+  return `${item.narrator}, ${item.collection}${item.number ? ` ${item.number}` : ""}`;
+}
+
+/** Markdown for one reference: the Arabic, its translation, then the citation. */
+export function formatScripture(item: ScriptureItem): string {
+  const lines: string[] = [];
+  if (item.arabic) lines.push(`> ${item.arabic.replace(/\s*\n\s*/g, " ")}`, ">");
+  if (item.translation) lines.push(`> ${item.translation.replace(/\s*\n\s*/g, " ")}`);
+  lines.push(`> — *${scriptureCitation(item)}*`);
+  return lines.join("\n");
+}

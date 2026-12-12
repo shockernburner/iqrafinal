@@ -73,6 +73,7 @@ import type {
   ReadinessStatus,
   RegisterInput,
   ResetPasswordInput,
+  RetryFailedDocumentsResult,
   Session,
   SiteContent,
   SiteStats,
@@ -2402,6 +2403,147 @@ export const useCancelAdminDriveImport = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCancelAdminDriveImportMutationOptions(options));
+    }
+
+export const getRetryAdminDriveImportUrl = () => {
+
+
+
+
+  return `/api/admin/documents/import-drive/retry`
+}
+
+/**
+ * Needs a single-use knowledge upload token in the `X-KB-Upload-Token` header, like starting an import. Files already imported are not downloaded again.
+ * @summary Retry the last Drive import's failed files and continue the files it never reached
+ */
+export const retryAdminDriveImport = async ( options?: RequestInit): Promise<DriveImportStatus> => {
+
+  return customFetch<DriveImportStatus>(getRetryAdminDriveImportUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getRetryAdminDriveImportMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryAdminDriveImport>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryAdminDriveImport>>, TError,void, TContext> => {
+
+const mutationKey = ['retryAdminDriveImport'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryAdminDriveImport>>, void> = () => {
+
+
+          return  retryAdminDriveImport(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryAdminDriveImportMutationResult = NonNullable<Awaited<ReturnType<typeof retryAdminDriveImport>>>
+
+    export type RetryAdminDriveImportMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Retry the last Drive import's failed files and continue the files it never reached
+ */
+export const useRetryAdminDriveImport = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryAdminDriveImport>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retryAdminDriveImport>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRetryAdminDriveImportMutationOptions(options));
+    }
+
+export const getRetryFailedAdminDocumentsUrl = () => {
+
+
+
+
+  return `/api/admin/documents/retry-failed`
+}
+
+/**
+ * @summary Queue every document whose indexing failed for indexing again
+ */
+export const retryFailedAdminDocuments = async ( options?: RequestInit): Promise<RetryFailedDocumentsResult> => {
+
+  return customFetch<RetryFailedDocumentsResult>(getRetryFailedAdminDocumentsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getRetryFailedAdminDocumentsMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryFailedAdminDocuments>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof retryFailedAdminDocuments>>, TError,void, TContext> => {
+
+const mutationKey = ['retryFailedAdminDocuments'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof retryFailedAdminDocuments>>, void> = () => {
+
+
+          return  retryFailedAdminDocuments(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RetryFailedAdminDocumentsMutationResult = NonNullable<Awaited<ReturnType<typeof retryFailedAdminDocuments>>>
+
+    export type RetryFailedAdminDocumentsMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Queue every document whose indexing failed for indexing again
+ */
+export const useRetryFailedAdminDocuments = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof retryFailedAdminDocuments>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof retryFailedAdminDocuments>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRetryFailedAdminDocumentsMutationOptions(options));
     }
 
 export const getUploadAdminTrainingDatasetUrl = () => {

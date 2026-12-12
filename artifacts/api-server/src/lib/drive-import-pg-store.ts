@@ -218,4 +218,51 @@ export const pgDriveImportStore: DriveImportStore = {
       [owner],
     );
   },
+
+  async reopenForRetry() {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      const latest = await client.query<JobRow>(
+        `SELECT * FROM drive_import_jobs ORDER BY started_at DESC LIMIT 1 FOR UPDATE`,
+      );
+      const row = latest.rows[0];
+      const otherUnfinished = await client.query(`SELECT 1 FROM drive_import_jobs WHERE finished_at IS NULL LIMIT 1`);
+      if (!row || !row.finished_at || otherUnfinished.rowCount) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      const reset = await client.query(
+        `UPDATE drive_import_files SET outcome = NULL, detail = NULL, attempts = 0
+          WHERE job_id = $1 AND outcome = 'failed'`,
+        [row.id],
+      );
+      const failedFiles = reset.rowCount ?? 0;
+      const unreached = await client.query(
+        `SELECT 1 FROM drive_import_files WHERE job_id = $1 AND outcome IS NULL LIMIT 1`,
+        [row.id],
+      );
+      if (row.status !== "failed" && failedFiles === 0 && !unreached.rowCount) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      const reopened = await client.query<JobRow>(
+        `UPDATE drive_import_jobs
+            SET failed = failed - $2, processed = processed - $2,
+                status = CASE WHEN total_files > 0 THEN 'running' ELSE 'scanning' END,
+                finished_at = NULL, error = NULL, current_file = NULL,
+                cancel_requested = false, owner = NULL, heartbeat_at = 'epoch'
+          WHERE id = $1
+          RETURNING *`,
+        [row.id, failedFiles],
+      );
+      await client.query("COMMIT");
+      return toJob(reopened.rows[0]!);
+    } catch (error) {
+      await client.query("ROLLBACK").catch(() => {});
+      throw error;
+    } finally {
+      client.release();
+    }
+  },
 };

@@ -860,6 +860,64 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /admin/documents/import-drive/retry:
+    post:
+      operationId: retryAdminDriveImport
+      tags: [admin]
+      summary: Retry the last Drive import's failed files and continue the files it never reached
+      description: >
+        Needs a single-use knowledge upload token in the `X-KB-Upload-Token`
+        header, like starting an import. Files already imported are not
+        downloaded again.
+      responses:
+        "200":
+          description: Import resumed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriveImportStatus"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin or upload token required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: An import is running, or there is nothing to retry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/documents/retry-failed:
+    post:
+      operationId: retryFailedAdminDocuments
+      tags: [admin]
+      summary: Queue every document whose indexing failed for indexing again
+      responses:
+        "200":
+          description: Failed documents queued again
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RetryFailedDocumentsResult"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /admin/training/upload:
     post:
       operationId: uploadAdminTrainingDataset
@@ -2186,6 +2244,13 @@ components:
             $ref: "#/components/schemas/DriveImportResult"
         error:
           type: ["string", "null"]
+    RetryFailedDocumentsResult:
+      type: object
+      required: [retried]
+      properties:
+        retried:
+          type: integer
+          description: Number of documents queued for indexing again
     DriveImportStatus:
       type: object
       required: [job]

@@ -2,6 +2,7 @@ import { PDFParse } from "pdf-parse";
 import mammoth from "mammoth";
 import { pool } from "@workspace/db";
 import { logger } from "./logger";
+import { isTransientDbError } from "./db-errors";
 import { onIngestionWake } from "./ingestion-signal";
 import { deleteKnowledgeObject, readKnowledgeObject } from "./knowledge-upload";
 
@@ -252,6 +253,19 @@ async function processJob(job: ClaimedJob) {
       // The job was reclaimed and belongs to another attempt now — do not
       // touch job or document-version state, and never delete the source.
       logger.warn({ jobId: job.id }, "Ingestion job ownership lost; abandoning attempt");
+      return;
+    }
+    if (isTransientDbError(error)) {
+      // The database dropped the connection: not this document's fault. Put the
+      // job back in the queue for when the database is back. If even this can't
+      // be written, the stale-job sweep requeues it later.
+      await pool.query(
+        `UPDATE ingestion_jobs
+         SET status = 'queued', started_at = NULL, progress = 0, attempt_token = NULL, updated_at = now()
+         WHERE id = $1 AND attempt_token = $2 AND status = 'processing'`,
+        [job.id, job.attempt_token],
+      );
+      logger.warn({ jobId: job.id, err: error }, "Ingestion job interrupted by a database connection error; requeued");
       return;
     }
     const message = error instanceof Error ? error.message : "Unknown ingestion failure.";

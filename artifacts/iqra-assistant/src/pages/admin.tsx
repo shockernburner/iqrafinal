@@ -9,6 +9,7 @@ import {
   useGetAdminGrowth,
   uploadAdminDocumentsBatch,
   startAdminDriveImport,
+  retryAdminDriveImport,
   useGetKbUploadStatus,
   useGetAdminDriveImport,
   useCancelAdminDriveImport,
@@ -83,7 +84,7 @@ export default function AdminDashboard() {
   // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
   const { data: kbStatus } = useGetKbUploadStatus({ query: { retry: false } });
   const kbEligible = kbStatus?.eligible ?? false;
-  const [kbGateFor, setKbGateFor] = useState<"upload" | "drive" | null>(null);
+  const [kbGateFor, setKbGateFor] = useState<"upload" | "drive" | "drive-retry" | null>(null);
   const kbTokenRef = useRef<string | null>(null);
   const kbHeaders = () => {
     const token = kbTokenRef.current;
@@ -96,6 +97,7 @@ export default function AdminDashboard() {
     setKbGateFor(null);
     if (target === "upload") setIsUploadOpen(true);
     if (target === "drive") setIsDriveOpen(true);
+    if (target === "drive-retry") retryDrive.mutate();
   };
   const isKbGrantError = (err: any) => err?.status === 401 || err?.status === 403;
 
@@ -209,6 +211,22 @@ export default function AdminDashboard() {
       });
       if (isKbGrantError(err)) setIsDriveOpen(false);
     },
+  });
+  // A finished import with failed files, or one that stopped before the end, can be continued.
+  const driveRetryable =
+    !!driveJob && !driveActive && (driveJob.status === "failed" || driveJob.failed > 0 || driveJob.processed < driveJob.totalFiles);
+  const retryDrive = useMutation({
+    mutationFn: () => retryAdminDriveImport({ headers: kbHeaders() }),
+    onSuccess: () => {
+      toast({ title: "Drive import resumed", description: "Failed files are tried again and the remaining files continue." });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/documents/import-drive"] });
+    },
+    onError: (err: any) =>
+      toast({
+        title: "Could not resume import",
+        description: err?.data?.error ?? err?.message ?? "Unexpected error",
+        variant: "destructive",
+      }),
   });
   const cancelDrive = useCancelAdminDriveImport({
     mutation: {
@@ -474,7 +492,13 @@ export default function AdminDashboard() {
                   <KbUploadGate
                     open={kbGateFor !== null}
                     configured={kbStatus?.configured ?? false}
-                    actionLabel={kbGateFor === "drive" ? "import from Google Drive" : "upload documents"}
+                    actionLabel={
+                      kbGateFor === "drive"
+                        ? "import from Google Drive"
+                        : kbGateFor === "drive-retry"
+                          ? "resume the Google Drive import"
+                          : "upload documents"
+                    }
                     onOpenChange={(open) => !open && setKbGateFor(null)}
                     onUnlocked={onKbUnlocked}
                   />
@@ -574,6 +598,12 @@ export default function AdminDashboard() {
                         {driveActive && (
                           <Button size="sm" variant="outline" onClick={() => cancelDrive.mutate()} disabled={cancelDrive.isPending}>
                             Cancel Import
+                          </Button>
+                        )}
+                        {driveRetryable && kbEligible && (
+                          <Button size="sm" variant="outline" onClick={() => setKbGateFor("drive-retry")} disabled={retryDrive.isPending}>
+                            {retryDrive.isPending ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                            Resume / retry failed files
                           </Button>
                         )}
                       </div>

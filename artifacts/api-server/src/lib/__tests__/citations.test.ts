@@ -52,15 +52,24 @@ describe("bookTitle", () => {
 });
 
 describe("references to split books", () => {
-  it("lists the parts of one book as a single reference, without the parts' page numbers", () => {
+  it("lists the parts of one book as a single reference, with the book's page numbers", () => {
     const chunks = [
       chunk("Sahih Sunan Abi Dawood-0013-0018", "a\n-- 5 of 6 --\nb"),
-      chunk("Majmu-al-Fatawa-Volume-1-199-204", "c"),
-      chunk("Sahih Sunan Abi Dawood-0019-0024", "d"),
+      chunk("Majmu-al-Fatawa-Volume-1-199-204", "c\n-- 3 of 6 --\nd"),
+      chunk("Sahih Sunan Abi Dawood-0019-0024", "d\n-- 1 of 6 --\ne"),
     ];
     const result = resolveCitations(["One [1]. Two [2]. Three [3, 1]."], chunks);
     expect(result.texts).toEqual(["One [1]. Two [2]. Three [1]."]);
-    expect(result.references.map(formatReference)).toEqual(["Sahih Sunan Abi Dawood", "Majmu-al-Fatawa"]);
+    expect(result.references.map(formatReference)).toEqual([
+      "Sahih Sunan Abi Dawood, pp. 17–18; pp. 19–20",
+      "Majmu-al-Fatawa, Vol. 1, pp. 201–202",
+    ]);
+  });
+
+  it("shows no pages for a part when its name and page count don't agree, or the page isn't known", () => {
+    const chunks = [chunk("Sahih Sunan Abi Dawood-0013-0018", "a\n-- 5 of 9 --\nb"), chunk("A-0001-0006", "no markers")];
+    const result = resolveCitations(["[1] [2]"], chunks);
+    expect(result.references.map(formatReference)).toEqual(["Sahih Sunan Abi Dawood", "A"]);
   });
 
   it("keeps page numbers for a book that wasn't split, listing each once", () => {

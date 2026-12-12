@@ -49,13 +49,15 @@ import {
   UploadAdminDocumentResponse,
   UploadAdminDocumentsBatchResponse,
   GetAdminDriveImportResponse,
+  RetryAdminDriveImportResponse,
+  RetryFailedAdminDocumentsResponse,
   UploadAdminTrainingDatasetResponse,
 } from "@workspace/api-zod";
 import { attachUser, requireAdmin, requireLegalAccepted } from "../lib/auth";
 import { getAdminMaintenanceStatus, startAdminMaintenance } from "../lib/admin-maintenance";
 import { storeKnowledgeUpload } from "../lib/knowledge-upload";
 import { wakeIngestionWorker } from "../lib/ingestion-signal";
-import { startDriveImport, getDriveImportStatus, cancelDriveImport } from "../lib/drive-import";
+import { startDriveImport, getDriveImportStatus, cancelDriveImport, retryDriveImport } from "../lib/drive-import";
 import { addTrainingRecord, bulkAddTrainingRecords, loadTrainingRecords } from "../lib/training-data";
 import {
   hasKbUploadPassword,
@@ -557,6 +559,31 @@ router.post("/documents/import-drive/cancel", async (_req, res) => {
     return;
   }
   res.json(GetAdminDriveImportResponse.parse({ job: await getDriveImportStatus() }));
+});
+
+router.post("/documents/import-drive/retry", requireKbUploadGrant, async (_req, res) => {
+  const result = await retryDriveImport();
+  if (!result.started) {
+    res.status(409).json({
+      error: "Nothing to retry: an import is still running, or the last import finished without failed or remaining files.",
+    });
+    return;
+  }
+  res.json(RetryAdminDriveImportResponse.parse({ job: result.job }));
+});
+
+// Before "/documents/:id", which would otherwise take "retry-failed" as an id.
+router.post("/documents/retry-failed", async (_req, res) => {
+  // The same rule as retrying one document: only failed jobs of failed current
+  // versions, whose original file is still in storage.
+  const retried = await pool.query(
+    `UPDATE ingestion_jobs SET status = 'queued', retry_count = retry_count + 1, error_message = NULL, updated_at = now()
+     WHERE status = 'failed'
+       AND document_version_id IN (SELECT current_version_id FROM documents)
+       AND document_version_id IN (SELECT id FROM document_versions WHERE status = 'failed')`,
+  );
+  if (retried.rowCount) wakeIngestionWorker();
+  res.json(RetryFailedAdminDocumentsResponse.parse({ retried: retried.rowCount ?? 0 }));
 });
 
 router.post("/documents/upload", requireKbUploadGrant, uploadBudgetGuard, withMulterErrors(upload.single("file")), async (req, res) => {

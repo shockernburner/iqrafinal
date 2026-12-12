@@ -589,6 +589,42 @@ export const CancelAdminDriveImportResponse = zod.object({
 
 
 /**
+ * Needs a single-use knowledge upload token in the `X-KB-Upload-Token` header, like starting an import. Files already imported are not downloaded again.
+ * @summary Retry the last Drive import's failed files and continue the files it never reached
+ */
+export const RetryAdminDriveImportResponse = zod.object({
+  "job": zod.union([zod.object({
+  "id": zod.string(),
+  "folderUrl": zod.string(),
+  "status": zod.enum(['scanning', 'running', 'succeeded', 'failed', 'cancelled']),
+  "startedAt": zod.string(),
+  "finishedAt": zod.string().nullable(),
+  "totalFiles": zod.number(),
+  "processed": zod.number(),
+  "imported": zod.number(),
+  "duplicates": zod.number(),
+  "skipped": zod.number(),
+  "failed": zod.number(),
+  "currentFile": zod.string().nullable(),
+  "recentResults": zod.array(zod.object({
+  "fileName": zod.string(),
+  "outcome": zod.enum(['imported', 'duplicate', 'skipped', 'failed']),
+  "detail": zod.string().nullable()
+})),
+  "error": zod.string().nullable()
+}),zod.null()])
+})
+
+
+/**
+ * @summary Queue every document whose indexing failed for indexing again
+ */
+export const RetryFailedAdminDocumentsResponse = zod.object({
+  "retried": zod.number().describe('Number of documents queued for indexing again')
+})
+
+
+/**
  * @summary Bulk upload a training dataset (Excel .xlsx or .csv)
  */
 export const UploadAdminTrainingDatasetBody = zod.object({

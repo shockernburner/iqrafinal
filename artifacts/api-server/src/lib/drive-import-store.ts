@@ -69,6 +69,13 @@ export interface DriveImportStore {
   claimStale(owner: string, staleAfterMs: number): Promise<ClaimedDriveImport | null>;
   /** Hands this owner's unfinished imports over immediately (graceful shutdown). */
   release(owner: string): Promise<void>;
+  /**
+   * Reopens the latest import if it finished failed or with failed files: its
+   * failed files lose their outcome so they are tried again, and the job is left
+   * unfinished and unowned for claimStale. Null if another import is unfinished
+   * or there is nothing to retry.
+   */
+  reopenForRetry(): Promise<DriveImportJob | null>;
 }
 
 type MemoryJob = {
@@ -182,5 +189,29 @@ export class MemoryDriveImportStore implements DriveImportStore {
     for (const entry of this.jobs) {
       if (entry.owner === owner && !entry.job.finishedAt) entry.heartbeatAt = 0;
     }
+  }
+
+  async reopenForRetry() {
+    const entry = this.jobs[this.jobs.length - 1];
+    if (!entry || !entry.job.finishedAt || this.unfinished()) return null;
+    const failed = entry.files.filter((f) => f.outcome === "failed");
+    const unreached = entry.files.some((f) => f.outcome === null);
+    if (entry.job.status !== "failed" && failed.length === 0 && !unreached) return null;
+    for (const file of failed) {
+      file.outcome = null;
+      file.detail = null;
+      file.attempts = 0;
+    }
+    const job = entry.job;
+    job.failed -= failed.length;
+    job.processed -= failed.length;
+    job.status = job.totalFiles > 0 ? "running" : "scanning";
+    job.finishedAt = null;
+    job.error = null;
+    job.currentFile = null;
+    entry.owner = null;
+    entry.cancelRequested = false;
+    entry.heartbeatAt = 0;
+    return clone(job);
   }
 }

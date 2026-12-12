@@ -242,3 +242,74 @@ describe("Resuming an interrupted Drive import", () => {
     expect(saved.job.processed).toBe(done);
   });
 });
+
+describe("A database drop during an import", () => {
+  it("pauses the import instead of failing it, and resumes it by itself when the database is back", async () => {
+    const { startDriveImportResumer } = await import("../drive-import.js");
+    const files = makeFiles(5);
+    const drive = stubDrive(files);
+    vi.mocked(storeKnowledgeUpload)
+      .mockResolvedValueOnce({ documentId: "d", versionId: "v", jobId: "j", sha256: "1", ingestionStatus: "queued" } as const)
+      .mockResolvedValueOnce({ documentId: "d", versionId: "v", jobId: "j", sha256: "2", ingestionStatus: "queued" } as const)
+      .mockRejectedValueOnce(new Error("Connection terminated unexpectedly"));
+    startDriveImportResumer();
+
+    await startDriveImport(FOLDER_URL, "user-1");
+    await vi.advanceTimersByTimeAsync(1_000);
+    const paused = await store.latestJob();
+    expect(paused?.status).toBe("running");
+    expect(paused?.finishedAt).toBeNull();
+    expect(paused?.failed).toBe(0);
+
+    // The resumer looks again within a minute and continues from file 3.
+    await vi.advanceTimersByTimeAsync(61_000);
+    const done = await waitForTerminal();
+    expect(done.status).toBe("succeeded");
+    expect(done.imported).toBe(5);
+    expect(done.failed).toBe(0);
+    expect(drive.downloaded.filter((id) => id === "file-01")).toHaveLength(1);
+    expect(drive.downloaded).toContain("file-03");
+  });
+});
+
+describe("Retrying a finished import", () => {
+  /** A previous server's import that failed with file 3 failed and file 4 never reached. */
+  async function seedFailed(files: Array<{ id: string; name: string }>) {
+    const job = await seedInterrupted(files, 2);
+    job.processed += 1;
+    job.failed += 1;
+    const failed = { fileName: files[2]!.name, outcome: "failed" as const, detail: "Download failed (HTTP 500)." };
+    job.recentResults = [failed, ...job.recentResults];
+    await store.recordFile(job, DEAD_OWNER, 2, failed);
+    job.status = "failed";
+    job.error = "Connection terminated unexpectedly";
+    job.finishedAt = new Date().toISOString();
+    await store.finishJob(job, DEAD_OWNER);
+  }
+
+  it("downloads only the failed and unreached files, then finishes with corrected counts", async () => {
+    const { retryDriveImport } = await import("../drive-import.js");
+    const files = makeFiles(4);
+    const drive = stubDrive(files);
+    await seedFailed(files);
+
+    const result = await retryDriveImport();
+    expect(result.started).toBe(true);
+    const done = await waitForTerminal();
+    expect(drive.downloaded).toEqual(["file-03", "file-04"]);
+    expect(drive.listings()).toBe(0);
+    expect(done).toMatchObject({ status: "succeeded", processed: 4, imported: 4, failed: 0, error: null });
+  });
+
+  it("has nothing to retry after an import that finished without failures", async () => {
+    const { retryDriveImport } = await import("../drive-import.js");
+    const files = makeFiles(2);
+    stubDrive(files);
+    const job = await seedInterrupted(files, 2);
+    job.status = "succeeded";
+    job.finishedAt = new Date().toISOString();
+    await store.finishJob(job, DEAD_OWNER);
+
+    expect((await retryDriveImport()).started).toBe(false);
+  });
+});
