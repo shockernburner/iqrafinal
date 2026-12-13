@@ -33,6 +33,7 @@ import {
   GetAdminGrowthResponse,
   GetAdminMaintenanceResponse,
   GetAdminOverviewResponse,
+  GetAdminQuestionUsageResponse,
   ListAdminDonationsResponse,
   ListAdminDocumentsResponse,
   ListAdminDocumentsQueryParams,
@@ -67,6 +68,7 @@ import {
   verifyKbUploadPassword,
 } from "../lib/kb-upload-auth";
 import { normalizeCountry } from "../lib/pricing";
+import { monthKey } from "../lib/entitlements";
 import { PitchVideoError, resolvePitchVideo } from "../lib/pitch-video";
 import { corporateSponsorLogoUrl, detectLogoMime, MAX_LOGO_BYTES } from "../lib/corporate-sponsors";
 
@@ -172,6 +174,27 @@ async function parseTrainingDataset(
 }
 
 router.use(attachUser, requireAdmin, requireLegalAccepted);
+
+// Rough model cost of one answer, from the answers' logged token counts
+// (Sonnet ~$0.05-0.07, Haiku ~$0.004). The Anthropic bill is the exact figure.
+const ESTIMATED_COST_USD: Record<string, number> = { sonnet: 0.06, haiku: 0.004 };
+
+router.get("/question-usage", async (_req, res) => {
+  const { rows } = await pool.query<{ source: string; tier: string; questions: string }>(
+    `SELECT source, tier, count(*) AS questions FROM question_usage
+      WHERE created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+      GROUP BY source, tier ORDER BY count(*) DESC`,
+  );
+  const usage = rows.map((row) => ({ source: row.source, tier: row.tier, questions: Number(row.questions) }));
+  const estimatedCostUsd = usage.reduce((sum, row) => sum + row.questions * (ESTIMATED_COST_USD[row.tier] ?? 0), 0);
+  res.json(
+    GetAdminQuestionUsageResponse.parse({
+      month: monthKey(),
+      rows: usage,
+      estimatedCostUsd: Math.round(estimatedCostUsd * 100) / 100,
+    }),
+  );
+});
 
 router.get("/overview", async (_req, res) => {
   const [documentsTotal, activeDocuments, usersTotal, adminsTotal, donations, trainingRecords, recentUsers, questionsReplied] =

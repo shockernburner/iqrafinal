@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart } from "lucide-react";
+import { LogOut, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart, CreditCard } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListChats, useCreateChat } from "@workspace/api-client-react";
 import logoPng from "@/assets/logo.png";
@@ -125,6 +125,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
               Admin Dashboard
             </Button>
           )}
+          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/plans")}>
+            <CreditCard className="w-4 h-4 mr-2" />
+            Questions &amp; Plans
+          </Button>
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
             <Heart className="w-4 h-4 mr-2" />
             Support IQRA

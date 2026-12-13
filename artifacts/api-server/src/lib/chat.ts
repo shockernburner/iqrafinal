@@ -4,7 +4,13 @@ import { formatReference, resolveCitations, type Reference } from "./citations";
 import { logger } from "./logger";
 import { searchKnowledgeChunks, type RetrievedChunk } from "./retrieval";
 import { formatScripture, scriptureCitation, verifyScripture, type ScriptureItem } from "./scripture";
-import { englishSearchTerms, generateLlmChatResponse, localizeMessage, needsEnglishSearchTerms } from "./iqra-llm";
+import {
+  englishSearchTerms,
+  generateLlmChatResponse,
+  localizeMessage,
+  needsEnglishSearchTerms,
+  type ModelTier,
+} from "./iqra-llm";
 
 export type ChatApiPayload = {
   basmala: string;
@@ -94,7 +100,11 @@ async function searchMore(queries: string[], given: RetrievedChunk[]): Promise<R
   return found;
 }
 
-export async function generateIqraChatResponse(prompt: string, signal?: AbortSignal): Promise<ChatApiPayload> {
+export async function generateIqraChatResponse(
+  prompt: string,
+  signal?: AbortSignal,
+  tier: ModelTier = "sonnet",
+): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
 
   if (policy.requiresComparativeReligionRefusal) {
@@ -121,6 +131,7 @@ export async function generateIqraChatResponse(prompt: string, signal?: AbortSig
   const { result: llm, chunks } = await generateLlmChatResponse(prompt, firstChunks, {
     search: (queries) => searchMore(queries, firstChunks),
     signal,
+    tier,
   });
   const { texts, references } = resolveCitations([llm.answer, ...llm.framework], chunks);
   const [answer = "", ...framework] = texts;

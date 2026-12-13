@@ -10,6 +10,7 @@ import Landing from "@/pages/landing";
 import Chat from "@/pages/chat";
 import Donate from "@/pages/donate";
 import ThankYou from "@/pages/thank-you";
+import Plans from "@/pages/plans";
 import AdminDashboard from "@/pages/admin";
 import Terms from "@/pages/terms";
 import Privacy from "@/pages/privacy";
@@ -97,6 +98,9 @@ function Router() {
       </Route>
       <Route path="/donate/thank-you">
         {() => <ProtectedRoute component={ThankYou} />}
+      </Route>
+      <Route path="/plans">
+        {() => <ProtectedRoute component={Plans} />}
       </Route>
       <Route path="/admin">
         {() => <ProtectedRoute component={AdminDashboard} adminOnly={true} />}

@@ -51,6 +51,10 @@ export async function recordDonationFromSession(
     donationFromSession(session);
 
   if (amountUsdCents <= 0) return false;
+  // Question packs and Plus are purchases, not donations (a donation makes the
+  // donor's questions unlimited).
+  const kind = session.metadata?.["kind"];
+  if (kind === "pack" || kind === "plus") return false;
 
   const { rowCount } = await pool.query(
     `INSERT INTO donations

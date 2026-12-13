@@ -17,6 +17,74 @@ export interface ReadinessStatus {
   checks: ReadinessStatusChecks;
 }
 
+export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
+
+
+export const QuotaErrorCode = {
+  quota_exhausted: 'quota_exhausted',
+  fair_use_limit: 'fair_use_limit',
+} as const;
+
+export interface QuotaError {
+  error: string;
+  code: QuotaErrorCode;
+}
+
+export type BillingStatusMonthlyFreeModel = typeof BillingStatusMonthlyFreeModel[keyof typeof BillingStatusMonthlyFreeModel];
+
+
+export const BillingStatusMonthlyFreeModel = {
+  sonnet: 'sonnet',
+  haiku: 'haiku',
+} as const;
+
+export interface BillingStatus {
+  /** Admins and past donors ask without limit */
+  unlimited: boolean;
+  /**
+     * When Plus ends (ISO time), or null without Plus
+     * @nullable
+     */
+  plusUntil: string | null;
+  freeSonnetLeft: number;
+  packCredits: number;
+  monthlyFreeLeft: number;
+  monthlyFreeModel: BillingStatusMonthlyFreeModel;
+  /** A Stripe subscription exists that the portal can manage */
+  hasSubscription: boolean;
+}
+
+export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
+
+
+export const BillingCheckoutInputProduct = {
+  pack20: 'pack20',
+  pack100: 'pack100',
+  plus_monthly: 'plus_monthly',
+  plus_yearly: 'plus_yearly',
+} as const;
+
+export interface BillingCheckoutInput {
+  product: BillingCheckoutInputProduct;
+}
+
+export interface BillingUrl {
+  /** @nullable */
+  url?: string | null;
+}
+
+export type AdminQuestionUsageRowsItem = {
+  source: string;
+  tier: string;
+  questions: number;
+};
+
+export interface AdminQuestionUsage {
+  month: string;
+  rows: AdminQuestionUsageRowsItem[];
+  estimatedCostUsd: number;
+}
+
 export interface ErrorResponse {
   error: string;
 }

@@ -20,6 +20,8 @@ tags:
     description: Admin dashboard operations
   - name: donate
     description: Donations via Stripe
+  - name: billing
+    description: Question packs and the Plus subscription via Stripe
   - name: content
     description: Public site content, stats, donors, and corporate sponsors
   - name: voice
@@ -270,6 +272,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No questions left (free, pack or monthly)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
+        "429":
+          description: Plus fair-use limit reached for today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
   /chat/async:
     post:
       operationId: startChatJob
@@ -300,6 +314,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No questions left (free, pack or monthly)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
+        "429":
+          description: Plus fair-use limit reached for today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
   /chat/async/{jobId}:
     get:
       operationId: getChatJob
@@ -1091,6 +1117,103 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /billing/status:
+    get:
+      operationId: getBillingStatus
+      tags: [billing]
+      summary: Questions left and Plus status for the signed-in user
+      responses:
+        "200":
+          description: Billing status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingStatus"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /billing/checkout:
+    post:
+      operationId: createBillingCheckout
+      tags: [billing]
+      summary: Create a Stripe Checkout session for a question pack or Plus
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingCheckoutInput"
+      responses:
+        "200":
+          description: Checkout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingUrl"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Plus is already active
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /billing/portal:
+    post:
+      operationId: createBillingPortal
+      tags: [billing]
+      summary: Open the Stripe customer portal to manage or cancel Plus
+      responses:
+        "200":
+          description: Portal session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingUrl"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No subscription to manage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/question-usage:
+    get:
+      operationId: getAdminQuestionUsage
+      tags: [admin]
+      summary: Questions asked this month by kind, with the estimated model cost
+      responses:
+        "200":
+          description: Question usage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminQuestionUsage"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /content:
     get:
       operationId: getSiteContent
@@ -1613,6 +1736,69 @@ components:
           additionalProperties:
             type: string
 
+    QuotaError:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum: [quota_exhausted, fair_use_limit]
+    BillingStatus:
+      type: object
+      required: [unlimited, plusUntil, freeSonnetLeft, packCredits, monthlyFreeLeft, monthlyFreeModel, hasSubscription]
+      properties:
+        unlimited:
+          type: boolean
+          description: Admins and past donors ask without limit
+        plusUntil:
+          type: ["string", "null"]
+          description: When Plus ends (ISO time), or null without Plus
+        freeSonnetLeft:
+          type: integer
+        packCredits:
+          type: integer
+        monthlyFreeLeft:
+          type: integer
+        monthlyFreeModel:
+          type: string
+          enum: [sonnet, haiku]
+        hasSubscription:
+          type: boolean
+          description: A Stripe subscription exists that the portal can manage
+    BillingCheckoutInput:
+      type: object
+      required: [product]
+      properties:
+        product:
+          type: string
+          enum: [pack20, pack100, plus_monthly, plus_yearly]
+    BillingUrl:
+      type: object
+      properties:
+        url:
+          type: ["string", "null"]
+    AdminQuestionUsage:
+      type: object
+      required: [month, rows, estimatedCostUsd]
+      properties:
+        month:
+          type: string
+        rows:
+          type: array
+          items:
+            type: object
+            required: [source, tier, questions]
+            properties:
+              source:
+                type: string
+              tier:
+                type: string
+              questions:
+                type: integer
+        estimatedCostUsd:
+          type: number
     ErrorResponse:
       type: object
       required: [error]

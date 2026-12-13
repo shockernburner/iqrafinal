@@ -730,6 +730,54 @@ export const CreateDonationCheckoutResponse = zod.object({
 
 
 /**
+ * @summary Questions left and Plus status for the signed-in user
+ */
+export const GetBillingStatusResponse = zod.object({
+  "unlimited": zod.boolean().describe('Admins and past donors ask without limit'),
+  "plusUntil": zod.string().nullable().describe('When Plus ends (ISO time), or null without Plus'),
+  "freeSonnetLeft": zod.number(),
+  "packCredits": zod.number(),
+  "monthlyFreeLeft": zod.number(),
+  "monthlyFreeModel": zod.enum(['sonnet', 'haiku']),
+  "hasSubscription": zod.boolean().describe('A Stripe subscription exists that the portal can manage')
+})
+
+
+/**
+ * @summary Create a Stripe Checkout session for a question pack or Plus
+ */
+export const CreateBillingCheckoutBody = zod.object({
+  "product": zod.enum(['pack20', 'pack100', 'plus_monthly', 'plus_yearly'])
+})
+
+export const CreateBillingCheckoutResponse = zod.object({
+  "url": zod.string().nullish()
+})
+
+
+/**
+ * @summary Open the Stripe customer portal to manage or cancel Plus
+ */
+export const CreateBillingPortalResponse = zod.object({
+  "url": zod.string().nullish()
+})
+
+
+/**
+ * @summary Questions asked this month by kind, with the estimated model cost
+ */
+export const GetAdminQuestionUsageResponse = zod.object({
+  "month": zod.string(),
+  "rows": zod.array(zod.object({
+  "source": zod.string(),
+  "tier": zod.string(),
+  "questions": zod.number()
+})),
+  "estimatedCostUsd": zod.number()
+})
+
+
+/**
  * @summary Get editable site content (public)
  */
 export const GetSiteContentResponse = zod.object({
