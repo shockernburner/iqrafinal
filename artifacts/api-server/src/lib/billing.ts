@@ -4,13 +4,15 @@ import { logger } from "./logger";
 
 /**
  * What can be bought. One flat US-dollar price everywhere, so there is no
- * cheaper country to buy from and resell.
+ * cheaper country to buy from and resell. Each price covers the most Sonnet
+ * answers it can buy (Plus: PLUS_QUESTIONS_PER_MONTH a month) after Stripe's fee,
+ * so no purchase loses money; __tests__/billing-prices.test.ts checks this.
  */
 export const PRODUCTS = {
-  pack20: { kind: "pack", name: "IQRA: 20 questions", cents: 200, credits: 20 },
-  pack100: { kind: "pack", name: "IQRA: 100 questions", cents: 499, credits: 100 },
-  plus_monthly: { kind: "plus", name: "IQRA Plus (monthly)", cents: 999, interval: "month" },
-  plus_yearly: { kind: "plus", name: "IQRA Plus (yearly)", cents: 6999, interval: "year" },
+  pack20: { kind: "pack", name: "IQRA: 20 questions", cents: 299, credits: 20 },
+  pack100: { kind: "pack", name: "IQRA: 100 questions", cents: 999, credits: 100 },
+  plus_monthly: { kind: "plus", name: "IQRA Plus (monthly)", cents: 1799, interval: "month" },
+  plus_yearly: { kind: "plus", name: "IQRA Plus (yearly)", cents: 17999, interval: "year" },
 } as const;
 
 export type ProductId = keyof typeof PRODUCTS;

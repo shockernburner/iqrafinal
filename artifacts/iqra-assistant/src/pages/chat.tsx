@@ -36,13 +36,13 @@ const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
 class ClientRequestTimeoutError extends Error {}
 
-type QuotaError = { code: "quota_exhausted" | "fair_use_limit"; error: string };
+type QuotaError = { code: "quota_exhausted" | "plus_limit"; error: string };
 
 /** The server's 402/429 answer when the user has no questions left. */
 function quotaErrorOf(error: unknown): QuotaError | null {
   const status = (error as { status?: unknown } | null)?.status;
   const data = (error as { data?: Partial<QuotaError> | null } | null)?.data;
-  if ((status === 402 || status === 429) && (data?.code === "quota_exhausted" || data?.code === "fair_use_limit")) {
+  if ((status === 402 || status === 429) && (data?.code === "quota_exhausted" || data?.code === "plus_limit")) {
     return { code: data.code, error: data.error ?? "" };
   }
   return null;
@@ -484,7 +484,7 @@ export default function Chat() {
             {quotaError && (
               <div className="ml-10 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm space-y-3" role="alert" data-testid="chat-quota">
                 <p>{quotaError.error}</p>
-                {quotaError.code === "quota_exhausted" && <PlanOptions />}
+                <PlanOptions showPlus={quotaError.code === "quota_exhausted"} />
                 <Link href="/plans" className="inline-block text-primary hover:underline">
                   See all plans
                 </Link>
@@ -537,7 +537,7 @@ export default function Chat() {
           {billing.data && (
             <p className="text-center text-xs text-muted-foreground mt-2" data-testid="chat-quota-line">
               {quotaSummary(billing.data)}{" "}
-              {!billing.data.unlimited && !billing.data.plusUntil && (
+              {!billing.data.unlimited && (
                 <Link href="/plans" className="text-primary hover:underline">
                   Get more
                 </Link>

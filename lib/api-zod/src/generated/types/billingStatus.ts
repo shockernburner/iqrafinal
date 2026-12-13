@@ -15,6 +15,11 @@ export interface BillingStatus {
      * @nullable
      */
   plusUntil: string | null;
+  /**
+     * Plus questions left this month, or null without Plus
+     * @nullable
+     */
+  plusQuestionsLeft: number | null;
   freeSonnetLeft: number;
   packCredits: number;
   monthlyFreeLeft: number;

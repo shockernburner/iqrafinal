@@ -279,7 +279,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuotaError"
         "429":
-          description: Plus fair-use limit reached for today
+          description: This month's Plus questions are used up
           content:
             application/json:
               schema:
@@ -321,7 +321,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/QuotaError"
         "429":
-          description: Plus fair-use limit reached for today
+          description: This month's Plus questions are used up
           content:
             application/json:
               schema:
@@ -1744,10 +1744,10 @@ components:
           type: string
         code:
           type: string
-          enum: [quota_exhausted, fair_use_limit]
+          enum: [quota_exhausted, plus_limit]
     BillingStatus:
       type: object
-      required: [unlimited, plusUntil, freeSonnetLeft, packCredits, monthlyFreeLeft, monthlyFreeModel, hasSubscription]
+      required: [unlimited, plusUntil, plusQuestionsLeft, freeSonnetLeft, packCredits, monthlyFreeLeft, monthlyFreeModel, hasSubscription]
       properties:
         unlimited:
           type: boolean
@@ -1755,6 +1755,9 @@ components:
         plusUntil:
           type: ["string", "null"]
           description: When Plus ends (ISO time), or null without Plus
+        plusQuestionsLeft:
+          type: ["integer", "null"]
+          description: Plus questions left this month, or null without Plus
         freeSonnetLeft:
           type: integer
         packCredits:

@@ -9,12 +9,12 @@ import { useToast } from "@/hooks/use-toast";
 
 // Flat US-dollar prices in every country (the server sets the real amount).
 const PACKS: { product: BillingCheckoutInputProduct; title: string; price: string; note: string }[] = [
-  { product: "pack20", title: "20 questions", price: "$2", note: "One-time, never expires" },
-  { product: "pack100", title: "100 questions", price: "$4.99", note: "One-time, never expires" },
+  { product: "pack20", title: "20 questions", price: "$2.99", note: "One-time, never expires" },
+  { product: "pack100", title: "100 questions", price: "$9.99", note: "One-time, never expires" },
 ];
 const PLUS: { product: BillingCheckoutInputProduct; title: string; price: string; note: string }[] = [
-  { product: "plus_monthly", title: "Plus monthly", price: "$9.99 / month", note: "Unlimited questions, cancel anytime" },
-  { product: "plus_yearly", title: "Plus yearly", price: "$69.99 / year", note: "Unlimited questions, about 40% less" },
+  { product: "plus_monthly", title: "Plus monthly", price: "$17.99 / month", note: "200 questions a month, cancel anytime" },
+  { product: "plus_yearly", title: "Plus yearly", price: "$179.99 / year", note: "200 questions a month, 2 months free" },
 ];
 
 /** Question packs and Plus, each opening Stripe Checkout. */
@@ -65,8 +65,9 @@ export function PlanOptions({ showPlus = true }: { showPlus?: boolean }) {
 /** One line on what the user can still ask, e.g. "3 free Sonnet questions left". */
 export function quotaSummary(status: BillingStatus): string {
   if (status.unlimited) return "Unlimited questions — thank you for supporting IQRA.";
-  if (status.plusUntil) return "Plus: unlimited questions.";
   const parts: string[] = [];
+  if (status.plusUntil && status.plusQuestionsLeft !== null)
+    parts.push(`Plus: ${status.plusQuestionsLeft} question${status.plusQuestionsLeft === 1 ? "" : "s"} left this month`);
   if (status.freeSonnetLeft > 0)
     parts.push(`${status.freeSonnetLeft} free question${status.freeSonnetLeft === 1 ? "" : "s"} left`);
   if (status.packCredits > 0) parts.push(`${status.packCredits} bought question${status.packCredits === 1 ? "" : "s"} left`);
@@ -83,7 +84,6 @@ export function outOfQuestions(status: BillingStatus | undefined): boolean {
   return (
     !!status &&
     !status.unlimited &&
-    !status.plusUntil &&
-    status.freeSonnetLeft + status.packCredits + status.monthlyFreeLeft === 0
+    (status.plusQuestionsLeft ?? 0) + status.freeSonnetLeft + status.packCredits + status.monthlyFreeLeft === 0
   );
 }

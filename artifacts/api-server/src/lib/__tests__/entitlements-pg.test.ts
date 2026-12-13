@@ -29,7 +29,7 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
   });
 
   beforeEach(async () => {
-    delete process.env.FAIR_USE_PER_DAY;
+    delete process.env.PLUS_QUESTIONS_PER_MONTH;
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO users (email, name) VALUES ('ent-' || gen_random_uuid() || '@example.com', 'Test') RETURNING id`,
     );
@@ -86,11 +86,24 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     expect((await ent.questionStatus(user())).unlimited).toBe(true);
   });
 
-  it("gives Plus unlimited Sonnet up to the daily fair-use cap", async () => {
-    process.env.FAIR_USE_PER_DAY = "2";
+  it("gives Plus its questions for the month, then packs, then refuses until next month", async () => {
+    process.env.PLUS_QUESTIONS_PER_MONTH = "2";
+    await pool.query(
+      "INSERT INTO user_entitlements (user_id, plus_until, free_sonnet_used, pack_credits, monthly_free_month, monthly_free_used) VALUES ($1, now() + interval '1 day', 5, 1, $2, 1)",
+      [userId, ent.monthKey()],
+    );
+    expect((await ent.questionStatus(user())).plusQuestionsLeft).toBe(2);
+    expect(await take(4)).toEqual(["plus:sonnet", "plus:sonnet", "pack:sonnet", "429:plus_limit"]);
+    expect((await ent.questionStatus(user())).plusQuestionsLeft).toBe(0);
+
+    // Last month's Plus questions don't count this month.
+    await pool.query("UPDATE question_usage SET created_at = now() - interval '40 days' WHERE user_id = $1", [userId]);
+    expect(await take(1)).toEqual(["plus:sonnet"]);
+  });
+
+  it("doesn't use up a Plus subscriber's free questions", async () => {
     await pool.query("INSERT INTO user_entitlements (user_id, plus_until) VALUES ($1, now() + interval '1 day')", [userId]);
-    expect(await take(3)).toEqual(["plus:sonnet", "plus:sonnet", "429:fair_use_limit"]);
-    // Plus doesn't use up the free questions.
+    expect(await take(2)).toEqual(["plus:sonnet", "plus:sonnet"]);
     expect((await ent.questionStatus(user())).freeSonnetLeft).toBe(5);
   });
 

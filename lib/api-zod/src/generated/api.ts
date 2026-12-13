@@ -735,6 +735,7 @@ export const CreateDonationCheckoutResponse = zod.object({
 export const GetBillingStatusResponse = zod.object({
   "unlimited": zod.boolean().describe('Admins and past donors ask without limit'),
   "plusUntil": zod.string().nullable().describe('When Plus ends (ISO time), or null without Plus'),
+  "plusQuestionsLeft": zod.number().nullable().describe('Plus questions left this month, or null without Plus'),
   "freeSonnetLeft": zod.number(),
   "packCredits": zod.number(),
   "monthlyFreeLeft": zod.number(),

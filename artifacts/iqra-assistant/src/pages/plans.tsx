@@ -67,7 +67,8 @@ export default function Plans() {
           <div className="text-sm text-muted-foreground space-y-2">
             <p>
               Every account gets 5 free questions, then 1 free question each month on a lighter model. Question packs
-              are a one-time purchase and never expire. Plus gives unlimited questions (fair use) while it lasts.
+              are a one-time purchase and never expire. Plus gives 200 questions every month while it lasts; if they run out,
+              bought questions are used next.
             </p>
             <p>Prices are the same in every country, in US dollars. Payments are handled by Stripe.</p>
           </div>

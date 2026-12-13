@@ -4,21 +4,23 @@ import type { ModelTier } from "./iqra-llm";
 /**
  * Who may ask a question, and on which model.
  *
- * In order: admins and past donors ask without limit; Plus subscribers ask
- * without limit up to a fair-use cap a day; everyone else first uses their free
- * Sonnet questions, then bought question packs, then one free question a month
- * on the cheaper model. The limits are settings, so they can be raised (for
+ * In order: admins and past donors ask without limit; Plus subscribers ask up
+ * to a set number of questions each month (the price covers that many Sonnet
+ * answers); everyone else, and Plus subscribers past their monthly number, first
+ * use their free Sonnet questions, then bought question packs, then one free
+ * question a month on the cheaper model. The limits are settings, so they can be raised (for
  * example once cloud credits pay for Sonnet) without a code change.
  */
 
 export type QuestionSource = "admin" | "donor" | "plus" | "free" | "pack" | "monthly";
 
 export type Grant = { ok: true; source: QuestionSource; tier: ModelTier; usageId: string; month: string };
-export type Refusal = { ok: false; status: 402 | 429; code: "quota_exhausted" | "fair_use_limit"; error: string };
+export type Refusal = { ok: false; status: 402 | 429; code: "quota_exhausted" | "plus_limit"; error: string };
 
 export type QuestionStatus = {
   unlimited: boolean;
   plusUntil: string | null;
+  plusQuestionsLeft: number | null;
   freeSonnetLeft: number;
   packCredits: number;
   monthlyFreeLeft: number;
@@ -35,7 +37,7 @@ export function questionLimits() {
     freeSonnet: intSetting("FREE_SONNET_QUESTIONS", 5),
     monthlyFree: intSetting("FREE_MONTHLY_QUESTIONS", 1),
     monthlyFreeModel: (process.env.FREE_MONTHLY_MODEL === "sonnet" ? "sonnet" : "haiku") as ModelTier,
-    fairUsePerDay: intSetting("FAIR_USE_PER_DAY", 100),
+    plusPerMonth: intSetting("PLUS_QUESTIONS_PER_MONTH", 200),
   };
 }
 
@@ -51,6 +53,17 @@ type Row = {
   monthly_free_used: number;
   plus_until: Date | null;
 };
+
+// Plus questions asked since the start of this UTC month.
+async function plusUsedThisMonth(db: { query: typeof pool.query }, userId: string): Promise<number> {
+  const { rows } = await db.query<{ n: string }>(
+    `SELECT count(*) AS n FROM question_usage
+      WHERE user_id = $1 AND source = 'plus'
+        AND created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,
+    [userId],
+  );
+  return Number(rows[0]!.n);
+}
 
 async function isPastDonor(userId: string): Promise<boolean> {
   const { rows } = await pool.query("SELECT 1 FROM donations WHERE user_id = $1 AND amount_cents > 0 LIMIT 1", [userId]);
@@ -83,21 +96,17 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
     let refusal: Refusal | null = null;
 
     if (!source && row.plus_until && row.plus_until.getTime() > Date.now()) {
-      const { rows: used } = await client.query<{ n: string }>(
-        `SELECT count(*) AS n FROM question_usage
-          WHERE user_id = $1 AND source = 'plus' AND created_at > now() - interval '1 day'`,
-        [user.id],
-      );
-      if (Number(used[0]!.n) < limits.fairUsePerDay) source = "plus";
+      if ((await plusUsedThisMonth(client, user.id)) < limits.plusPerMonth) source = "plus";
       else
+        // Past this month's Plus questions: free questions or packs may still cover it.
         refusal = {
           ok: false,
           status: 429,
-          code: "fair_use_limit",
-          error: "You have reached today's fair-use limit. Please try again tomorrow.",
+          code: "plus_limit",
+          error: `You have used this month's ${limits.plusPerMonth} Plus questions. They renew on the 1st, or buy a question pack.`,
         };
     }
-    if (!source && !refusal) {
+    if (!source) {
       const monthlyUsed = row.monthly_free_month === month ? row.monthly_free_used : 0;
       if (row.free_sonnet_used < limits.freeSonnet) {
         source = "free";
@@ -173,6 +182,7 @@ export async function questionStatus(user: { id: string; role: string }): Promis
   return {
     unlimited: user.role === "admin" || (await isPastDonor(user.id)),
     plusUntil: plusUntil ? plusUntil.toISOString() : null,
+    plusQuestionsLeft: plusUntil ? Math.max(limits.plusPerMonth - (await plusUsedThisMonth(pool, user.id)), 0) : null,
     freeSonnetLeft: Math.max(limits.freeSonnet - (row?.free_sonnet_used ?? 0), 0),
     packCredits: row?.pack_credits ?? 0,
     monthlyFreeLeft: Math.max(limits.monthlyFree - monthlyUsed, 0),
