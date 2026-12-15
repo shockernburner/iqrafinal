@@ -66,7 +66,7 @@ A yearly Plus plan at 200 questions a month would cost 12 times the 200 row: abo
 | 20 questions | $2.99 | $1.74 | $3.99 | loss |
 | 100 questions | $9.99 | $5.83 | $9.61 | loss |
 | Plus monthly (200) | $17.99 | $10.49 | $16.64 | loss |
-| Plus yearly (200 a month) | $179.99 | $105.00 | $199.68 | loss |
+| Plus yearly (200 a month) | $179.99 | $104.99 | $199.68 | loss |
 | API, 1,000 (GTM book) | $99 | $57.75 | $70.30 | loss |
 
 Today's web prices were set against Stripe's fee only (2.9% + $0.30), with no VAT, tax or free users. That was a mistake. They are **not changed yet**, and need the founder's approval of the new prices first. The code:
