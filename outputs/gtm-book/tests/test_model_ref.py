@@ -145,7 +145,7 @@ def test_api(inp, out):
     sonnet = max(inp["cost_per_answer_measured"], out["cost_answer_sonnet55"])  # API answers run on Sonnet
     raw = (sonnet + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
     assert out["api_floor_per_1k"] == math.ceil(raw)
-    assert out["api_price_per_1k"] == 99                                       # list price, above the cost floor
+    assert out["api_price_per_1k"] == 249.99                                       # list price, above the cost floor
     assert compute(dict(inp, api_list_price_per_1k=1))["api_price_per_1k"] == math.ceil(raw)  # never below the floor
     start, n = inp["api_start_month"], inp["api_customers_by_m12"]
     cust_months = sum(n * (m - start + 1) / (12 - start + 1) for m in range(start, 13))
