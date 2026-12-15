@@ -88,3 +88,4 @@ _Populate as you build — explicit user instructions worth remembering across s
 ## Pointers
 
 - See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Pricing: start from `docs/PRICING.md` (rules, assumptions, ball-park prices for packs, Plus, the stores and the partner API); recompute with `python3 docs/pricing_calc.py`.
