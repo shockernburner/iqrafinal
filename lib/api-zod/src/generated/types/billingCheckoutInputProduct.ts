@@ -12,6 +12,6 @@ export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[key
 export const BillingCheckoutInputProduct = {
   pack20: 'pack20',
   pack100: 'pack100',
-  plus_monthly: 'plus_monthly',
-  plus_yearly: 'plus_yearly',
+  pack200: 'pack200',
+  pack1000: 'pack1000',
 } as const;

@@ -36,13 +36,13 @@ const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
 class ClientRequestTimeoutError extends Error {}
 
-type QuotaError = { code: "quota_exhausted" | "plus_limit"; error: string };
+type QuotaError = { code: "quota_exhausted"; error: string };
 
-/** The server's 402/429 answer when the user has no questions left. */
+/** The server's 402 answer when the user has no questions left. */
 function quotaErrorOf(error: unknown): QuotaError | null {
   const status = (error as { status?: unknown } | null)?.status;
   const data = (error as { data?: Partial<QuotaError> | null } | null)?.data;
-  if ((status === 402 || status === 429) && (data?.code === "quota_exhausted" || data?.code === "plus_limit")) {
+  if (status === 402 && data?.code === "quota_exhausted") {
     return { code: data.code, error: data.error ?? "" };
   }
   return null;
@@ -50,7 +50,7 @@ function quotaErrorOf(error: unknown): QuotaError | null {
 
 const OUT_OF_QUESTIONS: QuotaError = {
   code: "quota_exhausted",
-  error: "You have used your free questions. Buy a question pack or subscribe to keep asking.",
+  error: "You have used today's free question. Buy a question pack to keep asking.",
 };
 
 type PendingTurn = {
@@ -484,9 +484,9 @@ export default function Chat() {
             {quotaError && (
               <div className="ml-10 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm space-y-3" role="alert" data-testid="chat-quota">
                 <p>{quotaError.error}</p>
-                <PlanOptions showPlus={quotaError.code === "quota_exhausted"} />
+                <PlanOptions />
                 <Link href="/plans" className="inline-block text-primary hover:underline">
-                  See all plans
+                  See all question packs
                 </Link>
               </div>
             )}

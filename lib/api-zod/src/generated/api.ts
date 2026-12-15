@@ -730,36 +730,29 @@ export const CreateDonationCheckoutResponse = zod.object({
 
 
 /**
- * @summary Questions left and Plus status for the signed-in user
+ * @summary Questions left for the signed-in user
  */
 export const GetBillingStatusResponse = zod.object({
   "unlimited": zod.boolean().describe('Admins and past donors ask without limit'),
-  "plusUntil": zod.string().nullable().describe('When Plus ends (ISO time), or null without Plus'),
-  "plusQuestionsLeft": zod.number().nullable().describe('Plus questions left this month, or null without Plus'),
-  "freeSonnetLeft": zod.number(),
+  "trialLeft": zod.number().describe('Free trial questions left (0 once the trial has ended)'),
+  "trialEndsAt": zod.string().nullable().describe('When the free trial ends (ISO time), or null before the first question'),
+  "trialQuestions": zod.number().describe('Free trial questions in all'),
+  "trialDays": zod.number().describe('Days the free trial lasts from the first question'),
   "packCredits": zod.number(),
-  "monthlyFreeLeft": zod.number(),
-  "monthlyFreeModel": zod.enum(['sonnet', 'haiku']),
-  "hasSubscription": zod.boolean().describe('A Stripe subscription exists that the portal can manage')
+  "dailyFreeLeft": zod.number(),
+  "dailyFreeQuestions": zod.number(),
+  "dailyFreeModel": zod.enum(['sonnet', 'haiku'])
 })
 
 
 /**
- * @summary Create a Stripe Checkout session for a question pack or Plus
+ * @summary Create a Stripe Checkout session for a question pack
  */
 export const CreateBillingCheckoutBody = zod.object({
-  "product": zod.enum(['pack20', 'pack100', 'plus_monthly', 'plus_yearly'])
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000'])
 })
 
 export const CreateBillingCheckoutResponse = zod.object({
-  "url": zod.string().nullish()
-})
-
-
-/**
- * @summary Open the Stripe customer portal to manage or cancel Plus
- */
-export const CreateBillingPortalResponse = zod.object({
   "url": zod.string().nullish()
 })
 

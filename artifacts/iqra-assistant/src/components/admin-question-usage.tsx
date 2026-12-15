@@ -2,10 +2,9 @@ import { useGetAdminQuestionUsage } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 const SOURCE_LABELS: Record<string, string> = {
-  free: "Free (first questions)",
-  monthly: "Free monthly",
+  trial: "Free trial",
+  daily: "Free daily",
   pack: "Question packs",
-  plus: "Plus",
   donor: "Past donors",
   admin: "Admins",
 };

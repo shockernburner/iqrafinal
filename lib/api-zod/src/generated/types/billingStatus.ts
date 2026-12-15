@@ -5,25 +5,24 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import type { BillingStatusMonthlyFreeModel } from './billingStatusMonthlyFreeModel';
+import type { BillingStatusDailyFreeModel } from './billingStatusDailyFreeModel';
 
 export interface BillingStatus {
   /** Admins and past donors ask without limit */
   unlimited: boolean;
+  /** Free trial questions left (0 once the trial has ended) */
+  trialLeft: number;
   /**
-     * When Plus ends (ISO time), or null without Plus
+     * When the free trial ends (ISO time), or null before the first question
      * @nullable
      */
-  plusUntil: string | null;
-  /**
-     * Plus questions left this month, or null without Plus
-     * @nullable
-     */
-  plusQuestionsLeft: number | null;
-  freeSonnetLeft: number;
+  trialEndsAt: string | null;
+  /** Free trial questions in all */
+  trialQuestions: number;
+  /** Days the free trial lasts from the first question */
+  trialDays: number;
   packCredits: number;
-  monthlyFreeLeft: number;
-  monthlyFreeModel: BillingStatusMonthlyFreeModel;
-  /** A Stripe subscription exists that the portal can manage */
-  hasSubscription: boolean;
+  dailyFreeLeft: number;
+  dailyFreeQuestions: number;
+  dailyFreeModel: BillingStatusDailyFreeModel;
 }

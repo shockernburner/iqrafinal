@@ -45,7 +45,7 @@ export * from './authUserRole';
 export * from './billingCheckoutInput';
 export * from './billingCheckoutInputProduct';
 export * from './billingStatus';
-export * from './billingStatusMonthlyFreeModel';
+export * from './billingStatusDailyFreeModel';
 export * from './billingUrl';
 export * from './chatJobStart';
 export * from './chatJobStartStatus';

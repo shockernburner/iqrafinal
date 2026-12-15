@@ -4,27 +4,28 @@ import type { ModelTier } from "./iqra-llm";
 /**
  * Who may ask a question, and on which model.
  *
- * In order: admins and past donors ask without limit; Plus subscribers ask up
- * to a set number of questions each month (the price covers that many Sonnet
- * answers); everyone else, and Plus subscribers past their monthly number, first
- * use their free Sonnet questions, then bought question packs, then one free
- * question a month on the cheaper model. The limits are settings, so they can be raised (for
- * example once cloud credits pay for Sonnet) without a code change.
+ * In order: admins and past donors ask without limit; everyone else first uses
+ * the free trial (a few Sonnet questions, within a set number of days of their
+ * first question), then bought question packs, then a free question a day on the
+ * cheaper model. Prices and these limits are worked out together in
+ * docs/PRICING.md. The limits are settings, so they can change without a code change.
  */
 
-export type QuestionSource = "admin" | "donor" | "plus" | "free" | "pack" | "monthly";
+export type QuestionSource = "admin" | "donor" | "trial" | "pack" | "daily";
 
-export type Grant = { ok: true; source: QuestionSource; tier: ModelTier; usageId: string; month: string };
-export type Refusal = { ok: false; status: 402 | 429; code: "quota_exhausted" | "plus_limit"; error: string };
+export type Grant = { ok: true; source: QuestionSource; tier: ModelTier; usageId: string; day: string };
+export type Refusal = { ok: false; status: 402; code: "quota_exhausted"; error: string };
 
 export type QuestionStatus = {
   unlimited: boolean;
-  plusUntil: string | null;
-  plusQuestionsLeft: number | null;
-  freeSonnetLeft: number;
+  trialLeft: number;
+  trialEndsAt: string | null;
+  trialQuestions: number;
+  trialDays: number;
   packCredits: number;
-  monthlyFreeLeft: number;
-  monthlyFreeModel: ModelTier;
+  dailyFreeLeft: number;
+  dailyFreeQuestions: number;
+  dailyFreeModel: ModelTier;
 };
 
 function intSetting(name: string, fallback: number): number {
@@ -34,35 +35,28 @@ function intSetting(name: string, fallback: number): number {
 
 export function questionLimits() {
   return {
-    freeSonnet: intSetting("FREE_SONNET_QUESTIONS", 5),
-    monthlyFree: intSetting("FREE_MONTHLY_QUESTIONS", 1),
-    monthlyFreeModel: (process.env.FREE_MONTHLY_MODEL === "sonnet" ? "sonnet" : "haiku") as ModelTier,
-    plusPerMonth: intSetting("PLUS_QUESTIONS_PER_MONTH", 200),
+    trialQuestions: intSetting("FREE_TRIAL_QUESTIONS", 5),
+    trialDays: intSetting("FREE_TRIAL_DAYS", 90),
+    dailyFree: intSetting("FREE_DAILY_QUESTIONS", 1),
+    dailyFreeModel: (process.env.FREE_DAILY_MODEL === "sonnet" ? "sonnet" : "haiku") as ModelTier,
   };
 }
 
-/** UTC month, e.g. "2026-12": the free monthly question resets when it changes. */
-export function monthKey(date = new Date()): string {
-  return date.toISOString().slice(0, 7);
+/** UTC day, e.g. "2026-12-15": the free daily question resets when it changes. */
+export function dayKey(date = new Date()): string {
+  return date.toISOString().slice(0, 10);
 }
 
 type Row = {
-  free_sonnet_used: number;
+  trial_used: number;
+  trial_started_at: Date;
   pack_credits: number;
-  monthly_free_month: string | null;
-  monthly_free_used: number;
-  plus_until: Date | null;
+  daily_free_day: string | null;
+  daily_free_used: number;
 };
 
-// Plus questions asked since the start of this UTC month.
-async function plusUsedThisMonth(db: { query: typeof pool.query }, userId: string): Promise<number> {
-  const { rows } = await db.query<{ n: string }>(
-    `SELECT count(*) AS n FROM question_usage
-      WHERE user_id = $1 AND source = 'plus'
-        AND created_at >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,
-    [userId],
-  );
-  return Number(rows[0]!.n);
+function trialEnds(row: Pick<Row, "trial_started_at">, days: number): Date {
+  return new Date(row.trial_started_at.getTime() + days * 24 * 60 * 60 * 1000);
 }
 
 async function isPastDonor(userId: string): Promise<boolean> {
@@ -76,16 +70,17 @@ async function isPastDonor(userId: string): Promise<boolean> {
  */
 export async function takeQuestion(user: { id: string; role: string }): Promise<Grant | Refusal> {
   const limits = questionLimits();
-  const month = monthKey();
+  const day = dayKey();
   const unlimited: QuestionSource | null =
     user.role === "admin" ? "admin" : (await isPastDonor(user.id)) ? "donor" : null;
 
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
+    // The row is made at the first question (or first purchase), which starts the trial.
     await client.query("INSERT INTO user_entitlements (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
     const { rows } = await client.query<Row>(
-      `SELECT free_sonnet_used, pack_credits, monthly_free_month, monthly_free_used, plus_until
+      `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used
          FROM user_entitlements WHERE user_id = $1 FOR UPDATE`,
       [user.id],
     );
@@ -93,47 +88,32 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
 
     let source: QuestionSource | null = unlimited;
     let tier: ModelTier = "sonnet";
-    let refusal: Refusal | null = null;
-
-    if (!source && row.plus_until && row.plus_until.getTime() > Date.now()) {
-      if ((await plusUsedThisMonth(client, user.id)) < limits.plusPerMonth) source = "plus";
-      else
-        // Past this month's Plus questions: free questions or packs may still cover it.
-        refusal = {
-          ok: false,
-          status: 429,
-          code: "plus_limit",
-          error: `You have used this month's ${limits.plusPerMonth} Plus questions. They renew on the 1st, or buy a question pack.`,
-        };
-    }
     if (!source) {
-      const monthlyUsed = row.monthly_free_month === month ? row.monthly_free_used : 0;
-      if (row.free_sonnet_used < limits.freeSonnet) {
-        source = "free";
-        await client.query("UPDATE user_entitlements SET free_sonnet_used = free_sonnet_used + 1, updated_at = now() WHERE user_id = $1", [user.id]);
+      const dailyUsed = row.daily_free_day === day ? row.daily_free_used : 0;
+      if (row.trial_used < limits.trialQuestions && trialEnds(row, limits.trialDays).getTime() > Date.now()) {
+        source = "trial";
+        await client.query("UPDATE user_entitlements SET trial_used = trial_used + 1, updated_at = now() WHERE user_id = $1", [user.id]);
       } else if (row.pack_credits > 0) {
         source = "pack";
         await client.query("UPDATE user_entitlements SET pack_credits = pack_credits - 1, updated_at = now() WHERE user_id = $1", [user.id]);
-      } else if (monthlyUsed < limits.monthlyFree) {
-        source = "monthly";
-        tier = limits.monthlyFreeModel;
+      } else if (dailyUsed < limits.dailyFree) {
+        source = "daily";
+        tier = limits.dailyFreeModel;
         await client.query(
-          "UPDATE user_entitlements SET monthly_free_month = $2, monthly_free_used = $3, updated_at = now() WHERE user_id = $1",
-          [user.id, month, monthlyUsed + 1],
+          "UPDATE user_entitlements SET daily_free_day = $2, daily_free_used = $3, updated_at = now() WHERE user_id = $1",
+          [user.id, day, dailyUsed + 1],
         );
       }
     }
 
     if (!source) {
       await client.query("ROLLBACK");
-      return (
-        refusal ?? {
-          ok: false,
-          status: 402,
-          code: "quota_exhausted",
-          error: "You have used your free questions. Buy a question pack or subscribe to keep asking.",
-        }
-      );
+      return {
+        ok: false,
+        status: 402,
+        code: "quota_exhausted",
+        error: "You have used today's free question. Buy a question pack to keep asking.",
+      };
     }
 
     const { rows: usage } = await client.query<{ id: string }>(
@@ -141,7 +121,7 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
       [user.id, source, tier],
     );
     await client.query("COMMIT");
-    return { ok: true, source, tier, usageId: usage[0]!.id, month };
+    return { ok: true, source, tier, usageId: usage[0]!.id, day };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;
@@ -153,18 +133,18 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
 /** Gives back a question whose answer failed, so the user isn't charged for it. */
 export async function refundQuestion(userId: string, grant: Grant): Promise<void> {
   await pool.query("DELETE FROM question_usage WHERE id = $1", [grant.usageId]);
-  if (grant.source === "free") {
+  if (grant.source === "trial") {
     await pool.query(
-      "UPDATE user_entitlements SET free_sonnet_used = GREATEST(free_sonnet_used - 1, 0), updated_at = now() WHERE user_id = $1",
+      "UPDATE user_entitlements SET trial_used = GREATEST(trial_used - 1, 0), updated_at = now() WHERE user_id = $1",
       [userId],
     );
   } else if (grant.source === "pack") {
     await pool.query("UPDATE user_entitlements SET pack_credits = pack_credits + 1, updated_at = now() WHERE user_id = $1", [userId]);
-  } else if (grant.source === "monthly") {
+  } else if (grant.source === "daily") {
     await pool.query(
-      `UPDATE user_entitlements SET monthly_free_used = GREATEST(monthly_free_used - 1, 0), updated_at = now()
-        WHERE user_id = $1 AND monthly_free_month = $2`,
-      [userId, grant.month],
+      `UPDATE user_entitlements SET daily_free_used = GREATEST(daily_free_used - 1, 0), updated_at = now()
+        WHERE user_id = $1 AND daily_free_day = $2`,
+      [userId, grant.day],
     );
   }
 }
@@ -172,21 +152,25 @@ export async function refundQuestion(userId: string, grant: Grant): Promise<void
 export async function questionStatus(user: { id: string; role: string }): Promise<QuestionStatus> {
   const limits = questionLimits();
   const { rows } = await pool.query<Row>(
-    `SELECT free_sonnet_used, pack_credits, monthly_free_month, monthly_free_used, plus_until
+    `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used
        FROM user_entitlements WHERE user_id = $1`,
     [user.id],
   );
   const row = rows[0];
-  const plusUntil = row?.plus_until && row.plus_until.getTime() > Date.now() ? row.plus_until : null;
-  const monthlyUsed = row?.monthly_free_month === monthKey() ? row.monthly_free_used : 0;
+  // No row yet: the trial starts with the first question.
+  const ends = row ? trialEnds(row, limits.trialDays) : null;
+  const trialOpen = !ends || ends.getTime() > Date.now();
+  const dailyUsed = row?.daily_free_day === dayKey() ? row.daily_free_used : 0;
   return {
     unlimited: user.role === "admin" || (await isPastDonor(user.id)),
-    plusUntil: plusUntil ? plusUntil.toISOString() : null,
-    plusQuestionsLeft: plusUntil ? Math.max(limits.plusPerMonth - (await plusUsedThisMonth(pool, user.id)), 0) : null,
-    freeSonnetLeft: Math.max(limits.freeSonnet - (row?.free_sonnet_used ?? 0), 0),
+    trialLeft: trialOpen ? Math.max(limits.trialQuestions - (row?.trial_used ?? 0), 0) : 0,
+    trialEndsAt: ends ? ends.toISOString() : null,
+    trialQuestions: limits.trialQuestions,
+    trialDays: limits.trialDays,
     packCredits: row?.pack_credits ?? 0,
-    monthlyFreeLeft: Math.max(limits.monthlyFree - monthlyUsed, 0),
-    monthlyFreeModel: limits.monthlyFreeModel,
+    dailyFreeLeft: Math.max(limits.dailyFree - dailyUsed, 0),
+    dailyFreeQuestions: limits.dailyFree,
+    dailyFreeModel: limits.dailyFreeModel,
   };
 }
 
@@ -223,39 +207,4 @@ export async function addPackCredits(purchase: {
   } finally {
     client.release();
   }
-}
-
-/** Records a Plus subscription's state: Plus lasts until `plusUntil`. */
-export async function setPlus(update: {
-  userId: string;
-  customerId: string | null;
-  subscriptionId: string;
-  plusUntil: Date;
-}): Promise<void> {
-  await pool.query(
-    `INSERT INTO user_entitlements (user_id, stripe_customer_id, stripe_subscription_id, plus_until)
-     VALUES ($1, $2, $3, $4)
-     ON CONFLICT (user_id) DO UPDATE SET
-       stripe_customer_id = COALESCE(EXCLUDED.stripe_customer_id, user_entitlements.stripe_customer_id),
-       stripe_subscription_id = EXCLUDED.stripe_subscription_id,
-       plus_until = EXCLUDED.plus_until,
-       updated_at = now()`,
-    [update.userId, update.customerId, update.subscriptionId, update.plusUntil],
-  );
-}
-
-export async function userIdForSubscription(subscriptionId: string): Promise<string | null> {
-  const { rows } = await pool.query<{ user_id: string }>(
-    "SELECT user_id FROM user_entitlements WHERE stripe_subscription_id = $1",
-    [subscriptionId],
-  );
-  return rows[0]?.user_id ?? null;
-}
-
-export async function billingIdsFor(userId: string): Promise<{ customerId: string | null; subscriptionId: string | null }> {
-  const { rows } = await pool.query<{ stripe_customer_id: string | null; stripe_subscription_id: string | null }>(
-    "SELECT stripe_customer_id, stripe_subscription_id FROM user_entitlements WHERE user_id = $1",
-    [userId],
-  );
-  return { customerId: rows[0]?.stripe_customer_id ?? null, subscriptionId: rows[0]?.stripe_subscription_id ?? null };
 }

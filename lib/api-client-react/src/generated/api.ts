@@ -2996,7 +2996,7 @@ export const getGetBillingStatusUrl = () => {
 }
 
 /**
- * @summary Questions left and Plus status for the signed-in user
+ * @summary Questions left for the signed-in user
  */
 export const getBillingStatus = async ( options?: RequestInit): Promise<BillingStatus> => {
 
@@ -3043,7 +3043,7 @@ export type GetBillingStatusQueryError = ErrorType<ErrorResponse>
 
 
 /**
- * @summary Questions left and Plus status for the signed-in user
+ * @summary Questions left for the signed-in user
  */
 
 export function useGetBillingStatus<TData = Awaited<ReturnType<typeof getBillingStatus>>, TError = ErrorType<ErrorResponse>>(
@@ -3073,7 +3073,7 @@ export const getCreateBillingCheckoutUrl = () => {
 }
 
 /**
- * @summary Create a Stripe Checkout session for a question pack or Plus
+ * @summary Create a Stripe Checkout session for a question pack
  */
 export const createBillingCheckout = async (billingCheckoutInput: BillingCheckoutInput, options?: RequestInit): Promise<BillingUrl> => {
 
@@ -3121,7 +3121,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type CreateBillingCheckoutMutationError = ErrorType<ErrorResponse>
 
     /**
- * @summary Create a Stripe Checkout session for a question pack or Plus
+ * @summary Create a Stripe Checkout session for a question pack
  */
 export const useCreateBillingCheckout = <TError = ErrorType<ErrorResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBillingCheckout>>, TError,{data: BodyType<BillingCheckoutInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
@@ -3132,76 +3132,6 @@ export const useCreateBillingCheckout = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateBillingCheckoutMutationOptions(options));
-    }
-
-export const getCreateBillingPortalUrl = () => {
-
-
-
-
-  return `/api/billing/portal`
-}
-
-/**
- * @summary Open the Stripe customer portal to manage or cancel Plus
- */
-export const createBillingPortal = async ( options?: RequestInit): Promise<BillingUrl> => {
-
-  return customFetch<BillingUrl>(getCreateBillingPortalUrl(),
-  {
-    ...options,
-    method: 'POST'
-
-
-  }
-);}
-
-
-
-
-export const getCreateBillingPortalMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBillingPortal>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof createBillingPortal>>, TError,void, TContext> => {
-
-const mutationKey = ['createBillingPortal'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBillingPortal>>, void> = () => {
-
-
-          return  createBillingPortal(requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateBillingPortalMutationResult = NonNullable<Awaited<ReturnType<typeof createBillingPortal>>>
-
-    export type CreateBillingPortalMutationError = ErrorType<ErrorResponse>
-
-    /**
- * @summary Open the Stripe customer portal to manage or cancel Plus
- */
-export const useCreateBillingPortal = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBillingPortal>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
- ): UseMutationResult<
-        Awaited<ReturnType<typeof createBillingPortal>>,
-        TError,
-        void,
-        TContext
-      > => {
-      return useMutation(getCreateBillingPortalMutationOptions(options));
     }
 
 export const getGetAdminQuestionUsageUrl = () => {

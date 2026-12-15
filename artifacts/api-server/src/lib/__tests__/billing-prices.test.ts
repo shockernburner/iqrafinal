@@ -1,23 +1,25 @@
 import { describe, it, expect, vi } from "vitest";
 
-// Only the prices and limits are read; no database is used.
+// Only the prices are read; no database is used.
 vi.mock("@workspace/db", () => ({ pool: {} }));
 
 const { PRODUCTS } = await import("../billing.js");
-const { questionLimits } = await import("../entitlements.js");
 
-// Worst case per Sonnet answer (measured answers cost about $0.05-0.07), and
-// Stripe's fee per payment (2.9% + $0.30). Raise these if the real figures rise.
-const WORST_COST_PER_ANSWER = 0.07;
-const keptAfterStripe = (cents: number) => (cents / 100) * (1 - 0.029) - 0.3;
+// The founder's pricing rules (docs/PRICING.md). Change them there and here together.
+const SONNET_PER_ANSWER = 0.07 + 0.0003; // worst-case model cost plus hosting
+const FREE_USE_PER_BUYER = 2.58; // 5% of users buy, so each buyer carries 19 free users a month
+const KEPT = (1 - 0.3) / (1 + 0.2); // share of the price left after 20% VAT and a 30% store fee
+const SG_TAX = 0.17;
+const RAMADAN_DISCOUNT = 0.4;
 
-describe("no purchase can lose money", () => {
-  const { plusPerMonth } = questionLimits();
+/** Profit after tax, as a share of all costs, when the pack sells at this price. */
+function profitAt(dollars: number, credits: number): number {
+  const costs = credits * SONNET_PER_ANSWER + FREE_USE_PER_BUYER;
+  return ((dollars * KEPT - costs) * (1 - SG_TAX)) / costs;
+}
 
-  it.each(Object.entries(PRODUCTS))("%s covers the most Sonnet answers it can buy", (_id, product) => {
-    const maxAnswers =
-      product.kind === "pack" ? product.credits : plusPerMonth * (product.interval === "year" ? 12 : 1);
-    // A Plus payment is per month or per year; the monthly cap applies to each month.
-    expect(keptAfterStripe(product.cents)).toBeGreaterThan(maxAnswers * WORST_COST_PER_ANSWER);
+describe("no pack can lose money", () => {
+  it.each(Object.entries(PRODUCTS))("%s leaves 20% profit even at the Ramadan discount", (_id, pack) => {
+    expect(profitAt((pack.cents / 100) * (1 - RAMADAN_DISCOUNT), pack.credits)).toBeGreaterThanOrEqual(0.2);
   });
 });

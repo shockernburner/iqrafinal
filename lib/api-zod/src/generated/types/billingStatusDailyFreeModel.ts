@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export type BillingStatusMonthlyFreeModel = typeof BillingStatusMonthlyFreeModel[keyof typeof BillingStatusMonthlyFreeModel];
+export type BillingStatusDailyFreeModel = typeof BillingStatusDailyFreeModel[keyof typeof BillingStatusDailyFreeModel];
 
 
-export const BillingStatusMonthlyFreeModel = {
+export const BillingStatusDailyFreeModel = {
   sonnet: 'sonnet',
   haiku: 'haiku',
 } as const;

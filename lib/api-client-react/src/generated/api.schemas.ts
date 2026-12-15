@@ -22,7 +22,6 @@ export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
 
 export const QuotaErrorCode = {
   quota_exhausted: 'quota_exhausted',
-  plus_limit: 'plus_limit',
 } as const;
 
 export interface QuotaError {
@@ -30,10 +29,10 @@ export interface QuotaError {
   code: QuotaErrorCode;
 }
 
-export type BillingStatusMonthlyFreeModel = typeof BillingStatusMonthlyFreeModel[keyof typeof BillingStatusMonthlyFreeModel];
+export type BillingStatusDailyFreeModel = typeof BillingStatusDailyFreeModel[keyof typeof BillingStatusDailyFreeModel];
 
 
-export const BillingStatusMonthlyFreeModel = {
+export const BillingStatusDailyFreeModel = {
   sonnet: 'sonnet',
   haiku: 'haiku',
 } as const;
@@ -41,22 +40,21 @@ export const BillingStatusMonthlyFreeModel = {
 export interface BillingStatus {
   /** Admins and past donors ask without limit */
   unlimited: boolean;
+  /** Free trial questions left (0 once the trial has ended) */
+  trialLeft: number;
   /**
-     * When Plus ends (ISO time), or null without Plus
+     * When the free trial ends (ISO time), or null before the first question
      * @nullable
      */
-  plusUntil: string | null;
-  /**
-     * Plus questions left this month, or null without Plus
-     * @nullable
-     */
-  plusQuestionsLeft: number | null;
-  freeSonnetLeft: number;
+  trialEndsAt: string | null;
+  /** Free trial questions in all */
+  trialQuestions: number;
+  /** Days the free trial lasts from the first question */
+  trialDays: number;
   packCredits: number;
-  monthlyFreeLeft: number;
-  monthlyFreeModel: BillingStatusMonthlyFreeModel;
-  /** A Stripe subscription exists that the portal can manage */
-  hasSubscription: boolean;
+  dailyFreeLeft: number;
+  dailyFreeQuestions: number;
+  dailyFreeModel: BillingStatusDailyFreeModel;
 }
 
 export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
@@ -65,8 +63,8 @@ export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[key
 export const BillingCheckoutInputProduct = {
   pack20: 'pack20',
   pack100: 'pack100',
-  plus_monthly: 'plus_monthly',
-  plus_yearly: 'plus_yearly',
+  pack200: 'pack200',
+  pack1000: 'pack1000',
 } as const;
 
 export interface BillingCheckoutInput {

@@ -32,7 +32,7 @@ async function generateWithDeadline(prompt: string, grant: Grant): Promise<ChatA
   );
 }
 
-/** Uses up one of the user's questions, or sends 402/429 and returns null. */
+/** Uses up one of the user's questions, or sends 402 and returns null. */
 async function takeOrRefuse(req: Request, res: Response): Promise<Grant | null> {
   const grant = await takeQuestion(req.user!);
   if (grant.ok) return grant;

@@ -21,7 +21,7 @@ tags:
   - name: donate
     description: Donations via Stripe
   - name: billing
-    description: Question packs and the Plus subscription via Stripe
+    description: Question packs via Stripe
   - name: content
     description: Public site content, stats, donors, and corporate sponsors
   - name: voice
@@ -273,13 +273,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "402":
-          description: No questions left (free, pack or monthly)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QuotaError"
-        "429":
-          description: This month's Plus questions are used up
+          description: No questions left (trial, pack or today's free question)
           content:
             application/json:
               schema:
@@ -315,13 +309,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
         "402":
-          description: No questions left (free, pack or monthly)
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/QuotaError"
-        "429":
-          description: This month's Plus questions are used up
+          description: No questions left (trial, pack or today's free question)
           content:
             application/json:
               schema:
@@ -1121,7 +1109,7 @@ paths:
     get:
       operationId: getBillingStatus
       tags: [billing]
-      summary: Questions left and Plus status for the signed-in user
+      summary: Questions left for the signed-in user
       responses:
         "200":
           description: Billing status
@@ -1139,7 +1127,7 @@ paths:
     post:
       operationId: createBillingCheckout
       tags: [billing]
-      summary: Create a Stripe Checkout session for a question pack or Plus
+      summary: Create a Stripe Checkout session for a question pack
       requestBody:
         required: true
         content:
@@ -1155,36 +1143,6 @@ paths:
                 $ref: "#/components/schemas/BillingUrl"
         "401":
           description: Authentication required
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "409":
-          description: Plus is already active
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-  /billing/portal:
-    post:
-      operationId: createBillingPortal
-      tags: [billing]
-      summary: Open the Stripe customer portal to manage or cancel Plus
-      responses:
-        "200":
-          description: Portal session
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/BillingUrl"
-        "401":
-          description: Authentication required
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/ErrorResponse"
-        "404":
-          description: No subscription to manage
           content:
             application/json:
               schema:
@@ -1744,39 +1702,42 @@ components:
           type: string
         code:
           type: string
-          enum: [quota_exhausted, plus_limit]
+          enum: [quota_exhausted]
     BillingStatus:
       type: object
-      required: [unlimited, plusUntil, plusQuestionsLeft, freeSonnetLeft, packCredits, monthlyFreeLeft, monthlyFreeModel, hasSubscription]
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel]
       properties:
         unlimited:
           type: boolean
           description: Admins and past donors ask without limit
-        plusUntil:
-          type: ["string", "null"]
-          description: When Plus ends (ISO time), or null without Plus
-        plusQuestionsLeft:
-          type: ["integer", "null"]
-          description: Plus questions left this month, or null without Plus
-        freeSonnetLeft:
+        trialLeft:
           type: integer
+          description: Free trial questions left (0 once the trial has ended)
+        trialEndsAt:
+          type: ["string", "null"]
+          description: When the free trial ends (ISO time), or null before the first question
+        trialQuestions:
+          type: integer
+          description: Free trial questions in all
+        trialDays:
+          type: integer
+          description: Days the free trial lasts from the first question
         packCredits:
           type: integer
-        monthlyFreeLeft:
+        dailyFreeLeft:
           type: integer
-        monthlyFreeModel:
+        dailyFreeQuestions:
+          type: integer
+        dailyFreeModel:
           type: string
           enum: [sonnet, haiku]
-        hasSubscription:
-          type: boolean
-          description: A Stripe subscription exists that the portal can manage
     BillingCheckoutInput:
       type: object
       required: [product]
       properties:
         product:
           type: string
-          enum: [pack20, pack100, plus_monthly, plus_yearly]
+          enum: [pack20, pack100, pack200, pack1000]
     BillingUrl:
       type: object
       properties:

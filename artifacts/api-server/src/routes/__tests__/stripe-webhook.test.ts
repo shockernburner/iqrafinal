@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => ({
   recordDonationFromSession: vi.fn(),
   sendDonationThankYouEmail: vi.fn(),
   fulfilCheckout: vi.fn(),
-  syncSubscription: vi.fn(),
 }));
 
 vi.mock("@workspace/db", () => ({ pool: { query: mocks.query } }));
@@ -22,7 +21,6 @@ vi.mock("../../lib/donations", async (importOriginal) => ({
 vi.mock("../../lib/billing", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../lib/billing")>()),
   fulfilCheckout: mocks.fulfilCheckout,
-  syncSubscription: mocks.syncSubscription,
 }));
 
 describe("Stripe webhook", () => {
@@ -66,12 +64,6 @@ describe("Stripe webhook", () => {
     expect(JSON.parse(mocks.query.mock.calls[0]![1][2])).toMatchObject({ sessionId: "cs_1", kind: "pack" });
   });
 
-  it("fulfils Plus the same way", async () => {
-    await deliver(checkout({ kind: "plus", product: "plus_yearly", userId: "u1" }));
-    expect(mocks.fulfilCheckout).toHaveBeenCalledTimes(1);
-    expect(mocks.recordDonationFromSession).not.toHaveBeenCalled();
-  });
-
   it("still records a donation and thanks the donor", async () => {
     await deliver(checkout({ userId: "u1", amount_usd: "25" }));
     expect(mocks.recordDonationFromSession).toHaveBeenCalledTimes(1);
@@ -79,12 +71,4 @@ describe("Stripe webhook", () => {
     expect(mocks.fulfilCheckout).not.toHaveBeenCalled();
     expect(JSON.parse(mocks.query.mock.calls[0]![1][2])).toMatchObject({ kind: "donation" });
   });
-
-  it.each(["customer.subscription.created", "customer.subscription.updated", "customer.subscription.deleted"])(
-    "keeps Plus in step on %s",
-    async (type) => {
-      await deliver({ id: "evt_2", type, data: { object: { id: "sub_1" } } });
-      expect(mocks.syncSubscription).toHaveBeenCalledWith({ id: "sub_1" });
-    },
-  );
 });

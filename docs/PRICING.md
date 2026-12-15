@@ -1,88 +1,96 @@
 # IQRA pricing — start here
 
-Ball-park prices for question packs, Plus, the iOS and Android apps, and the partner API.
-Recompute after changing any input: `python3 docs/pricing_calc.py`.
-Last worked out: 15 December 2026.
+These are the **agreed prices**, live in the app. They are flat US-dollar prices for every country, for the web, iOS and Android apps, and the partner API.
 
-## The founder's rules
+- Agreed by the founder on 15 December 2026.
+- Check them after changing any rule or cost: `python3 docs/pricing_calc.py`.
+- Change this document, the calculator, `artifacts/api-server/src/lib/billing.ts` and its price test together.
+
+## What IQRA sells
+
+| Product | Full price | Ramadan price (−40%) | Profit after tax: full / Ramadan |
+|---|---|---|---|
+| 20 questions | **$14.99** | $8.99 | 99% / 26% |
+| 100 questions | **$34.99** | $20.99 | 93% / 23% |
+| 200 questions | **$59.99** | $35.99 | 92% / 22% |
+| 1,000 questions | **$259.99** | $155.99 | 90% / 21% |
+| Partner API, 1,000 answers | **$249.99** | $149.99 | 89% / 20% |
+
+- **Question packs only.** There is no Plus, Premium or any other plan or subscription. Packs are one-time purchases that never expire.
+- **Future paid features are priced on top of this table**, for example:
+  - reading uploaded attachments and answering questions about them;
+  - scanning;
+  - live voice calls.
+- **The Ramadan discount is a planned promotion.** It is 40% off the full price. It is not built, and no date is set.
+- **Admins and past donors ask without limit.**
+
+## Free use
+
+- Every account gets **5 free Sonnet questions, to use within 3 months (90 days) of its first question**. This trial lets people judge whether they will use IQRA.
+- After the trial, every account gets **1 free question a day, answered by Haiku**.
+- When there's a choice, questions come from:
+  1. the trial;
+  2. then bought questions;
+  3. then the daily free question.
+
+## The founder's rules behind the prices
 
 - Paid answers come from **Claude Sonnet**.
 - **No price may lose money**, counting the highest fees and costs.
 - **One price in every country**, so nobody can resell cheap accounts abroad.
-- Fees and tax:
-  - **30%** store fee on every sale, Apple or Google;
-  - **20% VAT**, included in the price the customer pays;
-  - **17%** Singapore company tax.
-- Only **5% of users buy**. Their purchases also pay for every free user.
-- Free use:
-  - **5 Sonnet questions within the first 3 months**, as a trial;
-  - after that, **1 free Haiku question a day**.
-- Profit and discounts:
-  - about **40% profit** at full price;
-  - a **20% Ramadan discount** must still leave **20% profit**, after all costs and free users.
-- Admins and past donors have no limits.
+- **Fees and tax:**
+  - 30% store fee on every sale, Apple or Google;
+  - 20% VAT, included in the price;
+  - 17% Singapore company tax.
+- **Only 5% of users buy.** Their purchases pay for every free user too.
+- **The Ramadan price (40% off) must still leave at least 20% profit**, after all costs and free users.
 
-## Assumptions added to work out the prices (check these)
+## Assumptions added to the rules (check these)
 
-- **Cost per answer**, the worst case:
+- **Cost per answer, the worst case:**
   - Sonnet: **$0.07**;
   - Haiku: **$0.004**;
   - hosting: $0.0003.
 
   These are estimates for today's longer answers. Measure the real cost from the server's `Answered with` log lines, or the Anthropic bill. The GTM book still uses older, lower figures: $0.0276 for Sonnet and $0.0015 for Haiku.
-- **One free user costs at most $0.129 a month.** That is the larger of:
-  - the trial: 5 Sonnet answers over 3 months, $0.117 a month;
-  - every daily Haiku question used: 30 a month, $0.129.
-- **Each buyer carries $2.58 a month of free use.** That is 19 free users plus their own free use (1 ÷ 5% = 20 users).
-- **Each buyer makes one purchase a month**, and that purchase carries the whole $2.58. This is why small packs cost so much more per question.
+- **One free user costs at most $0.129 a month.** That is the larger of two figures:
+  - the trial: $0.117 a month (5 Sonnet answers over 3 months);
+  - a free user who asks every daily Haiku question: $0.129 a month.
+- **Each buyer carries $2.58 a month of free use.** That is 19 free users plus their own free use: 1 ÷ 5% = 20 users.
+- **Each buyer makes one purchase a month**, and that purchase carries the whole $2.58. This is why small packs cost more per question.
 - **How the cuts apply:** VAT comes out first, then the store takes 30% of the rest. So **58.3% of the price** reaches IQRA.
 - **What profit means:** profit after Singapore tax, as a share of all costs.
-- **The API carries no free users.** The rules' 30% store fee and 20% VAT are applied to it too, although partners would pay by invoice, not through a store.
+- **The API carries no free users.** The rules' 30% fee and 20% VAT are applied to it too, although partners would pay by invoice, not through a store.
 
-## The formula
+## How the prices were set
 
-1. Costs = questions × $0.0703, plus $2.58 for free users (not for the API).
-2. Ramadan revenue must leave 20% after tax: revenue reaching IQRA ≥ costs × (1 + 0.20 ÷ 0.83) ÷ 0.8 = costs × 1.551.
-3. Price = that revenue ÷ 0.583 = **costs × 2.66**, rounded up to .99.
+1. **Costs:**
+   - a pack: questions × $0.0703, plus $2.58 of free use;
+   - the API: answers × $0.0703.
+2. **Ramadan price:** the founder chose round figures for each product. Each must leave at least 20% after tax:
 
-**A 40% profit is not enough.** After 17% tax, a 20% discount on a 40% price leaves only about 15%. To keep 20% at Ramadan, the full price has to leave **46–50%**.
+   costs × 1.551 ≤ Ramadan price × 0.583
 
-## Ball-park prices
+3. **Full price:** Ramadan price ÷ 0.6, rounded to .99. That leaves 89–99% profit at full price.
 
-| Product | All costs | Price | Ramadan (−20%) | Profit: full / Ramadan |
-|---|---|---|---|---|
-| 20 questions | $3.99 | **$10.99** | $8.79 | 50% / 24% |
-| 100 questions | $9.61 | **$25.99** | $20.79 | 48% / 22% |
-| 200 questions (= Plus, one month) | $16.64 | **$44.99** | $35.99 | 48% / 22% |
-| 1,000 questions | $72.88 | **$193.99** | $155.19 | 46% / 20% |
-| API, 1,000 answers | $70.30 | **$186.99** | $149.59 | 46% / 20% |
+## Where it lives in the code
 
-A yearly Plus plan at 200 questions a month would cost 12 times the 200 row: about **$531**.
+- **Prices:** `artifacts/api-server/src/lib/billing.ts`, in `PRODUCTS`. Stripe Checkout in payment mode, with Checkout metadata `kind: "pack"`.
+- **Free use:** `artifacts/api-server/src/lib/entitlements.ts`. These settings can be changed without a code change:
+  - `FREE_TRIAL_QUESTIONS`;
+  - `FREE_TRIAL_DAYS`;
+  - `FREE_DAILY_QUESTIONS`;
+  - `FREE_DAILY_MODEL`.
+- **Price guard test:** `artifacts/api-server/src/lib/__tests__/billing-prices.test.ts`. It fails if any pack leaves less than 20% at the Ramadan price.
+- **Prices shown to users:** `artifacts/iqra-assistant/src/components/plan-options.tsx`.
 
-## Today's prices, under these rules
-
-| Live now | Price | Reaches IQRA (58.3%) | Costs | Result |
-|---|---|---|---|---|
-| 20 questions | $2.99 | $1.74 | $3.99 | loss |
-| 100 questions | $9.99 | $5.83 | $9.61 | loss |
-| Plus monthly (200) | $17.99 | $10.49 | $16.64 | loss |
-| Plus yearly (200 a month) | $179.99 | $104.99 | $199.68 | loss |
-| API, 1,000 (GTM book) | $99 | $57.75 | $70.30 | loss |
-
-Today's web prices were set against Stripe's fee only (2.9% + $0.30), with no VAT, tax or free users. That was a mistake. They are **not changed yet**, and need the founder's approval of the new prices first. The code:
-- `artifacts/api-server/src/lib/billing.ts`: `PRODUCTS`;
-- `PLUS_QUESTIONS_PER_MONTH` in `lib/entitlements.ts`;
-- the price guard test: `lib/__tests__/billing-prices.test.ts`. It checks Stripe fees only, so update it to these rules.
-
-The free trial in the code also differs from the rules. Today a user gets 5 free Sonnet questions with no time limit, then 1 free question a month, not a day (`FREE_SONNET_QUESTIONS`, `FREE_MONTHLY_QUESTIONS`).
-
-## What lowers the prices
+## What would lower prices later
 
 Change the inputs in `pricing_calc.py` to see the effect of each:
 - **More buyers than 5%.** At 10%, each buyer carries $1.29 instead of $2.58.
-- **Fewer free questions**, for example 1 Haiku question a week instead of a day.
-- **A lower measured cost per answer**, once real logs replace the $0.07 estimate.
-- **Selling on the web through Stripe** instead of the stores: about 81% of the price reaches IQRA, instead of 58%. Store rules on pointing users to the web vary by country and change often.
+- **Fewer free questions.**
+- **A lower measured cost per answer.**
+- **Selling on the web through Stripe instead of a store:** about 81% of the price reaches IQRA, instead of 58%.
 - **The API by invoice:** no store fee, and often no VAT between businesses.
 
 ## iOS and Android: still to build
@@ -90,23 +98,21 @@ Change the inputs in `pricing_calc.py` to see the effect of each:
 IQRA is an installable web app today. Selling in the stores needs:
 - native builds;
 - in-app purchases, through StoreKit and Google Play Billing, or a service such as RevenueCat;
-- server-side receipt checks that grant the same entitlements as Stripe;
+- server-side receipt checks that add the same pack credits as Stripe;
 - refunds.
 
-Stores set prices from fixed price points in each country. Choose one US-dollar point, and turn off automatic local price changes where possible, to keep one price everywhere. Store fees and rates are in `outputs/gtm-book/research/stores.json`. The Apple Small Business Program and Google's subscription rate (15%) would beat the 30% assumed here.
+Choose the store price point nearest each US-dollar price above. Turn off automatic local price changes where possible, to keep one price everywhere. Store fee details are in `outputs/gtm-book/research/stores.json`.
 
 ## Partner API
 
-The GTM book (`outputs/gtm-book`, Ruling 52) prices the API at $99 per 1,000 Sonnet answers, with these packages:
+- **Price:** $249.99 per 1,000 Sonnet answers. The GTM book (`outputs/gtm-book`, Ruling 53) has been updated to match.
+- **Packages:** the book multiplies the price by:
+  - ×1.3 for Starter, 5,000 answers a month, 30 requests a minute;
+  - ×1.15 for Growth, 20,000 answers a month, 60 requests a minute;
+  - ×1.0 for Scale, 100,000 answers a month, 300 requests a minute.
+- **Overage:** ×1.2.
+- **Not built yet.**
 
-| Package | Answers a month | Price multiplier | Rate limit (requests a minute) |
-|---|---|---|---|
-| Starter | 5,000 | ×1.3 | 30 |
-| Growth | 20,000 | ×1.15 | 60 |
-| Scale | 100,000 | ×1.0 | 300 |
+## Out of date elsewhere
 
-Overage is charged at ×1.2. Under the rules above, the API needs about **$187 per 1,000**. Update the book's `api_list_price_per_1k` once the price is agreed. The API itself is not built.
-
-## The GTM book
-
-`outputs/gtm-book` (workbook, Word book and one-page HTML) still prices Plus and Premium country by country, from when answers came from Haiku. The founder has since moved to flat prices, Sonnet, question packs and the rules above. Bring the book in line once these prices are approved.
+The GTM book's subscription model (`outputs/gtm-book`) still has Plus and Premium, priced country by country, from when answers came from Haiku. IQRA now sells packs only, at one price. That model still needs rewriting to the rules above. Only its API price has been updated.

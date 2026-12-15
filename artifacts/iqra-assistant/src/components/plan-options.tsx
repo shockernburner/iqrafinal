@@ -7,18 +7,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
-// Flat US-dollar prices in every country (the server sets the real amount).
-const PACKS: { product: BillingCheckoutInputProduct; title: string; price: string; note: string }[] = [
-  { product: "pack20", title: "20 questions", price: "$2.99", note: "One-time, never expires" },
-  { product: "pack100", title: "100 questions", price: "$9.99", note: "One-time, never expires" },
-];
-const PLUS: { product: BillingCheckoutInputProduct; title: string; price: string; note: string }[] = [
-  { product: "plus_monthly", title: "Plus monthly", price: "$17.99 / month", note: "200 questions a month, cancel anytime" },
-  { product: "plus_yearly", title: "Plus yearly", price: "$179.99 / year", note: "200 questions a month, 2 months free" },
+// Flat US-dollar prices in every country (the server sets the real amount; see docs/PRICING.md).
+const PACKS: { product: BillingCheckoutInputProduct; title: string; price: string }[] = [
+  { product: "pack20", title: "20 questions", price: "$14.99" },
+  { product: "pack100", title: "100 questions", price: "$34.99" },
+  { product: "pack200", title: "200 questions", price: "$59.99" },
+  { product: "pack1000", title: "1,000 questions", price: "$259.99" },
 ];
 
-/** Question packs and Plus, each opening Stripe Checkout. */
-export function PlanOptions({ showPlus = true }: { showPlus?: boolean }) {
+/** Question packs, each opening Stripe Checkout. */
+export function PlanOptions() {
   const { toast } = useToast();
   const checkout = useCreateBillingCheckout({
     mutation: {
@@ -32,11 +30,10 @@ export function PlanOptions({ showPlus = true }: { showPlus?: boolean }) {
       },
     },
   });
-  const options = showPlus ? [...PACKS, ...PLUS] : PACKS;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="plan-options">
-      {options.map((option) => {
+      {PACKS.map((option) => {
         const busy = checkout.isPending && checkout.variables?.data.product === option.product;
         return (
           <div key={option.product} className="rounded-lg border border-border bg-card p-4 flex flex-col gap-2">
@@ -44,16 +41,16 @@ export function PlanOptions({ showPlus = true }: { showPlus?: boolean }) {
               <span className="font-medium">{option.title}</span>
               <span className="font-serif text-lg">{option.price}</span>
             </div>
-            <p className="text-xs text-muted-foreground">{option.note}</p>
+            <p className="text-xs text-muted-foreground">One-time, never expires</p>
             <Button
               size="sm"
-              variant={option.product.startsWith("plus") ? "default" : "outline"}
+              variant="outline"
               disabled={checkout.isPending}
               onClick={() => checkout.mutate({ data: { product: option.product } })}
               data-testid={`buy-${option.product}`}
             >
               {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {option.product.startsWith("plus") ? "Subscribe" : "Buy"}
+              Buy
             </Button>
           </div>
         );
@@ -62,28 +59,28 @@ export function PlanOptions({ showPlus = true }: { showPlus?: boolean }) {
   );
 }
 
-/** One line on what the user can still ask, e.g. "3 free Sonnet questions left". */
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
+
+/** One line on what the user can still ask, e.g. "3 free trial questions left, until 14 March". */
 export function quotaSummary(status: BillingStatus): string {
   if (status.unlimited) return "Unlimited questions — thank you for supporting IQRA.";
   const parts: string[] = [];
-  if (status.plusUntil && status.plusQuestionsLeft !== null)
-    parts.push(`Plus: ${status.plusQuestionsLeft} question${status.plusQuestionsLeft === 1 ? "" : "s"} left this month`);
-  if (status.freeSonnetLeft > 0)
-    parts.push(`${status.freeSonnetLeft} free question${status.freeSonnetLeft === 1 ? "" : "s"} left`);
-  if (status.packCredits > 0) parts.push(`${status.packCredits} bought question${status.packCredits === 1 ? "" : "s"} left`);
+  if (status.trialLeft > 0) {
+    const until = status.trialEndsAt
+      ? `, until ${new Date(status.trialEndsAt).toLocaleDateString(undefined, { day: "numeric", month: "long" })}`
+      : "";
+    parts.push(`${plural(status.trialLeft, "free trial question")} left${until}`);
+  }
+  if (status.packCredits > 0) parts.push(`${plural(status.packCredits, "bought question")} left`);
   if (parts.length > 0) return `${parts.join(" · ")}.`;
-  if (status.monthlyFreeLeft > 0)
-    return `${status.monthlyFreeLeft} free question${status.monthlyFreeLeft === 1 ? "" : "s"} this month${
-      status.monthlyFreeModel === "haiku" ? " (lighter model)" : ""
-    }.`;
-  return "No questions left this month.";
+  if (status.dailyFreeLeft > 0)
+    return `${plural(status.dailyFreeLeft, "free question")} today${status.dailyFreeModel === "haiku" ? " (lighter model)" : ""}.`;
+  return "No free question left today.";
 }
 
 /** True when the user can't ask another question right now. */
 export function outOfQuestions(status: BillingStatus | undefined): boolean {
-  return (
-    !!status &&
-    !status.unlimited &&
-    (status.plusQuestionsLeft ?? 0) + status.freeSonnetLeft + status.packCredits + status.monthlyFreeLeft === 0
-  );
+  return !!status && !status.unlimited && status.trialLeft + status.packCredits + status.dailyFreeLeft === 0;
 }

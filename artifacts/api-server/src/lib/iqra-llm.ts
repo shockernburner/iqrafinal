@@ -128,7 +128,7 @@ function asConfidence(value: unknown): "high" | "medium" | "low" {
 }
 
 // Answers come from Claude Sonnet 5.5 (Claude Sonnet 5 if it is unavailable, busy,
-// declines or sends back an unusable reply). The free monthly question, when it
+// declines or sends back an unusable reply). The free daily question, when it
 // isn't on Sonnet (lib/entitlements.ts), tries Claude Haiku 5.5 first, about a
 // twentieth of Sonnet's price, with Sonnet as its fallback. The "Answered with"
 // log line shows which model replied.

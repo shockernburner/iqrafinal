@@ -68,7 +68,6 @@ import {
   verifyKbUploadPassword,
 } from "../lib/kb-upload-auth";
 import { normalizeCountry } from "../lib/pricing";
-import { monthKey } from "../lib/entitlements";
 import { PitchVideoError, resolvePitchVideo } from "../lib/pitch-video";
 import { corporateSponsorLogoUrl, detectLogoMime, MAX_LOGO_BYTES } from "../lib/corporate-sponsors";
 
@@ -189,7 +188,7 @@ router.get("/question-usage", async (_req, res) => {
   const estimatedCostUsd = usage.reduce((sum, row) => sum + row.questions * (ESTIMATED_COST_USD[row.tier] ?? 0), 0);
   res.json(
     GetAdminQuestionUsageResponse.parse({
-      month: monthKey(),
+      month: new Date().toISOString().slice(0, 7), // UTC month, as the query counts
       rows: usage,
       estimatedCostUsd: Math.round(estimatedCostUsd * 100) / 100,
     }),

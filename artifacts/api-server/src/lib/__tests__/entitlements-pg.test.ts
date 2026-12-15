@@ -1,5 +1,5 @@
 /**
- * Question limits, packs and Plus, against a real database.
+ * Question limits and packs, against a real database.
  * Runs only when ENTITLEMENTS_PG_TEST_URL points at a throwaway database
  * (all migrations are applied to it).
  */
@@ -29,7 +29,6 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
   });
 
   beforeEach(async () => {
-    delete process.env.PLUS_QUESTIONS_PER_MONTH;
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO users (email, name) VALUES ('ent-' || gen_random_uuid() || '@example.com', 'Test') RETURNING id`,
     );
@@ -49,35 +48,42 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     return sources;
   }
 
-  it("gives 5 free Sonnet questions, then 1 a month on Haiku, then refuses", async () => {
-    expect(await take(7)).toEqual([
-      ...Array(5).fill("free:sonnet"),
-      "monthly:haiku",
-      "402:quota_exhausted",
-    ]);
+  it("gives a 5-question Sonnet trial, then 1 a day on Haiku, then refuses", async () => {
+    expect((await ent.questionStatus(user())).trialEndsAt).toBeNull(); // the trial starts at the first question
+    expect(await take(7)).toEqual([...Array(5).fill("trial:sonnet"), "daily:haiku", "402:quota_exhausted"]);
     const status = await ent.questionStatus(user());
-    expect(status).toMatchObject({ unlimited: false, freeSonnetLeft: 0, packCredits: 0, monthlyFreeLeft: 0, plusUntil: null });
+    expect(status).toMatchObject({ unlimited: false, trialLeft: 0, packCredits: 0, dailyFreeLeft: 0, dailyFreeModel: "haiku" });
+    const days = (new Date(status.trialEndsAt!).getTime() - Date.now()) / 86_400_000;
+    expect(days).toBeGreaterThan(89.9);
+    expect(days).toBeLessThanOrEqual(90);
   });
 
-  it("spends pack credits on Sonnet before the monthly question, and adds a pack only once", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, free_sonnet_used) VALUES ($1, 5)", [userId]);
-    const pack = { sessionId: `cs_${userId}`, userId, product: "pack20", credits: 2, amountUsdCents: 200 };
+  it("ends the trial 90 days after the first question, even with questions left", async () => {
+    await pool.query("INSERT INTO user_entitlements (user_id, trial_used, trial_started_at) VALUES ($1, 2, now() - interval '91 days')", [
+      userId,
+    ]);
+    expect((await ent.questionStatus(user())).trialLeft).toBe(0);
+    expect(await take(2)).toEqual(["daily:haiku", "402:quota_exhausted"]);
+  });
+
+  it("spends pack credits on Sonnet after the trial, and adds a pack only once", async () => {
+    await pool.query("INSERT INTO user_entitlements (user_id, trial_used) VALUES ($1, 5)", [userId]);
+    const pack = { sessionId: `cs_${userId}`, userId, product: "pack20", credits: 2, amountUsdCents: 1499 };
     expect(await ent.addPackCredits(pack)).toBe(true);
     expect(await ent.addPackCredits(pack)).toBe(false); // webhook delivered twice
-    expect(await take(4)).toEqual(["pack:sonnet", "pack:sonnet", "monthly:haiku", "402:quota_exhausted"]);
+    expect(await take(4)).toEqual(["pack:sonnet", "pack:sonnet", "daily:haiku", "402:quota_exhausted"]);
   });
 
-  it("starts a new free monthly question when the month changes", async () => {
+  it("starts a new free daily question when the UTC day changes", async () => {
     await pool.query(
-      `INSERT INTO user_entitlements (user_id, free_sonnet_used, monthly_free_month, monthly_free_used)
-       VALUES ($1, 5, '2000-01', 1)`,
+      "INSERT INTO user_entitlements (user_id, trial_used, daily_free_day, daily_free_used) VALUES ($1, 5, '2000-01-01', 1)",
       [userId],
     );
-    expect(await take(2)).toEqual(["monthly:haiku", "402:quota_exhausted"]);
+    expect(await take(2)).toEqual(["daily:haiku", "402:quota_exhausted"]);
   });
 
   it("lets admins and past donors ask without limit, spending nothing", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, free_sonnet_used) VALUES ($1, 5)", [userId]);
+    await pool.query("INSERT INTO user_entitlements (user_id, trial_used) VALUES ($1, 5)", [userId]);
     const admin = await ent.takeQuestion({ id: userId, role: "admin" });
     expect(admin).toMatchObject({ ok: true, source: "admin", tier: "sonnet" });
 
@@ -86,32 +92,11 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     expect((await ent.questionStatus(user())).unlimited).toBe(true);
   });
 
-  it("gives Plus its questions for the month, then packs, then refuses until next month", async () => {
-    process.env.PLUS_QUESTIONS_PER_MONTH = "2";
-    await pool.query(
-      "INSERT INTO user_entitlements (user_id, plus_until, free_sonnet_used, pack_credits, monthly_free_month, monthly_free_used) VALUES ($1, now() + interval '1 day', 5, 1, $2, 1)",
-      [userId, ent.monthKey()],
-    );
-    expect((await ent.questionStatus(user())).plusQuestionsLeft).toBe(2);
-    expect(await take(4)).toEqual(["plus:sonnet", "plus:sonnet", "pack:sonnet", "429:plus_limit"]);
-    expect((await ent.questionStatus(user())).plusQuestionsLeft).toBe(0);
-
-    // Last month's Plus questions don't count this month.
-    await pool.query("UPDATE question_usage SET created_at = now() - interval '40 days' WHERE user_id = $1", [userId]);
-    expect(await take(1)).toEqual(["plus:sonnet"]);
-  });
-
-  it("doesn't use up a Plus subscriber's free questions", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, plus_until) VALUES ($1, now() + interval '1 day')", [userId]);
-    expect(await take(2)).toEqual(["plus:sonnet", "plus:sonnet"]);
-    expect((await ent.questionStatus(user())).freeSonnetLeft).toBe(5);
-  });
-
   it("can't spend the same last question twice when asked at once", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, free_sonnet_used, monthly_free_month, monthly_free_used) VALUES ($1, 4, $2, 1)", [
-      userId,
-      ent.monthKey(),
-    ]);
+    await pool.query(
+      "INSERT INTO user_entitlements (user_id, trial_used, daily_free_day, daily_free_used) VALUES ($1, 4, $2, 1)",
+      [userId, ent.dayKey()],
+    );
     // Open the connections first, so the six questions really run at the same time.
     await Promise.all(Array.from({ length: 6 }, () => pool.query("SELECT pg_sleep(0.05)")));
     const grants = await Promise.all(Array.from({ length: 6 }, () => ent.takeQuestion(user())));
@@ -119,21 +104,32 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
   });
 
   it("gives a question back when its answer failed", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, free_sonnet_used, pack_credits) VALUES ($1, 5, 1)", [userId]);
-    const grant = await ent.takeQuestion(user());
-    expect(grant).toMatchObject({ ok: true, source: "pack" });
-    if (!grant.ok) return;
-    await ent.refundQuestion(userId, grant);
-    expect((await ent.questionStatus(user())).packCredits).toBe(1);
+    for (const [setup, source, check] of [
+      ["trial_used = 4", "trial", (s: { trialLeft: number }) => s.trialLeft === 1],
+      ["trial_used = 5, pack_credits = 1", "pack", (s: { packCredits: number }) => s.packCredits === 1],
+      ["trial_used = 5", "daily", (s: { dailyFreeLeft: number }) => s.dailyFreeLeft === 1],
+    ] as const) {
+      await pool.query(`INSERT INTO user_entitlements (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING`, [userId]);
+      await pool.query(
+        "UPDATE user_entitlements SET trial_used = 0, pack_credits = 0, daily_free_day = NULL, daily_free_used = 0 WHERE user_id = $1",
+        [userId],
+      );
+      await pool.query(`UPDATE user_entitlements SET ${setup} WHERE user_id = $1`, [userId]);
+      const grant = await ent.takeQuestion(user());
+      expect(grant).toMatchObject({ ok: true, source });
+      if (!grant.ok) return;
+      await ent.refundQuestion(userId, grant);
+      expect(check((await ent.questionStatus(user())) as never)).toBe(true);
+    }
     const { rows } = await pool.query("SELECT 1 FROM question_usage WHERE user_id = $1", [userId]);
     expect(rows).toHaveLength(0);
   });
 
-  it("never records a pack or Plus purchase as a donation", async () => {
+  it("never records a pack purchase as a donation", async () => {
     const { recordDonationFromSession } = await import("../donations.js");
     const session = {
       id: `cs_pack_${userId}`,
-      amount_total: 200,
+      amount_total: 1499,
       currency: "usd",
       metadata: { kind: "pack", product: "pack20", userId },
       customer_details: { email: "buyer@example.com" },
@@ -143,39 +139,12 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     expect(rows).toHaveLength(0);
   });
 
-  it("fulfils a pack checkout once, and keeps Plus in step with the subscription", async () => {
-    const stripe = {
-      subscriptions: { retrieve: vi.fn() },
-    } as unknown as Stripe;
-    const packSession = {
-      id: `cs_full_${userId}`,
-      payment_status: "paid",
-      metadata: { kind: "pack", product: "pack100", userId },
-    } as unknown as Stripe.Checkout.Session;
-    await billing.fulfilCheckout(stripe, packSession);
-    await billing.fulfilCheckout(stripe, packSession);
-    expect((await ent.questionStatus(user())).packCredits).toBe(100);
-
-    const periodEnd = Math.floor(Date.now() / 1000) + 30 * 86400;
-    const subscription = (id: string, status: string) =>
-      ({ id, status, customer: "cus_1", metadata: { userId }, items: { data: [{ current_period_end: periodEnd }] } }) as unknown as Stripe.Subscription;
-    vi.mocked(stripe.subscriptions.retrieve).mockResolvedValueOnce(subscription("sub_new", "active") as never);
-    await billing.fulfilCheckout(stripe, {
-      id: `cs_plus_${userId}`,
-      subscription: "sub_new",
-      customer: "cus_1",
-      metadata: { kind: "plus", product: "plus_monthly", userId },
-    } as unknown as Stripe.Checkout.Session);
-    const plus = await ent.questionStatus(user());
-    expect(plus.plusUntil).toBe(new Date(periodEnd * 1000).toISOString());
-    expect(await ent.billingIdsFor(userId)).toEqual({ customerId: "cus_1", subscriptionId: "sub_new" });
-
-    // An older subscription ending doesn't end the current one...
-    await billing.syncSubscription(subscription("sub_old", "canceled"));
-    expect((await ent.questionStatus(user())).plusUntil).not.toBeNull();
-    // ...but the current one ending does.
-    await billing.syncSubscription(subscription("sub_new", "canceled"));
-    expect((await ent.questionStatus(user())).plusUntil).toBeNull();
-    expect((await take(1))[0]).toBe("free:sonnet");
+  it("fulfils a paid pack checkout once, and ignores an unpaid one", async () => {
+    const session = (id: string, payment_status: string, product: string) =>
+      ({ id, payment_status, metadata: { kind: "pack", product, userId } }) as unknown as Stripe.Checkout.Session;
+    await billing.fulfilCheckout(session(`cs_full_${userId}`, "paid", "pack1000"));
+    await billing.fulfilCheckout(session(`cs_full_${userId}`, "paid", "pack1000"));
+    await billing.fulfilCheckout(session(`cs_unpaid_${userId}`, "unpaid", "pack200"));
+    expect((await ent.questionStatus(user())).packCredits).toBe(1000);
   });
 });
