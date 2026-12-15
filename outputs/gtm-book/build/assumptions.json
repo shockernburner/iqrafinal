@@ -1198,12 +1198,12 @@
  },
  {
   "key": "api_list_price_per_1k",
-  "value": 20,
+  "value": 99,
   "unit": "USD per 1,000 answers",
-  "source_url": "",
-  "checked": "2026-12-03",
-  "confidence": "low",
-  "note": "assumption: no market benchmark researched; test with the first customers"
+  "source_url": "founder: Sonnet API price, 13 December 2026",
+  "checked": "2026-12-13",
+  "confidence": "high",
+  "note": "founder fact: API answers run on Sonnet; $99 per 1,000 covers the Sonnet answer cost even at the worst case"
  },
  {
   "key": "ad_test_budget_usd",
@@ -1486,12 +1486,12 @@
  },
  {
   "key": "wc_api_price_per_1k",
-  "value": 20,
+  "value": 99,
   "unit": "USD per 1,000 answers",
-  "source_url": "founder: the founder's worst-case choice, 9 December 2026",
-  "checked": "2026-12-09",
+  "source_url": "founder: Sonnet API price, 13 December 2026",
+  "checked": "2026-12-13",
   "confidence": "high",
-  "note": "founder fact: worst case. One API price"
+  "note": "founder fact: API answers run on Sonnet; $99 per 1,000 covers the Sonnet answer cost even at the worst case"
  },
  {
   "key": "wc_include_gst",

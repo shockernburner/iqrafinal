@@ -905,14 +905,16 @@ def scenarios(inp: dict, tl: dict, uc: dict, st: dict, base: dict) -> dict:
 
 def api(inp: dict, uc: dict) -> dict:
     """IQRA API (upside, not in the P&L totals).
-    api_floor_per_1k = ROUNDUP((cost_answer_haiku55 + hosting_per_answer)*1000/(1-target_margin)
+    API answers run on Sonnet:
+    api_floor_per_1k = ROUNDUP((MAX(cost_per_answer_measured, cost_answer_sonnet55) + hosting_per_answer)*1000/(1-target_margin)
                        /(1 - stripe_fee_pct - stripe_intl_card_extra_pct - stripe_fx_fee_pct), 0)
     api_price_per_1k = MAX(api_floor_per_1k, api_list_price_per_1k)   (Ruling 27)
     customers(m) = IF(m >= api_start_month, api_customers_by_m12*(m - api_start_month + 1)/(12 - api_start_month + 1), 0)
     api_y1_revenue = SUM over m = 1..12 of customers(m)*api_answers_per_customer_month*api_price_per_1k/1000
     (gross billings before Stripe fees)."""
     stripe = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
-    floor = roundup_whole((uc["cost_answer_haiku55"] + uc["hosting_per_answer"]) * 1000
+    answer = max(inp["cost_per_answer_measured"], uc["cost_answer_sonnet55"])
+    floor = roundup_whole((answer + uc["hosting_per_answer"]) * 1000
                           / (1 - inp["target_margin"]) / (1 - stripe))
     price = max(floor, float(inp["api_list_price_per_1k"]))
     s = inp["api_start_month"]

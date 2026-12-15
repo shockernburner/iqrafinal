@@ -14,7 +14,7 @@ An API is a way for another company's software to ask IQRA a question and get th
 
 @table api_packages | Monthly packages, in US dollars before any GST
 
-The lowest price that covers costs and margin is about {{api_floor_per_1k|usd}} per 1,000 answers. The starting point of {{api_price_per_1k|usd}} is a first guess, because we found no comparable price to copy. Test it with the first customers.
+The lowest price that covers costs and margin is about {{api_floor_per_1k|usd}} per 1,000 answers. The price is {{api_price_per_1k|usd}} per 1,000 answers. Every answer comes from Claude Sonnet. Even in the worst case, after fees and tax, it leaves {{wc_sonnet_api_left|usd}} per 1,000 answers, room enough if longer answers cost more than the book assumes. We found no comparable price to copy, so watch how the first customers respond.
 
 Promise only what a small team can keep: answers during normal operation, and email support within one working day.
 

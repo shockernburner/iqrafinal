@@ -238,7 +238,7 @@ def api_sheet(book):
         ("Monthly price in Singapore dollars", lambda k, x: f"{x}{a + 2}*in_usd_sgd", SGD0),
         ("Extra answers, per 1,000", lambda k, x: f"{x}{a + 1}*in_api_overage_mult", USD),
         ("Requests allowed per minute", lambda k, x: f"in_api_pkg_{k}_rate", NUM),
-        ("Profit margin after card fees, AI and hosting", lambda k, x: f"1-{x}{a}*(cost_answer_haiku55+hosting_per_answer)/({x}{a + 2}*(1-{fees})-in_stripe_fee_fixed_usd)", PCT),
+        ("Profit margin after card fees, AI and hosting", lambda k, x: f"1-{x}{a}*(MAX(in_cost_per_answer_measured,cost_answer_sonnet55)+hosting_per_answer)/({x}{a + 2}*(1-{fees})-in_stripe_fee_fixed_usd)", PCT),
     ]
     for lab, f, fmt in rows:
         r += 1
@@ -247,7 +247,7 @@ def api_sheet(book):
             put(ws, f"{x}{r}", "=" + f(k, x), fmt, bold=lab == "Monthly price")
     r += 2
     put(ws, f"A{r}", "Lowest price per 1,000 answers (costs + margin)")
-    put(ws, f"B{r}", f"=ROUNDUP(ROUND((cost_answer_haiku55+hosting_per_answer)*1000/(1-in_target_margin)/(1-({fees})),6),0)", USD)
+    put(ws, f"B{r}", f"=ROUNDUP(ROUND((MAX(in_cost_per_answer_measured,cost_answer_sonnet55)+hosting_per_answer)*1000/(1-in_target_margin)/(1-({fees})),6),0)", USD)
     book.name("api_floor_per_1k", ws, f"B{r}")
     r += 1
     put(ws, f"A{r}", "Price used per 1,000 answers", bold=True)
@@ -270,7 +270,7 @@ def api_sheet(book):
         ("Answers", "{x}{c}*in_api_answers_per_customer_month", NUM),
         ("Income", "{x}{c1}*api_price_per_1k/1000", USD0),
         ("less card fees", f"{{x}}{{c2}}*({fees})+{{x}}{{c}}*in_stripe_fee_fixed_usd", USD0),
-        ("less AI and hosting", "{x}{c1}*(cost_answer_haiku55+hosting_per_answer)", USD0),
+        ("less AI and hosting", "{x}{c1}*(MAX(in_cost_per_answer_measured,cost_answer_sonnet55)+hosting_per_answer)", USD0),
         ("Profit before tax", "{x}{c2}-{x}{c3}-{x}{c4}", USD0),
     ]
     for i, (lab, f, fmt) in enumerate(fl):

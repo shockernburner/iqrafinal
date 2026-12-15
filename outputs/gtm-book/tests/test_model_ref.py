@@ -142,10 +142,10 @@ def test_series_lengths(out):
 
 def test_api(inp, out):
     hosting = 20 * (18 + 2 * 2) * 0.6 / 1e6 + 20 * 0.4 / 1e6 + 0.5 / 1024 * 0.05
-    haiku = ((5900 * 1.3 * 0.1 + 1500 * 1.3 * 0.01 + (800 * 1.3 + 150) * 0.5) / 1e6 + 0.3 * 0.0005)
-    raw = (haiku + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
+    sonnet = max(inp["cost_per_answer_measured"], out["cost_answer_sonnet55"])  # API answers run on Sonnet
+    raw = (sonnet + hosting) * 1000 / (1 - 0.3) / (1 - 0.034 - 0.005 - 0.02)
     assert out["api_floor_per_1k"] == math.ceil(raw)
-    assert out["api_price_per_1k"] == 20                                       # list price, above the cost floor
+    assert out["api_price_per_1k"] == 99                                       # list price, above the cost floor
     assert compute(dict(inp, api_list_price_per_1k=1))["api_price_per_1k"] == math.ceil(raw)  # never below the floor
     start, n = inp["api_start_month"], inp["api_customers_by_m12"]
     cust_months = sum(n * (m - start + 1) / (12 - start + 1) for m in range(start, 13))
