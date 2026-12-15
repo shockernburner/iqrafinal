@@ -17,6 +17,77 @@ export interface ReadinessStatus {
   checks: ReadinessStatusChecks;
 }
 
+export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
+
+
+export const QuotaErrorCode = {
+  quota_exhausted: 'quota_exhausted',
+} as const;
+
+export interface QuotaError {
+  error: string;
+  code: QuotaErrorCode;
+}
+
+export type BillingStatusDailyFreeModel = typeof BillingStatusDailyFreeModel[keyof typeof BillingStatusDailyFreeModel];
+
+
+export const BillingStatusDailyFreeModel = {
+  sonnet: 'sonnet',
+  haiku: 'haiku',
+} as const;
+
+export interface BillingStatus {
+  /** Admins and past donors ask without limit */
+  unlimited: boolean;
+  /** Free trial questions left (0 once the trial has ended) */
+  trialLeft: number;
+  /**
+     * When the free trial ends (ISO time), or null before the first question
+     * @nullable
+     */
+  trialEndsAt: string | null;
+  /** Free trial questions in all */
+  trialQuestions: number;
+  /** Days the free trial lasts from the first question */
+  trialDays: number;
+  packCredits: number;
+  dailyFreeLeft: number;
+  dailyFreeQuestions: number;
+  dailyFreeModel: BillingStatusDailyFreeModel;
+}
+
+export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
+
+
+export const BillingCheckoutInputProduct = {
+  pack20: 'pack20',
+  pack100: 'pack100',
+  pack200: 'pack200',
+  pack1000: 'pack1000',
+} as const;
+
+export interface BillingCheckoutInput {
+  product: BillingCheckoutInputProduct;
+}
+
+export interface BillingUrl {
+  /** @nullable */
+  url?: string | null;
+}
+
+export type AdminQuestionUsageRowsItem = {
+  source: string;
+  tier: string;
+  questions: number;
+};
+
+export interface AdminQuestionUsage {
+  month: string;
+  rows: AdminQuestionUsageRowsItem[];
+  estimatedCostUsd: number;
+}
+
 export interface ErrorResponse {
   error: string;
 }

@@ -24,6 +24,7 @@ export async function reconcileDonations(): Promise<void> {
          FROM stripe_events
         WHERE type = 'checkout.session.completed'
           AND payload->>'sessionId' IS NOT NULL
+          AND COALESCE(payload->>'kind', 'donation') = 'donation'
           AND NOT EXISTS (
             SELECT 1 FROM donations d
              WHERE d.session_id = payload->>'sessionId'

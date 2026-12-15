@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback } from "react";
 import { AppLayout } from "@/components/layout";
+import { AdminQuestionUsage } from "@/components/admin-question-usage";
 import { 
   useGetAdminOverview, 
   useListAdminTraining, 
@@ -359,6 +360,8 @@ export default function AdminDashboard() {
               </Card>
             </div>
           ) : null}
+
+          <AdminQuestionUsage />
 
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="flex flex-wrap justify-start w-full h-auto gap-1">

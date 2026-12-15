@@ -20,6 +20,8 @@ tags:
     description: Admin dashboard operations
   - name: donate
     description: Donations via Stripe
+  - name: billing
+    description: Question packs via Stripe
   - name: content
     description: Public site content, stats, donors, and corporate sponsors
   - name: voice
@@ -270,6 +272,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No questions left (trial, pack or today's free question)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
   /chat/async:
     post:
       operationId: startChatJob
@@ -300,6 +308,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No questions left (trial, pack or today's free question)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
   /chat/async/{jobId}:
     get:
       operationId: getChatJob
@@ -1091,6 +1105,73 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /billing/status:
+    get:
+      operationId: getBillingStatus
+      tags: [billing]
+      summary: Questions left for the signed-in user
+      responses:
+        "200":
+          description: Billing status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingStatus"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /billing/checkout:
+    post:
+      operationId: createBillingCheckout
+      tags: [billing]
+      summary: Create a Stripe Checkout session for a question pack
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillingCheckoutInput"
+      responses:
+        "200":
+          description: Checkout session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BillingUrl"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /admin/question-usage:
+    get:
+      operationId: getAdminQuestionUsage
+      tags: [admin]
+      summary: Questions asked this month by kind, with the estimated model cost
+      responses:
+        "200":
+          description: Question usage
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminQuestionUsage"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin only
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /content:
     get:
       operationId: getSiteContent
@@ -1613,6 +1694,75 @@ components:
           additionalProperties:
             type: string
 
+    QuotaError:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum: [quota_exhausted]
+    BillingStatus:
+      type: object
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel]
+      properties:
+        unlimited:
+          type: boolean
+          description: Admins and past donors ask without limit
+        trialLeft:
+          type: integer
+          description: Free trial questions left (0 once the trial has ended)
+        trialEndsAt:
+          type: ["string", "null"]
+          description: When the free trial ends (ISO time), or null before the first question
+        trialQuestions:
+          type: integer
+          description: Free trial questions in all
+        trialDays:
+          type: integer
+          description: Days the free trial lasts from the first question
+        packCredits:
+          type: integer
+        dailyFreeLeft:
+          type: integer
+        dailyFreeQuestions:
+          type: integer
+        dailyFreeModel:
+          type: string
+          enum: [sonnet, haiku]
+    BillingCheckoutInput:
+      type: object
+      required: [product]
+      properties:
+        product:
+          type: string
+          enum: [pack20, pack100, pack200, pack1000]
+    BillingUrl:
+      type: object
+      properties:
+        url:
+          type: ["string", "null"]
+    AdminQuestionUsage:
+      type: object
+      required: [month, rows, estimatedCostUsd]
+      properties:
+        month:
+          type: string
+        rows:
+          type: array
+          items:
+            type: object
+            required: [source, tier, questions]
+            properties:
+              source:
+                type: string
+              tier:
+                type: string
+              questions:
+                type: integer
+        estimatedCostUsd:
+          type: number
     ErrorResponse:
       type: object
       required: [error]

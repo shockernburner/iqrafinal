@@ -127,11 +127,16 @@ function asConfidence(value: unknown): "high" | "medium" | "low" {
   return value === "high" || value === "medium" || value === "low" ? value : "medium";
 }
 
-// Claude Haiku 5.5 first (about a twentieth of Sonnet's price). The Sonnet models
-// are the fallback for when Replit AI Integrations doesn't offer Haiku 5.5, or it
-// is busy, declines a request or sends back an unusable reply. The "Answered
-// with" log line shows which model replied.
-export const CHAT_MODELS = ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5"] as const;
+// Answers come from Claude Sonnet 5.5 (Claude Sonnet 5 if it is unavailable, busy,
+// declines or sends back an unusable reply). The free daily question, when it
+// isn't on Sonnet (lib/entitlements.ts), tries Claude Haiku 5.5 first, about a
+// twentieth of Sonnet's price, with Sonnet as its fallback. The "Answered with"
+// log line shows which model replied.
+export type ModelTier = "sonnet" | "haiku";
+export const CHAT_MODELS: Record<ModelTier, readonly string[]> = {
+  sonnet: ["claude-sonnet-5-5", "claude-sonnet-5"],
+  haiku: ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5"],
+};
 const UNAVAILABLE_RETRY_MS = 60 * 60 * 1000;
 const unavailableUntil = new Map<string, number>();
 
@@ -164,19 +169,21 @@ function isTransient(error: unknown) {
 }
 
 /**
- * Calls the first available chat model and returns read(message). Falls back
- * down CHAT_MODELS when a model is unknown, busy, declines, or read() rejects
- * its reply (for example a reply that isn't valid JSON).
+ * Calls the first available model of the tier and returns read(message). Falls
+ * back down the tier's list when a model is unknown, busy, declines, or read()
+ * rejects its reply (for example a reply that isn't valid JSON).
  */
 export async function createChatMessage<T = Anthropic.Message>(
   params: CreateParams,
   signal?: AbortSignal,
   read: (message: Anthropic.Message) => T = (message) => message as T,
+  tier: ModelTier = "sonnet",
 ): Promise<T> {
   let refused: Anthropic.Message | null = null;
   let lastError: unknown = null;
-  const available = CHAT_MODELS.filter((model) => (unavailableUntil.get(model) ?? 0) <= Date.now());
-  const order = available.length ? available : [...CHAT_MODELS];
+  const models = CHAT_MODELS[tier];
+  const available = models.filter((model) => (unavailableUntil.get(model) ?? 0) <= Date.now());
+  const order = available.length ? available : [...models];
   for (const [index, model] of order.entries()) {
     const isLast = index === order.length - 1;
     let message: Anthropic.Message;
@@ -315,6 +322,8 @@ export async function localizeMessage(
         ],
       },
       signal,
+      undefined,
+      "haiku", // a short translation: the cheapest model does it well
     );
     const text = message.content
       .map((block) => (block.type === "text" ? block.text : ""))
@@ -353,9 +362,9 @@ type FirstReply = { kind: "search"; message: Anthropic.Message } | { kind: "answ
 export async function generateLlmChatResponse(
   prompt: string,
   chunks: RetrievedChunk[],
-  options: { search?: LibrarySearch; signal?: AbortSignal } = {},
+  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier } = {},
 ): Promise<{ result: LlmChatResult; chunks: RetrievedChunk[] }> {
-  const { search, signal } = options;
+  const { search, signal, tier = "sonnet" } = options;
   // The system prompt is identical on every question, so it is cached: later
   // questions read it at a tenth of the input price.
   const base = {
@@ -363,10 +372,20 @@ export async function generateLlmChatResponse(
     system: [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }],
     ...(search ? { tools: [SEARCH_TOOL] } : {}),
   };
-  const question: Anthropic.MessageParam = { role: "user", content: buildUserContent(prompt, chunks) };
+  // When the model may search again, the question and its excerpts are cached
+  // too: the second call re-sends them, and reads them at a tenth of the price.
+  const text = buildUserContent(prompt, chunks);
+  const question: Anthropic.MessageParam = {
+    role: "user",
+    content: search ? [{ type: "text", text, cache_control: { type: "ephemeral" } }] : text,
+  };
 
-  const first = await createChatMessage<FirstReply>({ ...base, messages: [question] }, signal, (message) =>
-    message.stop_reason === "tool_use" ? { kind: "search", message } : { kind: "answer", result: readChatResult(message) },
+  const first = await createChatMessage<FirstReply>(
+    { ...base, messages: [question] },
+    signal,
+    (message) =>
+      message.stop_reason === "tool_use" ? { kind: "search", message } : { kind: "answer", result: readChatResult(message) },
+    tier,
   );
   if (first.kind === "answer") return { result: first.result, chunks };
   if (!search) throw new Error("Claude asked to search, but searching isn't available.");
@@ -405,6 +424,7 @@ export async function generateLlmChatResponse(
     },
     signal,
     readChatResult,
+    tier,
   );
   return { result, chunks: allChunks };
 }

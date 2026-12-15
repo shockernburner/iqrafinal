@@ -122,13 +122,14 @@ def test_subscribers_needed_is_the_smallest_whole_number_that_covers_the_costs(w
 
 
 def test_the_agreed_worst_case_figures(wc):
-    """Sonnet never pays at one world price; Haiku does with a few hundred subscribers at most."""
+    """Sonnet subscriptions never pay at one world price; Haiku does with a few hundred subscribers at most.
+    At its Sonnet price, one API customer covers the fixed costs on either model."""
     assert [wc[f"wc_sonnet_{k}_subs"] for k in PACKAGES] == [0, 0, 0, 0]
-    assert wc["wc_sonnet_mix_subs"] == 0 and wc["wc_sonnet_api_customers"] == 0
+    assert wc["wc_sonnet_mix_subs"] == 0 and wc["wc_sonnet_api_customers"] == 1
     assert [wc[f"wc_sonnet_{k}_price0"] for k in PACKAGES] == [17.99, 211.99, 21.99, 260.99]
     assert wc["wc_sonnet_api_price0"] == 33
     assert [wc[f"wc_haiku_{k}_subs"] for k in PACKAGES] == [97, 182, 74, 160]
-    assert wc["wc_haiku_mix_subs"] == 122 and wc["wc_haiku_api_customers"] == 2
+    assert wc["wc_haiku_mix_subs"] == 122 and wc["wc_haiku_api_customers"] == 1
     assert wc["wc_sonnet_fixed"] == pytest.approx(546.85, abs=0.01) and wc["wc_haiku_fixed"] == pytest.approx(469.86, abs=0.01)
 
 
@@ -150,11 +151,12 @@ def test_haiku_can_also_reach_never(inp, tr):
 
 def test_api_per_thousand_answers(inp, wc):
     stripe = inp["stripe_fee_pct"] + inp["stripe_intl_card_extra_pct"] + inp["stripe_fx_fee_pct"]
-    card = 20 * stripe + inp["stripe_fee_fixed_usd"] * 1000 / inp["api_answers_per_customer_month"]
+    price = inp["wc_api_price_per_1k"]
+    card = price * stripe + inp["stripe_fee_fixed_usd"] * 1000 / inp["api_answers_per_customer_month"]
     assert wc["wc_api_card"] == pytest.approx(card)
     for m in ("sonnet", "haiku"):
         cost = (wc[f"wc_answer_cost_{m}"] + hosting(inp)) * 1000 * (1 + inp["gst_rate"])
-        left = 20 - card - cost
+        left = price - card - cost
         assert wc[f"wc_{m}_api_left"] == pytest.approx(left)
         each = left * inp["api_answers_per_customer_month"] / 1000
         assert wc[f"wc_{m}_api_customers"] == (math.ceil(wc[f"wc_{m}_fixed"] / each) if left > 0 else 0)

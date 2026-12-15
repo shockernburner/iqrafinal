@@ -35,10 +35,14 @@ import type {
   AdminMaintenanceStartResult,
   AdminMaintenanceStatus,
   AdminOverview,
+  AdminQuestionUsage,
   AdminTrainingList,
   AdminUserList,
   AuthConfig,
   AuthUser,
+  BillingCheckoutInput,
+  BillingStatus,
+  BillingUrl,
   ChatJobStart,
   ChatJobStatus,
   ChatPromptInput,
@@ -70,6 +74,7 @@ import type {
   OkResponse,
   PitchVideo,
   PitchVideoInput,
+  QuotaError,
   ReadinessStatus,
   RegisterInput,
   ResetPasswordInput,
@@ -935,7 +940,7 @@ export const sendChat = async (chatPromptInput: ChatPromptInput, options?: Reque
 
 
 
-export const getSendChatMutationOptions = <TError = ErrorType<ErrorResponse>,
+export const getSendChatMutationOptions = <TError = ErrorType<ErrorResponse | QuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sendChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext> => {
 
@@ -964,12 +969,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SendChatMutationResult = NonNullable<Awaited<ReturnType<typeof sendChat>>>
     export type SendChatMutationBody = BodyType<ChatPromptInput>
-    export type SendChatMutationError = ErrorType<ErrorResponse>
+    export type SendChatMutationError = ErrorType<ErrorResponse | QuotaError>
 
     /**
  * @summary Send a prompt and get a synchronous IQRA response
  */
-export const useSendChat = <TError = ErrorType<ErrorResponse>,
+export const useSendChat = <TError = ErrorType<ErrorResponse | QuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof sendChat>>,
@@ -1005,7 +1010,7 @@ export const startChatJob = async (chatPromptInput: ChatPromptInput, options?: R
 
 
 
-export const getStartChatJobMutationOptions = <TError = ErrorType<ErrorResponse>,
+export const getStartChatJobMutationOptions = <TError = ErrorType<ErrorResponse | QuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startChatJob>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startChatJob>>, TError,{data: BodyType<ChatPromptInput>}, TContext> => {
 
@@ -1034,12 +1039,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type StartChatJobMutationResult = NonNullable<Awaited<ReturnType<typeof startChatJob>>>
     export type StartChatJobMutationBody = BodyType<ChatPromptInput>
-    export type StartChatJobMutationError = ErrorType<ErrorResponse>
+    export type StartChatJobMutationError = ErrorType<ErrorResponse | QuotaError>
 
     /**
  * @summary Start an asynchronous chat generation job
  */
-export const useStartChatJob = <TError = ErrorType<ErrorResponse>,
+export const useStartChatJob = <TError = ErrorType<ErrorResponse | QuotaError>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startChatJob>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof startChatJob>>,
@@ -2981,6 +2986,230 @@ export const useCreateDonationCheckout = <TError = ErrorType<ErrorResponse>,
       > => {
       return useMutation(getCreateDonationCheckoutMutationOptions(options));
     }
+
+export const getGetBillingStatusUrl = () => {
+
+
+
+
+  return `/api/billing/status`
+}
+
+/**
+ * @summary Questions left for the signed-in user
+ */
+export const getBillingStatus = async ( options?: RequestInit): Promise<BillingStatus> => {
+
+  return customFetch<BillingStatus>(getGetBillingStatusUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetBillingStatusQueryKey = () => {
+    return [
+    `/api/billing/status`
+    ] as const;
+    }
+
+
+export const getGetBillingStatusQueryOptions = <TData = Awaited<ReturnType<typeof getBillingStatus>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBillingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetBillingStatusQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getBillingStatus>>> = ({ signal }) => getBillingStatus({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getBillingStatus>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetBillingStatusQueryResult = NonNullable<Awaited<ReturnType<typeof getBillingStatus>>>
+export type GetBillingStatusQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Questions left for the signed-in user
+ */
+
+export function useGetBillingStatus<TData = Awaited<ReturnType<typeof getBillingStatus>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getBillingStatus>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetBillingStatusQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateBillingCheckoutUrl = () => {
+
+
+
+
+  return `/api/billing/checkout`
+}
+
+/**
+ * @summary Create a Stripe Checkout session for a question pack
+ */
+export const createBillingCheckout = async (billingCheckoutInput: BillingCheckoutInput, options?: RequestInit): Promise<BillingUrl> => {
+
+  return customFetch<BillingUrl>(getCreateBillingCheckoutUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(billingCheckoutInput)
+  }
+);}
+
+
+
+
+export const getCreateBillingCheckoutMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBillingCheckout>>, TError,{data: BodyType<BillingCheckoutInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createBillingCheckout>>, TError,{data: BodyType<BillingCheckoutInput>}, TContext> => {
+
+const mutationKey = ['createBillingCheckout'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createBillingCheckout>>, {data: BodyType<BillingCheckoutInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  createBillingCheckout(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateBillingCheckoutMutationResult = NonNullable<Awaited<ReturnType<typeof createBillingCheckout>>>
+    export type CreateBillingCheckoutMutationBody = BodyType<BillingCheckoutInput>
+    export type CreateBillingCheckoutMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Create a Stripe Checkout session for a question pack
+ */
+export const useCreateBillingCheckout = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createBillingCheckout>>, TError,{data: BodyType<BillingCheckoutInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createBillingCheckout>>,
+        TError,
+        {data: BodyType<BillingCheckoutInput>},
+        TContext
+      > => {
+      return useMutation(getCreateBillingCheckoutMutationOptions(options));
+    }
+
+export const getGetAdminQuestionUsageUrl = () => {
+
+
+
+
+  return `/api/admin/question-usage`
+}
+
+/**
+ * @summary Questions asked this month by kind, with the estimated model cost
+ */
+export const getAdminQuestionUsage = async ( options?: RequestInit): Promise<AdminQuestionUsage> => {
+
+  return customFetch<AdminQuestionUsage>(getGetAdminQuestionUsageUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAdminQuestionUsageQueryKey = () => {
+    return [
+    `/api/admin/question-usage`
+    ] as const;
+    }
+
+
+export const getGetAdminQuestionUsageQueryOptions = <TData = Awaited<ReturnType<typeof getAdminQuestionUsage>>, TError = ErrorType<ErrorResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminQuestionUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAdminQuestionUsageQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminQuestionUsage>>> = ({ signal }) => getAdminQuestionUsage({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAdminQuestionUsage>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAdminQuestionUsageQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminQuestionUsage>>>
+export type GetAdminQuestionUsageQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary Questions asked this month by kind, with the estimated model cost
+ */
+
+export function useGetAdminQuestionUsage<TData = Awaited<ReturnType<typeof getAdminQuestionUsage>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminQuestionUsage>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAdminQuestionUsageQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
 
 export const getGetSiteContentUrl = () => {
 

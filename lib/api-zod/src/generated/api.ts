@@ -730,6 +730,48 @@ export const CreateDonationCheckoutResponse = zod.object({
 
 
 /**
+ * @summary Questions left for the signed-in user
+ */
+export const GetBillingStatusResponse = zod.object({
+  "unlimited": zod.boolean().describe('Admins and past donors ask without limit'),
+  "trialLeft": zod.number().describe('Free trial questions left (0 once the trial has ended)'),
+  "trialEndsAt": zod.string().nullable().describe('When the free trial ends (ISO time), or null before the first question'),
+  "trialQuestions": zod.number().describe('Free trial questions in all'),
+  "trialDays": zod.number().describe('Days the free trial lasts from the first question'),
+  "packCredits": zod.number(),
+  "dailyFreeLeft": zod.number(),
+  "dailyFreeQuestions": zod.number(),
+  "dailyFreeModel": zod.enum(['sonnet', 'haiku'])
+})
+
+
+/**
+ * @summary Create a Stripe Checkout session for a question pack
+ */
+export const CreateBillingCheckoutBody = zod.object({
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000'])
+})
+
+export const CreateBillingCheckoutResponse = zod.object({
+  "url": zod.string().nullish()
+})
+
+
+/**
+ * @summary Questions asked this month by kind, with the estimated model cost
+ */
+export const GetAdminQuestionUsageResponse = zod.object({
+  "month": zod.string(),
+  "rows": zod.array(zod.object({
+  "source": zod.string(),
+  "tier": zod.string(),
+  "questions": zod.number()
+})),
+  "estimatedCostUsd": zod.number()
+})
+
+
+/**
  * @summary Get editable site content (public)
  */
 export const GetSiteContentResponse = zod.object({

@@ -35,9 +35,22 @@ beforeEach(async () => {
 const params = { max_tokens: 100, messages: [{ role: "user" as const, content: "hi" }] };
 
 describe("createChatMessage", () => {
-  it("asks Claude Haiku 5.5 first, at low effort", async () => {
+  const haiku = () => createChatMessage(params, undefined, undefined, "haiku");
+
+  it("answers with Claude Sonnet 5.5 by default, falling back to Sonnet 5 but never to Haiku", async () => {
+    create.mockResolvedValueOnce(reply("claude-sonnet-5-5"));
+    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
+    expect(create.mock.calls[0]![0]).toMatchObject({ model: "claude-sonnet-5-5", output_config: { effort: "low" } });
+
+    create.mockReset();
+    create.mockRejectedValue(apiError(529, "Overloaded"));
+    await expect(createChatMessage(params)).rejects.toThrow("Overloaded");
+    expect(create.mock.calls.map((call) => call[0].model)).toEqual(["claude-sonnet-5-5", "claude-sonnet-5"]);
+  });
+
+  it("asks Claude Haiku 5.5 first on the Haiku tier, at low effort", async () => {
     create.mockResolvedValueOnce(reply("claude-haiku-5-5"));
-    const message = await createChatMessage(params);
+    const message = await haiku();
     expect(message.model).toBe("claude-haiku-5-5");
     expect(create).toHaveBeenCalledTimes(1);
     expect(create.mock.calls[0]![0]).toMatchObject({ model: "claude-haiku-5-5", output_config: { effort: "low" } });
@@ -52,8 +65,8 @@ describe("createChatMessage", () => {
       .mockRejectedValueOnce(apiError(404, "model: claude-haiku-5-5"))
       .mockResolvedValueOnce(reply("claude-sonnet-5-5"))
       .mockResolvedValueOnce(reply("claude-sonnet-5-5"));
-    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
-    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
+    expect((await haiku()).model).toBe("claude-sonnet-5-5");
+    expect((await haiku()).model).toBe("claude-sonnet-5-5");
     expect(create.mock.calls.map((call) => call[0].model)).toEqual(["claude-haiku-5-5", "claude-sonnet-5-5", "claude-sonnet-5-5"]);
   });
 
@@ -61,12 +74,12 @@ describe("createChatMessage", () => {
     create
       .mockRejectedValueOnce(apiError(400, "Model claude-haiku-5-5 is not supported"))
       .mockResolvedValueOnce(reply("claude-sonnet-5-5"));
-    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
+    expect((await haiku()).model).toBe("claude-sonnet-5-5");
   });
 
   it("retries a refusal on the fallback model", async () => {
     create.mockResolvedValueOnce(reply("claude-haiku-5-5", "refusal")).mockResolvedValueOnce(reply("claude-sonnet-5-5"));
-    const message = await createChatMessage(params);
+    const message = await haiku();
     expect(message.model).toBe("claude-sonnet-5-5");
     expect(message.stop_reason).toBe("end_turn");
     expect(logger.info).toHaveBeenCalledTimes(1);
@@ -78,7 +91,7 @@ describe("createChatMessage", () => {
       .mockRejectedValueOnce(apiError(529, "Overloaded"))
       .mockRejectedValueOnce(apiError(529, "Overloaded"))
       .mockResolvedValueOnce(reply("claude-sonnet-5"));
-    await createChatMessage(params);
+    await haiku();
     expect(create.mock.calls.map((call) => [call[0].model, call[0].thinking?.type])).toEqual([
       ["claude-haiku-5-5", "disabled"],
       ["claude-sonnet-5-5", "between_tools"],
@@ -91,54 +104,53 @@ describe("createChatMessage", () => {
       .mockRejectedValueOnce(apiError(400, "thinking.type: unsupported value"))
       .mockResolvedValueOnce(reply("claude-haiku-5-5"))
       .mockResolvedValueOnce(reply("claude-haiku-5-5"));
-    expect((await createChatMessage(params)).model).toBe("claude-haiku-5-5");
-    expect((await createChatMessage(params)).model).toBe("claude-haiku-5-5");
+    expect((await haiku()).model).toBe("claude-haiku-5-5");
+    expect((await haiku()).model).toBe("claude-haiku-5-5");
     expect(create.mock.calls.map((call) => call[0].thinking?.type)).toEqual(["disabled", undefined, undefined]);
   });
 
   it("tries the next model when one is overloaded, and fails only when all are", async () => {
     create.mockRejectedValueOnce(apiError(529, "Overloaded")).mockResolvedValueOnce(reply("claude-sonnet-5-5"));
-    expect((await createChatMessage(params)).model).toBe("claude-sonnet-5-5");
+    expect((await haiku()).model).toBe("claude-sonnet-5-5");
 
     create.mockReset();
     create.mockRejectedValue(apiError(529, "Overloaded"));
-    await expect(createChatMessage(params)).rejects.toThrow("Overloaded");
+    await expect(haiku()).rejects.toThrow("Overloaded");
     expect(create).toHaveBeenCalledTimes(3);
   });
 
   it("does not try other models after the user's request was cancelled", async () => {
     create.mockRejectedValueOnce(new Anthropic.APIUserAbortError());
-    await expect(createChatMessage(params)).rejects.toThrow();
+    await expect(haiku()).rejects.toThrow();
     expect(create).toHaveBeenCalledTimes(1);
   });
 
   it("tries the next model when a reply can't be read", async () => {
     const answer = JSON.stringify({ answer: "Yes [1].", framework: [], confidence: "high" });
     create
-      .mockResolvedValueOnce({ ...reply("claude-haiku-5-5"), content: [{ type: "text", text: '{"answer": "Yes "quoted" [1]"}' }] })
-      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: answer }] });
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: '{"answer": "Yes "quoted" [1]"}' }] })
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5"), content: [{ type: "text", text: answer }] });
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
     expect((await generateLlmChatResponse("Is it Sunnah?", [])).result.answer).toBe("Yes [1].");
     expect(create).toHaveBeenCalledTimes(2);
-    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ model: "claude-haiku-5-5" }), expect.stringContaining("Unusable reply"));
+    expect(logger.warn).toHaveBeenCalledWith(expect.objectContaining({ model: "claude-sonnet-5-5" }), expect.stringContaining("Unusable reply"));
   });
 
   it("tries the next model when a reply was cut off", async () => {
     const answer = JSON.stringify({ answer: "Yes.", framework: [] });
     create
-      .mockResolvedValueOnce({ ...reply("claude-haiku-5-5", "max_tokens"), content: [{ type: "text", text: answer }] })
-      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: answer }] });
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5-5", "max_tokens"), content: [{ type: "text", text: answer }] })
+      .mockResolvedValueOnce({ ...reply("claude-sonnet-5"), content: [{ type: "text", text: answer }] });
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
     expect((await generateLlmChatResponse("q", [])).result.answer).toBe("Yes.");
   });
 
   it("surfaces an error when the last model is unavailable too", async () => {
     create
-      .mockRejectedValueOnce(apiError(404, "model: claude-haiku-5-5"))
       .mockRejectedValueOnce(apiError(404, "model: claude-sonnet-5-5"))
       .mockRejectedValueOnce(apiError(404, "model: claude-sonnet-5 not found"));
     await expect(createChatMessage(params)).rejects.toThrow("claude-sonnet-5 not found");
-    expect(create).toHaveBeenCalledTimes(3);
+    expect(create).toHaveBeenCalledTimes(2);
   });
 
   it("sends the system prompt with a cache marker for the answer call", async () => {
@@ -196,6 +208,30 @@ describe("answers with one optional library search", () => {
     const toolResult = second.messages[2].content[0];
     expect(toolResult).toMatchObject({ type: "tool_result", tool_use_id: "toolu_1" });
     expect(toolResult.content).toContain('[2] From "Fiqh us-Sunnah"');
+  });
+
+  it("caches the question and its excerpts when it may search, so the second call reads them from cache", async () => {
+    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    await generateLlmChatResponse("q", [chunk("Book", "first")], { search: vi.fn().mockResolvedValue([]) });
+    const [first, second] = create.mock.calls.map((call) => call[0]);
+    expect(first.messages[0].content[0]).toMatchObject({ type: "text", cache_control: { type: "ephemeral" } });
+    expect(first.messages[0].content[0].text).toContain("USER QUESTION:\nq");
+    expect(second.messages[0]).toEqual(first.messages[0]);
+  });
+
+  it("sends a plain question when it can't search", async () => {
+    create.mockResolvedValueOnce(json({ answer: "Yes.", framework: [] }));
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    await generateLlmChatResponse("q", []);
+    expect(typeof create.mock.calls[0]![0].messages[0].content).toBe("string");
+  });
+
+  it("uses the tier's models for both calls", async () => {
+    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    await generateLlmChatResponse("q", [], { search: vi.fn().mockResolvedValue([]), tier: "haiku" });
+    expect(create.mock.calls.map((call) => call[0].model)).toEqual(["claude-haiku-5-5", "claude-haiku-5-5"]);
   });
 
   it("tells the model when the search found nothing new", async () => {

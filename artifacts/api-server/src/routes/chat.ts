@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Router, type IRouter } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import {
   GetChatJobParams,
   GetChatJobResponse,
@@ -10,6 +10,7 @@ import {
 } from "@workspace/api-zod";
 import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
 import { generateIqraChatResponse, type ChatApiPayload } from "../lib/chat";
+import { refundQuestion, takeQuestion, type Grant } from "../lib/entitlements";
 import { ChatJobStore } from "../lib/chat-job-store";
 import { DeadlineExceededError, withAbortDeadline } from "../lib/deadline";
 import { logger } from "../lib/logger";
@@ -24,20 +25,36 @@ const jobs = new ChatJobStore<ChatApiPayload>({
   ttlMs: asyncJobTtlMs,
 });
 
-async function generateWithDeadline(prompt: string): Promise<ChatApiPayload> {
+async function generateWithDeadline(prompt: string, grant: Grant): Promise<ChatApiPayload> {
   return withAbortDeadline(
-    (signal) => generateIqraChatResponse(prompt, signal),
+    (signal) => generateIqraChatResponse(prompt, signal, grant.tier),
     chatRequestTimeoutMs,
   );
 }
 
+/** Uses up one of the user's questions, or sends 402 and returns null. */
+async function takeOrRefuse(req: Request, res: Response): Promise<Grant | null> {
+  const grant = await takeQuestion(req.user!);
+  if (grant.ok) return grant;
+  res.status(grant.status).json({ error: grant.error, code: grant.code });
+  return null;
+}
+
+/** A failed answer doesn't use up a question. */
+function refund(userId: string, grant: Grant) {
+  refundQuestion(userId, grant).catch((err) => logger.error({ err }, "Could not give back a question"));
+}
+
 router.post("/chat", attachUser, requireUser, requireLegalAccepted, async (req, res) => {
   const body = SendChatBody.parse(req.body);
+  const grant = await takeOrRefuse(req, res);
+  if (!grant) return;
   try {
-    const response = await generateWithDeadline(body.prompt);
+    const response = await generateWithDeadline(body.prompt, grant);
     const data = SendChatResponse.parse(response);
     res.json(data);
   } catch (err) {
+    refund(req.user!.id, grant);
     logger.error({ err }, "Chat generation failed");
     const timedOut = err instanceof DeadlineExceededError;
     res.status(timedOut ? 504 : 502).json({
@@ -48,11 +65,14 @@ router.post("/chat", attachUser, requireUser, requireLegalAccepted, async (req, 
   }
 });
 
-router.post("/chat/async", attachUser, requireUser, requireLegalAccepted, (req, res) => {
+router.post("/chat/async", attachUser, requireUser, requireLegalAccepted, async (req, res) => {
   const body = StartChatJobBody.parse(req.body);
+  const taken = await takeOrRefuse(req, res);
+  if (!taken) return;
   const jobId = randomUUID();
   const admission = jobs.admit(jobId, req.user!.id);
   if (!admission.ok) {
+    refund(req.user!.id, taken);
     res.status(admission.status).json({ error: admission.error });
     return;
   }
@@ -60,12 +80,13 @@ router.post("/chat/async", attachUser, requireUser, requireLegalAccepted, (req, 
 
   void (async () => {
     try {
-      const response = await generateWithDeadline(body.prompt);
+      const response = await generateWithDeadline(body.prompt, taken);
       job.status = "completed";
       job.stage = "Complete";
       job.lastConfidence = response.confidence ?? "medium";
       job.response = response;
     } catch (err) {
+      refund(req.user!.id, taken);
       logger.error({ err }, "Async chat generation failed");
       job.status = "failed";
       job.stage = "Failed";

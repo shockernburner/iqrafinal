@@ -5,6 +5,7 @@ import { logger } from "../lib/logger";
 import { sendDonationThankYouEmail } from "../lib/email";
 import { getStripe } from "../lib/stripe-client";
 import { donationFromSession, recordDonationFromSession } from "../lib/donations";
+import { checkoutKind, fulfilCheckout } from "../lib/billing";
 
 const router: IRouter = Router();
 
@@ -52,7 +53,10 @@ router.post("/", async (req, res) => {
       ],
     );
 
-    if (event.type === "checkout.session.completed") {
+    if (event.type === "checkout.session.completed" && checkoutKind(event.data.object)) {
+      // A question pack: never recorded as a donation.
+      await fulfilCheckout(event.data.object);
+    } else if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       const { email, amountUsdCents } = donationFromSession(session);
 
@@ -77,6 +81,7 @@ function summarizeCheckoutSession(session: Stripe.Checkout.Session) {
     currency: session.currency,
     email: session.customer_details?.email ?? session.customer_email,
     userId: session.metadata?.userId ?? null,
+    kind: checkoutKind(session) ?? "donation",
   };
 }
 
