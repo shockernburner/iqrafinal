@@ -39,6 +39,23 @@ function capConfidence(
   return CONFIDENCE_ORDER[confidence] > CONFIDENCE_ORDER[cap] ? cap : confidence;
 }
 
+// A sentence ends at . ! ? or the Arabic, Urdu and Bengali stops, after any citation.
+const FIRST_SENTENCE = /^(.+?[.!?؟۔।](?:\s*\[\d+\])*)(\s+[\s\S]*)?$/;
+
+/**
+ * The Board wants the direct answer's first sentence in bold. The model is asked
+ * for it; this bolds the first sentence when the model didn't and the sentence
+ * has no bold of its own.
+ */
+export function boldFirstSentence(answer: string): string {
+  const text = answer.trim();
+  if (text.startsWith("**")) return text;
+  const match = text.match(FIRST_SENTENCE);
+  const [first, rest = ""] = match ? [match[1]!, match[2] ?? ""] : [text, ""];
+  if (first.includes("**") || first.includes("\n")) return text;
+  return `**${first}**${rest}`;
+}
+
 function composeDisplayMarkdown(args: {
   basmala: string;
   answer: string;
@@ -46,6 +63,7 @@ function composeDisplayMarkdown(args: {
   frameworkHeading: string;
   scripture: ScriptureItem[];
   scriptureHeading: string;
+  hadithIntro: string;
   clarifyingQuestion: string | null;
   clarifyingLabel: string;
   requiresScholarReferral: boolean;
@@ -53,12 +71,12 @@ function composeDisplayMarkdown(args: {
   references: Reference[];
   referencesHeading: string;
 }): string {
-  const parts: string[] = [args.basmala, "", args.answer];
+  const parts: string[] = [args.basmala, "", boldFirstSentence(args.answer)];
 
   if (args.scripture.length > 0) {
     parts.push("", `**${args.scriptureHeading}**`);
     for (const item of args.scripture) {
-      parts.push("", formatScripture(item));
+      parts.push("", formatScripture(item, args.hadithIntro));
     }
   }
 
@@ -69,17 +87,18 @@ function composeDisplayMarkdown(args: {
     }
   }
 
-  if (args.references.length > 0) {
-    parts.push("", `**${args.referencesHeading}**`, "");
-    args.references.forEach((reference, i) => parts.push(`${i + 1}. ${formatReference(reference)}`));
-  }
-
   if (args.clarifyingQuestion) {
     parts.push("", `**${args.clarifyingLabel}** ${args.clarifyingQuestion}`);
   }
 
   if (args.requiresScholarReferral) {
     parts.push("", `_${args.scholarReferralNote}_`);
+  }
+
+  // The Board's structure ends with the library references.
+  if (args.references.length > 0) {
+    parts.push("", `**${args.referencesHeading}**`, "");
+    args.references.forEach((reference, i) => parts.push(`${i + 1}. ${formatReference(reference)}`));
   }
 
   return parts.join("\n");
@@ -100,24 +119,28 @@ async function searchMore(queries: string[], given: RetrievedChunk[]): Promise<R
   return found;
 }
 
+/** The Board's mandatory refusal, word for word (translated when the question isn't in English), after the Bismillah. */
+async function otherFaithRefusal(prompt: string, language: string, signal?: AbortSignal): Promise<ChatApiPayload> {
+  const refusal =
+    language === "English" ? COMPARATIVE_RELIGION_REFUSAL : await localizeMessage(prompt, COMPARATIVE_RELIGION_REFUSAL, signal);
+  const basmala = formatBasmala();
+  return {
+    basmala,
+    directAnswer: `${basmala}\n\n${refusal}`,
+    framework: [],
+    source: "IQRA system policy",
+    sourceLinks: [],
+    requiresScholarReferral: false,
+    confidence: "high",
+  };
+}
+
 export async function generateIqraChatResponse(
   prompt: string,
   signal?: AbortSignal,
   tier: ModelTier = "sonnet",
 ): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
-
-  if (policy.requiresComparativeReligionRefusal) {
-    return {
-      basmala: formatBasmala(),
-      directAnswer: await localizeMessage(prompt, COMPARATIVE_RELIGION_REFUSAL, signal),
-      framework: ["Scope: IQRA only addresses Islamic principles, lifestyle, and ethics"],
-      source: "IQRA system policy",
-      sourceLinks: [],
-      requiresScholarReferral: false,
-      confidence: "high",
-    };
-  }
 
   // Non-English questions are also searched with English keywords, because the
   // knowledge base is mostly in English. English terms go first; the
@@ -133,6 +156,8 @@ export async function generateIqraChatResponse(
     signal,
     tier,
   });
+  if (llm.otherFaith) return otherFaithRefusal(prompt, llm.language, signal);
+
   const { texts, references } = resolveCitations([llm.answer, ...llm.framework], chunks);
   const [answer = "", ...framework] = texts;
   const scripture = verifyScripture(llm.scripture, chunks);
@@ -180,6 +205,7 @@ export async function generateIqraChatResponse(
       frameworkHeading: llm.frameworkHeading,
       scripture,
       scriptureHeading: llm.scriptureHeading,
+      hadithIntro: llm.hadithIntro,
       clarifyingQuestion: llm.clarifyingQuestion,
       clarifyingLabel: llm.clarifyingLabel,
       requiresScholarReferral,
