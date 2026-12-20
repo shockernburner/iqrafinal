@@ -119,7 +119,7 @@ async function chargeAttachment(
       ok: false,
       status: 402,
       code: "attachment_credits_exhausted",
-      error: `This file needs ${attachment.credits} attachment credit${attachment.credits === 1 ? "" : "s"}, and you have ${balance}. Buy an attachment pack to ask about files.`,
+      error: `This file needs ${attachment.credits} file credit${attachment.credits === 1 ? "" : "s"}, and you have ${balance}. Buy file credits to ask about files.`,
     };
   }
   await client.query(

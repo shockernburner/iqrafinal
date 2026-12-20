@@ -383,7 +383,7 @@ export default function Chat() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-3 py-6 md:px-8 md:py-8">
-          <div className="max-w-3xl mx-auto space-y-6 md:space-y-8 pb-20">
+          <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 pb-20">
             
             {!chatId && (
               <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6 opacity-80">
@@ -594,7 +594,7 @@ export default function Chat() {
         {/* Input Area */}
         <div className="shrink-0 p-3 md:p-6 bg-background border-t border-border/40">
           {attachedFile && (
-            <div className="max-w-3xl mx-auto mb-2 flex items-center gap-2 text-xs text-muted-foreground" data-testid="chat-attachment">
+            <div className="max-w-5xl mx-auto mb-2 flex items-center gap-2 text-xs text-muted-foreground" data-testid="chat-attachment">
               <Paperclip className="w-3.5 h-3.5" />
               <span className="truncate">{attachedFile.name}</span>
               <span>· sent with your questions until removed; never stored</span>
@@ -619,7 +619,7 @@ export default function Chat() {
               onEnd={() => setInCall(false)}
             />
           ) : (
-          <div className="max-w-3xl mx-auto relative flex items-end shadow-sm rounded-xl overflow-hidden border border-border focus-within:ring-1 focus-within:ring-ring transition-shadow bg-card">
+          <div className="max-w-5xl mx-auto relative flex items-end shadow-sm rounded-xl overflow-hidden border border-border focus-within:ring-1 focus-within:ring-ring transition-shadow bg-card">
             <Textarea 
               value={input}
               onChange={(e) => setInput(e.target.value)}

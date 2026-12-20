@@ -15,8 +15,8 @@ export const PRODUCTS = {
   pack200: { name: "IQRA: 200 questions", cents: 5999, credits: 200, balance: "questions" },
   pack1000: { name: "IQRA: 1,000 questions", cents: 25999, credits: 1000, balance: "questions" },
   // Add-on: attachment credits. A file uses 1, 3 or 5 (lib/attachments.ts).
-  attach20: { name: "IQRA: 20 attachment credits", cents: 999, credits: 20, balance: "attachments" },
-  attach100: { name: "IQRA: 100 attachment credits", cents: 2999, credits: 100, balance: "attachments" },
+  attach20: { name: "IQRA: 20 file credits", cents: 999, credits: 20, balance: "attachments" },
+  attach100: { name: "IQRA: 100 file credits", cents: 2999, credits: 100, balance: "attachments" },
   // Add-on: voice call minutes (lib/voice-billing.ts).
   voice30: { name: "IQRA: 30 voice call minutes", cents: 999, credits: 30, balance: "voice" },
   voice120: { name: "IQRA: 120 voice call minutes", cents: 2999, credits: 120, balance: "voice" },
