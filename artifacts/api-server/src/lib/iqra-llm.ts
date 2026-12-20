@@ -454,36 +454,62 @@ export async function generateLlmChatResponse(
           ? `KNOWLEDGE BASE EXCERPTS (more):\n${formatExcerpts(found, chunks.length + 1)}`
           : "No further passages found. Answer from the excerpts you have.",
   }));
-  const result = await createChatMessage(
-    {
-      ...base,
-      tool_choice: { type: "none" },
-      messages: [
-        question,
-        { role: "assistant", content: first.message.content as Anthropic.ContentBlockParam[] },
-        { role: "user", content: results },
-      ],
-    },
-    signal,
-    readChatResult,
-    tier,
-  );
-  return { result, chunks: allChunks };
+  try {
+    const result = await createChatMessage(
+      {
+        ...base,
+        tool_choice: { type: "none" },
+        messages: [
+          question,
+          { role: "assistant", content: first.message.content as Anthropic.ContentBlockParam[] },
+          // After a search, models sometimes answered in prose instead of the JSON,
+          // and the question failed. The reminder sits after the results.
+          { role: "user", content: [...results, { type: "text", text: FINAL_REPLY_REMINDER }] },
+        ],
+      },
+      signal,
+      readChatResult,
+      tier,
+    );
+    return { result, chunks: allChunks };
+  } catch (error) {
+    if (signal?.aborted || !(error instanceof UnusableReplyError)) throw error;
+    // Still no usable reply: answer once more in a single call, without the tool,
+    // from every excerpt found, rather than fail the question.
+    logger.warn({ err: error.message }, "No usable reply after searching; answering again without the tool");
+    const { search: _search, ...plain } = options;
+    return generateLlmChatResponse(prompt, allChunks, plain);
+  }
 }
+
+const FINAL_REPLY_REMINDER =
+  "Now give your final reply: ONLY the JSON object described in the system prompt, with no text before or after it.";
+
+/** A reply that can't be read as an answer (no JSON, cut off): worth asking again. */
+export class UnusableReplyError extends Error {}
 
 /** Reads the model's JSON reply; throws if it is unusable, so the next model is tried. */
 function readChatResult(message: Anthropic.Message): LlmChatResult {
   if (message.stop_reason === "refusal") throw new Error("Claude declined to answer this question.");
-  if (message.stop_reason === "max_tokens") throw new Error("Claude's reply was cut off.");
+  if (message.stop_reason === "max_tokens") throw new UnusableReplyError("Claude's reply was cut off.");
 
   const text = message.content
     .map((block) => (block.type === "text" ? block.text : ""))
     .join("");
 
-  const parsed = extractJson(text);
+  let parsed: Record<string, unknown>;
+  try {
+    parsed = extractJson(text);
+  } catch (error) {
+    // What the reply looked like, for the log, without its words.
+    const blocks = message.content.map((block) => block.type).join(",") || "none";
+    throw new UnusableReplyError(
+      `${(error as Error).message} (stop_reason ${message.stop_reason}, blocks ${blocks}, ${text.length} characters)`,
+    );
+  }
 
   const answer = typeof parsed.answer === "string" ? parsed.answer.trim() : "";
-  if (!answer) throw new Error("Model response missing 'answer'");
+  if (!answer) throw new UnusableReplyError("Model response missing 'answer'");
 
   const framework = Array.isArray(parsed.framework)
     ? parsed.framework.filter((item): item is string => typeof item === "string" && item.trim().length > 0)
