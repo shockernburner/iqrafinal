@@ -10,8 +10,9 @@ import type { ModelTier } from "./iqra-llm";
  * cheaper model (Haiku). Prices and these limits are worked out together in
  * docs/PRICING.md. The limits are settings, so they can change without a code change.
  *
- * A question with a file attached also spends attachment credits, which are only
- * bought, never free (admins excepted). A follow-up about the same file within
+ * A question with a file attached must be a bought question (from a pack; free
+ * trial and daily questions can't carry a file), and it also spends attachment
+ * credits, which are only bought, never free (admins excepted). A follow-up about the same file within
  * 5 minutes is not charged again: Claude reads it again from its cache.
  */
 
@@ -148,15 +149,17 @@ export async function takeQuestion(
 
     let source: QuestionSource | null = unlimited;
     let tier: ModelTier = "sonnet";
+    // A question about a file uses a bought question: free questions can't carry one.
+    const free = !attachment;
     if (!source) {
       const dailyUsed = row.daily_free_day === day ? row.daily_free_used : 0;
-      if (row.trial_used < limits.trialQuestions && trialEnds(row, limits.trialDays).getTime() > Date.now()) {
+      if (free && row.trial_used < limits.trialQuestions && trialEnds(row, limits.trialDays).getTime() > Date.now()) {
         source = "trial";
         await client.query("UPDATE user_entitlements SET trial_used = trial_used + 1, updated_at = now() WHERE user_id = $1", [user.id]);
       } else if (row.pack_credits > 0) {
         source = "pack";
         await client.query("UPDATE user_entitlements SET pack_credits = pack_credits - 1, updated_at = now() WHERE user_id = $1", [user.id]);
-      } else if (dailyUsed < limits.dailyFree) {
+      } else if (free && dailyUsed < limits.dailyFree) {
         source = "daily";
         tier = limits.dailyFreeModel;
         await client.query(
@@ -172,7 +175,9 @@ export async function takeQuestion(
         ok: false,
         status: 402,
         code: "quota_exhausted",
-        error: "You have used today's free question. Buy a question pack to keep asking.",
+        error: attachment
+          ? "Questions about a file use a bought question. Buy a question pack to attach files."
+          : "You have used today's free question. Buy a question pack to keep asking.",
       };
     }
 

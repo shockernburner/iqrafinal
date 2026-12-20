@@ -45,7 +45,7 @@ export default function Plans() {
             <p className="text-sm text-muted-foreground">
               Ask about a PDF or a photo. A file uses 1 credit up to 2 MB and 10 pages, 3 credits up to 10 MB and 30 pages,
               or 5 credits up to 20 MB and 50 pages. A follow-up question about the same file within 5 minutes uses no
-              more credits. Each question still uses one question. Files are read and then dropped: IQRA never stores them.
+              more credits. A question about a file uses a bought question from a question pack, not a free one. Files are read and then dropped: IQRA never stores them.
             </p>
             {data && <p className="text-sm" data-testid="plans-attachment-credits">You have {data.attachmentCredits} attachment credit{data.attachmentCredits === 1 ? "" : "s"}.</p>}
             <PlanOptions packs={ATTACHMENT_PACKS} />

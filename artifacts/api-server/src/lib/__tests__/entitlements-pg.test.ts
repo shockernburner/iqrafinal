@@ -131,10 +131,11 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     expect((await ent.questionStatus(user())).trialLeft).toBe(5); // the question wasn't spent
 
     await ent.addPackCredits({ sessionId: `cs_att_${userId}`, userId, product: "attach20", credits: 20, amountUsdCents: 999, balance: "attachments" });
-    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, attachmentCredits: 3 });
-    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, attachmentCredits: 0 }); // follow-up
+    await ent.addPackCredits({ sessionId: `cs_q_${userId}`, userId, product: "pack20", credits: 20, amountUsdCents: 1499 });
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, source: "pack", attachmentCredits: 3 });
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, source: "pack", attachmentCredits: 0 }); // follow-up
     const status = await ent.questionStatus(user());
-    expect(status).toMatchObject({ attachmentCredits: 17, packCredits: 0, trialLeft: 3 });
+    expect(status).toMatchObject({ attachmentCredits: 17, packCredits: 18, trialLeft: 5 }); // the free trial is untouched
 
     await pool.query("UPDATE attachment_charges SET charged_at = now() - interval '6 minutes' WHERE user_id = $1", [userId]);
     const later = await ent.takeQuestion(user(), file);
@@ -144,11 +145,21 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     expect((await ent.questionStatus(user())).attachmentCredits).toBe(17);
   });
 
-  it("doesn't spend attachment credits when no question is left", async () => {
-    await pool.query(
-      "INSERT INTO user_entitlements (user_id, trial_used, daily_free_day, daily_free_used, attachment_credits) VALUES ($1, 5, $2, 1, 10)",
-      [userId, ent.dayKey()],
-    );
+  it("needs a bought question for a file: free trial and daily questions can't carry one", async () => {
+    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits) VALUES ($1, 10)", [userId]);
+    expect(await ent.takeQuestion(user(), { credits: 1, sha256: `b-${userId}` })).toMatchObject({ ok: false, code: "quota_exhausted" });
+    const status = await ent.questionStatus(user());
+    expect(status).toMatchObject({ attachmentCredits: 10, trialLeft: 5, dailyFreeLeft: 1 }); // nothing spent
+  });
+
+  it("lets a donor ask about a file without a pack, paying its attachment credits", async () => {
+    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits) VALUES ($1, 10)", [userId]);
+    await pool.query("INSERT INTO donations (user_id, session_id, amount_cents) VALUES ($1, $2, 500)", [userId, `don_f_${userId}`]);
+    expect(await ent.takeQuestion(user(), { credits: 3, sha256: `d-${userId}` })).toMatchObject({ ok: true, source: "donor", attachmentCredits: 3 });
+  });
+
+  it("doesn't spend attachment credits when no bought question is left", async () => {
+    await pool.query("INSERT INTO user_entitlements (user_id, trial_used, attachment_credits) VALUES ($1, 5, 10)", [userId]);
     expect(await ent.takeQuestion(user(), { credits: 1, sha256: `b-${userId}` })).toMatchObject({ ok: false, code: "quota_exhausted" });
     expect((await ent.questionStatus(user())).attachmentCredits).toBe(10);
   });

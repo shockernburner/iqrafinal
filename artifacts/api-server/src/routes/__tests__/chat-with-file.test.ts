@@ -79,7 +79,7 @@ describe.skipIf(!url)("POST /chat/with-file", () => {
   });
 
   it("answers with the file in memory and charges its band", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits) VALUES ($1, 10)", [currentUser.id]);
+    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits, pack_credits) VALUES ($1, 10, 5)", [currentUser.id]);
     const res = await ask({ bytes: 3 * 1024 * 1024, type: "image/jpeg", name: "scan.jpg" });
     expect(res.status).toBe(200);
     expect(await credits()).toBe(7);
@@ -88,7 +88,7 @@ describe.skipIf(!url)("POST /chat/with-file", () => {
   });
 
   it("gives the credits back when the answer fails", async () => {
-    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits) VALUES ($1, 10)", [currentUser.id]);
+    await pool.query("INSERT INTO user_entitlements (user_id, attachment_credits, pack_credits) VALUES ($1, 10, 5)", [currentUser.id]);
     generate.mockRejectedValue(new Error("model down"));
     const res = await ask({ bytes: 1000, type: "image/png", name: "a.png" });
     expect(res.status).toBe(502);

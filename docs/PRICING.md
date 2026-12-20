@@ -20,7 +20,7 @@ These are the **agreed prices**, live in the app. They are flat US-dollar prices
 
 - **Packs only.** There is no Plus, Premium or any other plan or subscription. Packs are one-time purchases that never expire.
 - **Add-on packs are paid only**, never part of free use, so they carry no free users:
-  - **attachment credits** (built): a file uses 1 credit up to 2 MB and 10 pages, 3 up to 10 MB and 30 pages, 5 up to 20 MB and 50 pages. Each credit is costed at $0.08 (10 pages at $0.007, plus one re-read). A follow-up about the same file within 5 minutes uses no more credits. The question itself still uses a question. Files are never stored;
+  - **attachment credits** (built): a file uses 1 credit up to 2 MB and 10 pages, 3 up to 10 MB and 30 pages, 5 up to 20 MB and 50 pages. Each credit is costed at $0.08 (10 pages at $0.007, plus one re-read). A follow-up about the same file within 5 minutes uses no more credits. The question itself uses a bought question from a question pack (voice minutes too, once voice calls are built), never a free trial or daily question. Files are never stored;
   - **voice call minutes** (not built yet): 30 minutes for $9.99, 120 for $29.99, 300 for $69.99, at most about $0.06 a minute.
 - **Future paid features are priced on top of this table**, for example scanning.
 - **The Ramadan discount is a planned promotion.** It is 40% off the full price. It is not built, and no date is set.
