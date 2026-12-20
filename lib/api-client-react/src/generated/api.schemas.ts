@@ -23,6 +23,7 @@ export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
 export const QuotaErrorCode = {
   quota_exhausted: 'quota_exhausted',
   attachment_credits_exhausted: 'attachment_credits_exhausted',
+  voice_minutes_exhausted: 'voice_minutes_exhausted',
 } as const;
 
 export interface QuotaError {
@@ -58,6 +59,10 @@ export interface BillingStatus {
   dailyFreeModel: BillingStatusDailyFreeModel;
   /** Bought attachment credits left; a file uses 1, 3 or 5 */
   attachmentCredits: number;
+  /** Bought voice call minutes left */
+  voiceMinutes: number;
+  /** Whether voice calls are set up on this server (voice packs are sold only then) */
+  voiceAvailable: boolean;
 }
 
 export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
@@ -70,6 +75,9 @@ export const BillingCheckoutInputProduct = {
   pack1000: 'pack1000',
   attach20: 'attach20',
   attach100: 'attach100',
+  voice30: 'voice30',
+  voice120: 'voice120',
+  voice300: 'voice300',
 } as const;
 
 export interface BillingCheckoutInput {
@@ -165,10 +173,15 @@ export interface ChatPromptInput {
   prompt: string;
 }
 
-export interface ChatWithFileInput {
-  prompt: string;
-  /** A PDF (up to 50 pages) or a JPEG, PNG, GIF or WebP image, up to 20 MB */
-  file: Blob;
+export interface VoiceTurnInput {
+  /** The question, recorded as 16-bit mono PCM WAV, up to 60 seconds */
+  audio: Blob;
+  /** Optional PDF or image to ask about (uses attachment credits) */
+  file?: Blob;
+  /** The call this turn continues, from the previous turn */
+  callId?: string;
+  /** Speech-to-Text language code, e.g. en-US, ar-SA, bn-BD */
+  language?: string;
 }
 
 export type ChatResponseConfidence = typeof ChatResponseConfidence[keyof typeof ChatResponseConfidence];
@@ -198,6 +211,24 @@ export interface ChatResponse {
   responseHeld?: boolean;
   /** @nullable */
   structured?: ChatResponseStructured;
+}
+
+export interface VoiceTurn {
+  callId: string;
+  /** What IQRA heard */
+  transcript: string;
+  answer: ChatResponse;
+  /** The spoken answer, base64 16-bit mono WAV */
+  replyAudio: string;
+  minutesLeft: number;
+  /** Minutes this call has used so far */
+  callMinutes: number;
+}
+
+export interface ChatWithFileInput {
+  prompt: string;
+  /** A PDF (up to 50 pages) or a JPEG, PNG, GIF or WebP image, up to 20 MB */
+  file: Blob;
 }
 
 export type ChatJobStartStatus = typeof ChatJobStartStatus[keyof typeof ChatJobStartStatus];

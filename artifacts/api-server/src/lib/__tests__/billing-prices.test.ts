@@ -15,13 +15,18 @@ const RAMADAN_DISCOUNT = 0.4;
 // An attachment credit: a 2 MB, 10-page band read at $0.007 a page, plus one
 // re-read for a follow-up. Attachments are paid only, so they carry no free users.
 const PER_ATTACHMENT_CREDIT = 0.08;
+// A voice call minute: speech-to-text, at most two short Sonnet replies (each
+// turn is billed at least 30 seconds), and about 800 characters spoken. Paid only.
+const PER_VOICE_MINUTE = 0.06;
 
 /** Profit after tax, as a share of all costs, when the pack sells at this price. */
 function profitAt(dollars: number, pack: (typeof PRODUCTS)[keyof typeof PRODUCTS]): number {
   const costs =
     pack.balance === "attachments"
       ? pack.credits * PER_ATTACHMENT_CREDIT
-      : pack.credits * SONNET_PER_ANSWER + FREE_USE_PER_BUYER;
+      : pack.balance === "voice"
+        ? pack.credits * PER_VOICE_MINUTE
+        : pack.credits * SONNET_PER_ANSWER + FREE_USE_PER_BUYER;
   return ((dollars * KEPT - costs) * (1 - SG_TAX)) / costs;
 }
 

@@ -4,6 +4,7 @@ import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
 import { PRODUCTS } from "../lib/billing";
 import { questionStatus } from "../lib/entitlements";
 import { getStripe } from "../lib/stripe-client";
+import { speechConfigured } from "../lib/google-speech";
 
 const router: IRouter = Router();
 
@@ -12,7 +13,7 @@ function originOf(req: Request) {
 }
 
 router.get("/billing/status", attachUser, requireUser, async (req, res) => {
-  res.json(GetBillingStatusResponse.parse(await questionStatus(req.user!)));
+  res.json(GetBillingStatusResponse.parse({ ...(await questionStatus(req.user!)), voiceAvailable: speechConfigured() }));
 });
 
 router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, async (req, res) => {
@@ -24,6 +25,11 @@ router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, 
   }
   const user = req.user!;
   const product = PRODUCTS[productId];
+  // Minutes are sold only where calls work, so nobody buys minutes they can't use.
+  if (product.balance === "voice" && !speechConfigured()) {
+    res.status(400).json({ error: "Voice calls are not available yet." });
+    return;
+  }
   const metadata = { kind: "pack", product: productId, userId: user.id };
   const origin = originOf(req);
   // Flat US-dollar prices everywhere (see lib/billing.ts).

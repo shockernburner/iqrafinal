@@ -22,6 +22,7 @@ SONNET_PER_ANSWER = 0.07
 HAIKU_PER_ANSWER = 0.004
 HOSTING_PER_ANSWER = 0.0003
 PER_ATTACHMENT_CREDIT = 0.08  # 10 pages at $0.007 (text and image), plus one re-read
+PER_VOICE_MINUTE = 0.06  # speech-to-text, two short Sonnet replies (30 s minimum a question), ~800 characters spoken
 
 # Agreed prices (15 December 2026): (name, questions, carries free users, full price, Ramadan price)
 PRODUCTS = [
@@ -35,6 +36,12 @@ PRODUCTS = [
 ATTACHMENT_PACKS = [
     ("20 attachment cr.", 20, 9.99, 5.99),
     ("100 attachment cr.", 100, 29.99, 17.99),
+]
+# Voice call minute packs: paid only. (name, minutes, full, Ramadan)
+VOICE_PACKS = [
+    ("30 voice minutes", 30, 9.99, 5.99),
+    ("120 voice minutes", 120, 29.99, 17.99),
+    ("300 voice minutes", 300, 69.99, 41.99),
 ]
 
 
@@ -55,6 +62,7 @@ def main():
     rows = [(name, qs * sonnet + (per_buyer if carries_free else 0), full, ramadan)
             for name, qs, carries_free, full, ramadan in PRODUCTS]
     rows += [(name, credits * PER_ATTACHMENT_CREDIT, full, ramadan) for name, credits, full, ramadan in ATTACHMENT_PACKS]
+    rows += [(name, minutes * PER_VOICE_MINUTE, full, ramadan) for name, minutes, full, ramadan in VOICE_PACKS]
     for name, cost, full, ramadan in rows:
         lowest = math.ceil(need * cost / kept) - 0.01
         meets = profit(ramadan, cost) >= RAMADAN_MIN_PROFIT and abs(full * (1 - RAMADAN_DISCOUNT) - ramadan) < 0.01

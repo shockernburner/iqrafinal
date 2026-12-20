@@ -127,7 +127,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
           )}
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/plans")}>
             <CreditCard className="w-4 h-4 mr-2" />
-            Question packs
+            Prices and packs
           </Button>
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
             <Heart className="w-4 h-4 mr-2" />

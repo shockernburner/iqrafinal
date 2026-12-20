@@ -320,6 +320,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /voice/turn:
+    post:
+      operationId: sendVoiceTurn
+      tags: [chat]
+      summary: One turn of a voice call, paid with voice minutes; audio and files are held in memory only, never stored
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/VoiceTurnInput"
+      responses:
+        "200":
+          description: The answer, as text and speech
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoiceTurn"
+        "400":
+          description: A recording or file IQRA can't read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No voice minutes, or not enough attachment credits, left
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
+        "422":
+          description: Nothing was heard in the recording
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "501":
+          description: Voice calls are not set up on this server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /chat/async:
     post:
       operationId: startChatJob
@@ -1744,10 +1786,10 @@ components:
           type: string
         code:
           type: string
-          enum: [quota_exhausted, attachment_credits_exhausted]
+          enum: [quota_exhausted, attachment_credits_exhausted, voice_minutes_exhausted]
     BillingStatus:
       type: object
-      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits]
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable]
       properties:
         unlimited:
           type: boolean
@@ -1776,13 +1818,19 @@ components:
         attachmentCredits:
           type: integer
           description: Bought attachment credits left; a file uses 1, 3 or 5
+        voiceMinutes:
+          type: integer
+          description: Bought voice call minutes left
+        voiceAvailable:
+          type: boolean
+          description: Whether voice calls are set up on this server (voice packs are sold only then)
     BillingCheckoutInput:
       type: object
       required: [product]
       properties:
         product:
           type: string
-          enum: [pack20, pack100, pack200, pack1000, attach20, attach100]
+          enum: [pack20, pack100, pack200, pack1000, attach20, attach100, voice30, voice120, voice300]
     BillingUrl:
       type: object
       properties:
@@ -1905,6 +1953,43 @@ components:
       properties:
         prompt:
           type: string
+    VoiceTurnInput:
+      type: object
+      required: [audio]
+      properties:
+        audio:
+          type: string
+          format: binary
+          description: The question, recorded as 16-bit mono PCM WAV, up to 60 seconds
+        file:
+          type: string
+          format: binary
+          description: Optional PDF or image to ask about (uses attachment credits)
+        callId:
+          type: string
+          description: The call this turn continues, from the previous turn
+        language:
+          type: string
+          description: Speech-to-Text language code, e.g. en-US, ar-SA, bn-BD
+    VoiceTurn:
+      type: object
+      required: [callId, transcript, answer, replyAudio, minutesLeft, callMinutes]
+      properties:
+        callId:
+          type: string
+        transcript:
+          type: string
+          description: What IQRA heard
+        answer:
+          $ref: "#/components/schemas/ChatResponse"
+        replyAudio:
+          type: string
+          description: The spoken answer, base64 16-bit mono WAV
+        minutesLeft:
+          type: integer
+        callMinutes:
+          type: integer
+          description: Minutes this call has used so far
     ChatWithFileInput:
       type: object
       required: [prompt, file]

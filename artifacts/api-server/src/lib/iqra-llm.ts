@@ -124,8 +124,13 @@ function formatExcerpts(chunks: RetrievedChunk[], firstNumber = 1): string {
     .join("\n\n");
 }
 
-function buildUserContent(prompt: string, chunks: RetrievedChunk[], attachmentName?: string): string {
+const VOICE_NOTE =
+  "VOICE CALL: the user spoke this question in a voice call, and your answer will be read aloud. Keep \"answer\" to " +
+  "at most 3 short sentences that sound natural when spoken, give at most 3 framework bullets and at most 2 scripture items.";
+
+function buildUserContent(prompt: string, chunks: RetrievedChunk[], attachmentName?: string, voice = false): string {
   const parts: string[] = [];
+  if (voice) parts.push(VOICE_NOTE);
   if (attachmentName) {
     parts.push(
       `ATTACHED FILE: the user attached "${attachmentName}" (above). Read it to answer the question about it, ` +
@@ -391,9 +396,9 @@ type FirstReply = { kind: "search"; message: Anthropic.Message } | { kind: "answ
 export async function generateLlmChatResponse(
   prompt: string,
   chunks: RetrievedChunk[],
-  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier; attachment?: ChatAttachment } = {},
+  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier; attachment?: ChatAttachment; voice?: boolean } = {},
 ): Promise<{ result: LlmChatResult; chunks: RetrievedChunk[] }> {
-  const { search, signal, tier = "sonnet", attachment } = options;
+  const { search, signal, tier = "sonnet", attachment, voice } = options;
   // The system prompt is identical on every question, so it is cached: later
   // questions read it at a tenth of the input price.
   const base = {
@@ -403,7 +408,7 @@ export async function generateLlmChatResponse(
   };
   // When the model may search again, the question and its excerpts are cached
   // too: the second call re-sends them, and reads them at a tenth of the price.
-  const text = buildUserContent(prompt, chunks, attachment?.name);
+  const text = buildUserContent(prompt, chunks, attachment?.name, voice);
   // An attached file comes first and is cached, so a follow-up question about the
   // same file within 5 minutes reads it at a tenth of the price.
   const fileBlocks: Anthropic.ContentBlockParam[] = attachment

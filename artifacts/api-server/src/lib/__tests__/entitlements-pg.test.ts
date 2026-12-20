@@ -143,6 +143,8 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     if (!later.ok) return;
     await ent.refundQuestion(userId, later); // a failed answer gives the credits back
     expect((await ent.questionStatus(user())).attachmentCredits).toBe(17);
+    // ...and asking again is charged, not taken for a free follow-up
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, attachmentCredits: 3 });
   });
 
   it("needs a bought question for a file: free trial and daily questions can't carry one", async () => {

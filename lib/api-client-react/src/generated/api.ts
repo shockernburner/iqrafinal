@@ -87,6 +87,8 @@ import type {
   TrainingDatasetUploadResult,
   TrainingRecordInput,
   TranscriptionResult,
+  VoiceTurn,
+  VoiceTurnInput,
   VoiceUploadInput
 } from './api.schemas';
 
@@ -1057,6 +1059,87 @@ export const useSendChatWithFile = <TError = ErrorType<ErrorResponse | QuotaErro
         TContext
       > => {
       return useMutation(getSendChatWithFileMutationOptions(options));
+    }
+
+export const getSendVoiceTurnUrl = () => {
+
+
+
+
+  return `/api/voice/turn`
+}
+
+/**
+ * @summary One turn of a voice call, paid with voice minutes; audio and files are held in memory only, never stored
+ */
+export const sendVoiceTurn = async (voiceTurnInput: VoiceTurnInput, options?: RequestInit): Promise<VoiceTurn> => {
+    const formData = new FormData();
+formData.append(`audio`, voiceTurnInput.audio);
+if(voiceTurnInput.file !== undefined) {
+ formData.append(`file`, voiceTurnInput.file);
+ }
+if(voiceTurnInput.callId !== undefined) {
+ formData.append(`callId`, voiceTurnInput.callId);
+ }
+if(voiceTurnInput.language !== undefined) {
+ formData.append(`language`, voiceTurnInput.language);
+ }
+
+  return customFetch<VoiceTurn>(getSendVoiceTurnUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+export const getSendVoiceTurnMutationOptions = <TError = ErrorType<ErrorResponse | QuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendVoiceTurn>>, TError,{data: BodyType<VoiceTurnInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendVoiceTurn>>, TError,{data: BodyType<VoiceTurnInput>}, TContext> => {
+
+const mutationKey = ['sendVoiceTurn'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendVoiceTurn>>, {data: BodyType<VoiceTurnInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendVoiceTurn(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendVoiceTurnMutationResult = NonNullable<Awaited<ReturnType<typeof sendVoiceTurn>>>
+    export type SendVoiceTurnMutationBody = BodyType<VoiceTurnInput>
+    export type SendVoiceTurnMutationError = ErrorType<ErrorResponse | QuotaError>
+
+    /**
+ * @summary One turn of a voice call, paid with voice minutes; audio and files are held in memory only, never stored
+ */
+export const useSendVoiceTurn = <TError = ErrorType<ErrorResponse | QuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendVoiceTurn>>, TError,{data: BodyType<VoiceTurnInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendVoiceTurn>>,
+        TError,
+        {data: BodyType<VoiceTurnInput>},
+        TContext
+      > => {
+      return useMutation(getSendVoiceTurnMutationOptions(options));
     }
 
 export const getStartChatJobUrl = () => {

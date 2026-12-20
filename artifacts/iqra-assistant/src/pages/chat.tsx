@@ -15,14 +15,15 @@ import {
   type ChatResponse,
   type ChatThreadDetail,
 } from "@workspace/api-client-react";
-import { Send, Loader2, Copy, Check, Share2, Heart, Paperclip, X } from "lucide-react";
+import { Send, Loader2, Copy, Check, Share2, Heart, Paperclip, X, Phone } from "lucide-react";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import logoPng from "@/assets/logo.png";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { ATTACHMENT_PACKS, PlanOptions, outOfQuestions, quotaSummary } from "@/components/plan-options";
+import { ATTACHMENT_PACKS, PlanOptions, VOICE_PACKS, outOfQuestions, quotaSummary } from "@/components/plan-options";
+import { VoiceCall, type VoiceAnswer } from "@/components/voice-call";
 
 // Each paragraph, list item and quote takes its direction from its own text,
 // so Qur'an and Hadith Arabic reads right to left inside a left-to-right answer.
@@ -37,13 +38,16 @@ const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
 class ClientRequestTimeoutError extends Error {}
 
-type QuotaError = { code: "quota_exhausted" | "attachment_credits_exhausted"; error: string };
+type QuotaError = { code: "quota_exhausted" | "attachment_credits_exhausted" | "voice_minutes_exhausted"; error: string };
 
 /** The server's 402 answer when the user has no questions, or not enough attachment credits, left. */
 function quotaErrorOf(error: unknown): QuotaError | null {
   const status = (error as { status?: unknown } | null)?.status;
   const data = (error as { data?: Partial<QuotaError> | null } | null)?.data;
-  if (status === 402 && (data?.code === "quota_exhausted" || data?.code === "attachment_credits_exhausted")) {
+  if (
+    status === 402 &&
+    (data?.code === "quota_exhausted" || data?.code === "attachment_credits_exhausted" || data?.code === "voice_minutes_exhausted")
+  ) {
     return { code: data.code, error: data.error ?? "" };
   }
   return null;
@@ -150,6 +154,7 @@ export default function Chat() {
   // (free within 5 minutes). The server never stores it.
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [inCall, setInCall] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [answerShown, setAnswerShown] = useState(false);
@@ -305,6 +310,40 @@ export default function Chat() {
     }
   };
 
+  /** Adds a voice call's answered turn to the chat, like a typed one. */
+  const saveVoiceTurn = async ({ transcript, answer }: VoiceAnswer) => {
+    void queryClient.invalidateQueries({ queryKey: getGetBillingStatusQueryKey() });
+    const turnId = crypto.randomUUID();
+    const file = attachedFile;
+    const userText = `🎙 ${transcript}${file ? `\n\nAttached: ${file.name}` : ""}`;
+    try {
+      let targetChatId = chatId;
+      if (!targetChatId) {
+        const thread = await createChat({ title: transcript.substring(0, 30) + "..." });
+        targetChatId = thread.id;
+        setLocation(`/?chatId=${thread.id}`);
+      }
+      const id = targetChatId;
+      queryClient.setQueryData<InfiniteData<ChatThreadDetail, string | null>>(chatThreadQueryKey(id), (current) =>
+        withUnsavedTurn(current, id, turnId, userText, answer),
+      );
+      await appendChatTurn(id, { turnId, userText, assistantPayload: answer as unknown as Record<string, unknown> });
+      await queryClient.invalidateQueries({ queryKey: getListChatsQueryKey() });
+    } catch (error) {
+      setSendError(`The answer was given but could not be saved to this chat. ${errorMessage(error)}`);
+    }
+  };
+
+  const handleVoiceError = (error: unknown) => {
+    const quota = quotaErrorOf(error);
+    if (quota) {
+      setQuotaError(quota);
+      setInCall(false);
+    } else {
+      setSendError(errorMessage(error));
+    }
+  };
+
   const handleFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = "";
@@ -344,7 +383,7 @@ export default function Chat() {
 
         {/* Messages */}
         <div className="flex-1 overflow-y-auto px-3 py-6 md:px-8 md:py-8">
-          <div className="max-w-3xl mx-auto space-y-6 md:space-y-8 pb-20">
+          <div className="max-w-5xl mx-auto space-y-6 md:space-y-8 pb-20">
             
             {!chatId && (
               <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6 opacity-80">
@@ -515,7 +554,15 @@ export default function Chat() {
             {quotaError && (
               <div className="ml-10 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm space-y-3" role="alert" data-testid="chat-quota">
                 <p>{quotaError.error}</p>
-                <PlanOptions packs={quotaError.code === "attachment_credits_exhausted" ? ATTACHMENT_PACKS : undefined} />
+                <PlanOptions
+                  packs={
+                    quotaError.code === "attachment_credits_exhausted"
+                      ? ATTACHMENT_PACKS
+                      : quotaError.code === "voice_minutes_exhausted"
+                        ? VOICE_PACKS
+                        : undefined
+                  }
+                />
                 <Link href="/plans" className="inline-block text-primary hover:underline">
                   See all packs
                 </Link>
@@ -547,7 +594,7 @@ export default function Chat() {
         {/* Input Area */}
         <div className="shrink-0 p-3 md:p-6 bg-background border-t border-border/40">
           {attachedFile && (
-            <div className="max-w-3xl mx-auto mb-2 flex items-center gap-2 text-xs text-muted-foreground" data-testid="chat-attachment">
+            <div className="max-w-5xl mx-auto mb-2 flex items-center gap-2 text-xs text-muted-foreground" data-testid="chat-attachment">
               <Paperclip className="w-3.5 h-3.5" />
               <span className="truncate">{attachedFile.name}</span>
               <span>· sent with your questions until removed; never stored</span>
@@ -563,14 +610,23 @@ export default function Chat() {
               </Button>
             </div>
           )}
-          <div className="max-w-3xl mx-auto relative flex items-end shadow-sm rounded-xl overflow-hidden border border-border focus-within:ring-1 focus-within:ring-ring transition-shadow bg-card">
+          {inCall ? (
+            <VoiceCall
+              file={attachedFile}
+              minutesLeft={billing.data?.voiceMinutes ?? null}
+              onAnswered={saveVoiceTurn}
+              onError={handleVoiceError}
+              onEnd={() => setInCall(false)}
+            />
+          ) : (
+          <div className="max-w-5xl mx-auto relative flex items-end shadow-sm rounded-xl overflow-hidden border border-border focus-within:ring-1 focus-within:ring-ring transition-shadow bg-card">
             <Textarea 
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isGenerating}
               placeholder="Ask for guidance or reflection..."
-              className="min-h-[60px] max-h-[200px] w-full resize-none border-0 focus-visible:ring-0 rounded-none bg-transparent py-4 pl-12 pr-14 text-base"
+              className="min-h-[60px] max-h-[200px] w-full resize-none border-0 focus-visible:ring-0 rounded-none bg-transparent py-4 pl-12 pr-24 text-base"
               rows={1}
             />
             <input
@@ -600,7 +656,24 @@ export default function Chat() {
             >
               {isGenerating ? <Loader2 className="w-5 h-5 animate-spin" /> : <Send className="w-5 h-5" />}
             </Button>
+            {billing.data?.voiceAvailable && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => {
+                  setQuotaError(null);
+                  setInCall(true);
+                }}
+                disabled={isGenerating}
+                className="absolute right-12 bottom-2 w-10 h-10 rounded-lg shrink-0 text-muted-foreground"
+                aria-label="Start a voice call"
+                data-testid="button-voice-call"
+              >
+                <Phone className="w-5 h-5" />
+              </Button>
+            )}
           </div>
+          )}
           {billing.data && (
             <p className="text-center text-xs text-muted-foreground mt-2" data-testid="chat-quota-line">
               {quotaSummary(billing.data)}{" "}
