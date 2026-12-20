@@ -8,15 +8,23 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 
 // Flat US-dollar prices in every country (the server sets the real amount; see docs/PRICING.md).
-const PACKS: { product: BillingCheckoutInputProduct; title: string; price: string }[] = [
+type Pack = { product: BillingCheckoutInputProduct; title: string; price: string };
+
+const PACKS: Pack[] = [
   { product: "pack20", title: "20 questions", price: "$14.99" },
   { product: "pack100", title: "100 questions", price: "$34.99" },
   { product: "pack200", title: "200 questions", price: "$59.99" },
   { product: "pack1000", title: "1,000 questions", price: "$259.99" },
 ];
 
-/** Question packs, each opening Stripe Checkout. */
-export function PlanOptions() {
+// Add-on: a file uses 1, 3 or 5 credits, for up to 2 MB, 10 MB or 20 MB.
+export const ATTACHMENT_PACKS: Pack[] = [
+  { product: "attach20", title: "20 attachment credits", price: "$9.99" },
+  { product: "attach100", title: "100 attachment credits", price: "$29.99" },
+];
+
+/** Question packs (or the given packs), each opening Stripe Checkout. */
+export function PlanOptions({ packs = PACKS }: { packs?: Pack[] } = {}) {
   const { toast } = useToast();
   const checkout = useCreateBillingCheckout({
     mutation: {
@@ -33,7 +41,7 @@ export function PlanOptions() {
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" data-testid="plan-options">
-      {PACKS.map((option) => {
+      {packs.map((option) => {
         const busy = checkout.isPending && checkout.variables?.data.product === option.product;
         return (
           <div key={option.product} className="rounded-lg border border-border bg-card p-4 flex flex-col gap-2">
@@ -74,6 +82,7 @@ export function quotaSummary(status: BillingStatus): string {
     parts.push(`${plural(status.trialLeft, "free trial question")} left${until}`);
   }
   if (status.packCredits > 0) parts.push(`${plural(status.packCredits, "bought question")} left`);
+  if (status.attachmentCredits > 0) parts.push(`${plural(status.attachmentCredits, "attachment credit")}`);
   if (parts.length > 0) return `${parts.join(" · ")}.`;
   if (status.dailyFreeLeft > 0)
     return `${plural(status.dailyFreeLeft, "free question")} today${status.dailyFreeModel === "haiku" ? " (lighter model)" : ""}.`;

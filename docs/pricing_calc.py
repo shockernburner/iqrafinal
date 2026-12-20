@@ -21,6 +21,7 @@ RAMADAN_MIN_PROFIT = 0.20  # after-tax profit / all costs, at the Ramadan price
 SONNET_PER_ANSWER = 0.07
 HAIKU_PER_ANSWER = 0.004
 HOSTING_PER_ANSWER = 0.0003
+PER_ATTACHMENT_CREDIT = 0.08  # 10 pages at $0.007 (text and image), plus one re-read
 
 # Agreed prices (15 December 2026): (name, questions, carries free users, full price, Ramadan price)
 PRODUCTS = [
@@ -29,6 +30,11 @@ PRODUCTS = [
     ("200 questions", 200, True, 59.99, 35.99),
     ("1,000 questions", 1000, True, 259.99, 155.99),
     ("API, 1,000 answers", 1000, False, 249.99, 149.99),
+]
+# Attachment-credit packs: paid only, so they carry no free users. (name, credits, full, Ramadan)
+ATTACHMENT_PACKS = [
+    ("20 attachment cr.", 20, 9.99, 5.99),
+    ("100 attachment cr.", 100, 29.99, 17.99),
 ]
 
 
@@ -46,8 +52,10 @@ def main():
     print(f"Free user, worst month ${free_user:.3f}; carried per buyer ${per_buyer:.2f}; kept {kept:.1%} of price")
     print(f"{'Product':20} {'Costs':>7} {'Full':>8} {'Ramadan':>8}  {'Profit full / Ramadan':22} Lowest full price")
     ok = True
-    for name, qs, carries_free, full, ramadan in PRODUCTS:
-        cost = qs * sonnet + (per_buyer if carries_free else 0)
+    rows = [(name, qs * sonnet + (per_buyer if carries_free else 0), full, ramadan)
+            for name, qs, carries_free, full, ramadan in PRODUCTS]
+    rows += [(name, credits * PER_ATTACHMENT_CREDIT, full, ramadan) for name, credits, full, ramadan in ATTACHMENT_PACKS]
+    for name, cost, full, ramadan in rows:
         lowest = math.ceil(need * cost / kept) - 0.01
         meets = profit(ramadan, cost) >= RAMADAN_MIN_PROFIT and abs(full * (1 - RAMADAN_DISCOUNT) - ramadan) < 0.01
         ok &= meets

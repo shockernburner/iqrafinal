@@ -48,11 +48,11 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     return sources;
   }
 
-  it("gives a 5-question Sonnet trial, then 1 a day on Sonnet, then refuses", async () => {
+  it("gives a 5-question Sonnet trial, then 1 a day on Haiku, then refuses", async () => {
     expect((await ent.questionStatus(user())).trialEndsAt).toBeNull(); // the trial starts at the first question
-    expect(await take(7)).toEqual([...Array(5).fill("trial:sonnet"), "daily:sonnet", "402:quota_exhausted"]);
+    expect(await take(7)).toEqual([...Array(5).fill("trial:sonnet"), "daily:haiku", "402:quota_exhausted"]);
     const status = await ent.questionStatus(user());
-    expect(status).toMatchObject({ unlimited: false, trialLeft: 0, packCredits: 0, dailyFreeLeft: 0, dailyFreeModel: "sonnet" });
+    expect(status).toMatchObject({ unlimited: false, trialLeft: 0, packCredits: 0, dailyFreeLeft: 0, dailyFreeModel: "haiku" });
     const days = (new Date(status.trialEndsAt!).getTime() - Date.now()) / 86_400_000;
     expect(days).toBeGreaterThan(89.9);
     expect(days).toBeLessThanOrEqual(90);
@@ -63,7 +63,7 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
       userId,
     ]);
     expect((await ent.questionStatus(user())).trialLeft).toBe(0);
-    expect(await take(2)).toEqual(["daily:sonnet", "402:quota_exhausted"]);
+    expect(await take(2)).toEqual(["daily:haiku", "402:quota_exhausted"]);
   });
 
   it("spends pack credits on Sonnet after the trial, and adds a pack only once", async () => {
@@ -71,7 +71,7 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     const pack = { sessionId: `cs_${userId}`, userId, product: "pack20", credits: 2, amountUsdCents: 1499 };
     expect(await ent.addPackCredits(pack)).toBe(true);
     expect(await ent.addPackCredits(pack)).toBe(false); // webhook delivered twice
-    expect(await take(4)).toEqual(["pack:sonnet", "pack:sonnet", "daily:sonnet", "402:quota_exhausted"]);
+    expect(await take(4)).toEqual(["pack:sonnet", "pack:sonnet", "daily:haiku", "402:quota_exhausted"]);
   });
 
   it("starts a new free daily question when the UTC day changes", async () => {
@@ -79,7 +79,7 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
       "INSERT INTO user_entitlements (user_id, trial_used, daily_free_day, daily_free_used) VALUES ($1, 5, '2000-01-01', 1)",
       [userId],
     );
-    expect(await take(2)).toEqual(["daily:sonnet", "402:quota_exhausted"]);
+    expect(await take(2)).toEqual(["daily:haiku", "402:quota_exhausted"]);
   });
 
   it("lets admins and past donors ask without limit, spending nothing", async () => {
@@ -123,6 +123,40 @@ describe.skipIf(!url)("Question limits (Postgres)", () => {
     }
     const { rows } = await pool.query("SELECT 1 FROM question_usage WHERE user_id = $1", [userId]);
     expect(rows).toHaveLength(0);
+  });
+
+  it("charges a file's attachment credits, but not a follow-up within 5 minutes", async () => {
+    const file = { credits: 3, sha256: `a-${userId}` };
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: false, code: "attachment_credits_exhausted" });
+    expect((await ent.questionStatus(user())).trialLeft).toBe(5); // the question wasn't spent
+
+    await ent.addPackCredits({ sessionId: `cs_att_${userId}`, userId, product: "attach20", credits: 20, amountUsdCents: 999, balance: "attachments" });
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, attachmentCredits: 3 });
+    expect(await ent.takeQuestion(user(), file)).toMatchObject({ ok: true, attachmentCredits: 0 }); // follow-up
+    const status = await ent.questionStatus(user());
+    expect(status).toMatchObject({ attachmentCredits: 17, packCredits: 0, trialLeft: 3 });
+
+    await pool.query("UPDATE attachment_charges SET charged_at = now() - interval '6 minutes' WHERE user_id = $1", [userId]);
+    const later = await ent.takeQuestion(user(), file);
+    expect(later).toMatchObject({ ok: true, attachmentCredits: 3 });
+    if (!later.ok) return;
+    await ent.refundQuestion(userId, later); // a failed answer gives the credits back
+    expect((await ent.questionStatus(user())).attachmentCredits).toBe(17);
+  });
+
+  it("doesn't spend attachment credits when no question is left", async () => {
+    await pool.query(
+      "INSERT INTO user_entitlements (user_id, trial_used, daily_free_day, daily_free_used, attachment_credits) VALUES ($1, 5, $2, 1, 10)",
+      [userId, ent.dayKey()],
+    );
+    expect(await ent.takeQuestion(user(), { credits: 1, sha256: `b-${userId}` })).toMatchObject({ ok: false, code: "quota_exhausted" });
+    expect((await ent.questionStatus(user())).attachmentCredits).toBe(10);
+  });
+
+  it("adds a bought attachment pack to attachment credits, not questions", async () => {
+    const session = { id: `cs_attach_${userId}`, payment_status: "paid", metadata: { kind: "pack", product: "attach100", userId } };
+    await billing.fulfilCheckout(session as unknown as Stripe.Checkout.Session);
+    expect(await ent.questionStatus(user())).toMatchObject({ attachmentCredits: 100, packCredits: 0 });
   });
 
   it("never records a pack purchase as a donation", async () => {

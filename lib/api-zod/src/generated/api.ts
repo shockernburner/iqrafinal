@@ -174,6 +174,31 @@ export const SendChatResponse = zod.object({
 
 
 /**
+ * @summary Ask about an attached PDF or image; the file is held in memory only, never stored
+ */
+export const SendChatWithFileBody = zod.object({
+  "prompt": zod.string(),
+  "file": zod.instanceof(File).describe('A PDF (up to 50 pages) or a JPEG, PNG, GIF or WebP image, up to 20 MB')
+})
+
+export const SendChatWithFileResponse = zod.object({
+  "basmala": zod.string().optional(),
+  "directAnswer": zod.string(),
+  "framework": zod.array(zod.string()),
+  "source": zod.string(),
+  "sourceLinks": zod.array(zod.object({
+  "label": zod.string(),
+  "href": zod.string()
+})).optional(),
+  "requiresScholarReferral": zod.boolean().optional(),
+  "clarifyingQuestion": zod.string().nullish(),
+  "confidence": zod.enum(['high', 'medium', 'low']).optional(),
+  "responseHeld": zod.boolean().optional(),
+  "structured": zod.record(zod.string(), zod.unknown()).nullish()
+})
+
+
+/**
  * @summary Start an asynchronous chat generation job
  */
 export const StartChatJobBody = zod.object({
@@ -741,7 +766,8 @@ export const GetBillingStatusResponse = zod.object({
   "packCredits": zod.number(),
   "dailyFreeLeft": zod.number(),
   "dailyFreeQuestions": zod.number(),
-  "dailyFreeModel": zod.enum(['sonnet', 'haiku'])
+  "dailyFreeModel": zod.enum(['sonnet', 'haiku']),
+  "attachmentCredits": zod.number().describe('Bought attachment credits left; a file uses 1, 3 or 5')
 })
 
 
@@ -749,7 +775,7 @@ export const GetBillingStatusResponse = zod.object({
  * @summary Create a Stripe Checkout session for a question pack
  */
 export const CreateBillingCheckoutBody = zod.object({
-  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000'])
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100'])
 })
 
 export const CreateBillingCheckoutResponse = zod.object({

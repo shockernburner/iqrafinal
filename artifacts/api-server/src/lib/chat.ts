@@ -9,6 +9,7 @@ import {
   generateLlmChatResponse,
   localizeMessage,
   needsEnglishSearchTerms,
+  type ChatAttachment,
   type ModelTier,
 } from "./iqra-llm";
 
@@ -139,6 +140,7 @@ export async function generateIqraChatResponse(
   prompt: string,
   signal?: AbortSignal,
   tier: ModelTier = "sonnet",
+  attachment?: ChatAttachment,
 ): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
 
@@ -155,6 +157,7 @@ export async function generateIqraChatResponse(
     search: (queries) => searchMore(queries, firstChunks),
     signal,
     tier,
+    attachment,
   });
   if (llm.otherFaith) return otherFaithRefusal(prompt, llm.language, signal);
 

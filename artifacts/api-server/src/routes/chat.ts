@@ -1,16 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { Router, type IRouter, type Request, type Response } from "express";
+import { Router, type IRouter, type NextFunction, type Request, type Response } from "express";
+import multer from "multer";
 import {
   GetChatJobParams,
   GetChatJobResponse,
   SendChatBody,
   SendChatResponse,
+  SendChatWithFileResponse,
   StartChatJobBody,
   StartChatJobResponse,
 } from "@workspace/api-zod";
 import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
 import { generateIqraChatResponse, type ChatApiPayload } from "../lib/chat";
-import { refundQuestion, takeQuestion, type Grant } from "../lib/entitlements";
+import { refundQuestion, takeQuestion, type AttachmentCharge, type Grant } from "../lib/entitlements";
+import { AttachmentError, MAX_ATTACHMENT_BYTES, readAttachment, type Attachment } from "../lib/attachments";
 import { ChatJobStore } from "../lib/chat-job-store";
 import { DeadlineExceededError, withAbortDeadline } from "../lib/deadline";
 import { logger } from "../lib/logger";
@@ -25,16 +28,16 @@ const jobs = new ChatJobStore<ChatApiPayload>({
   ttlMs: asyncJobTtlMs,
 });
 
-async function generateWithDeadline(prompt: string, grant: Grant): Promise<ChatApiPayload> {
+async function generateWithDeadline(prompt: string, grant: Grant, attachment?: Attachment): Promise<ChatApiPayload> {
   return withAbortDeadline(
-    (signal) => generateIqraChatResponse(prompt, signal, grant.tier),
+    (signal) => generateIqraChatResponse(prompt, signal, grant.tier, attachment),
     chatRequestTimeoutMs,
   );
 }
 
-/** Uses up one of the user's questions, or sends 402 and returns null. */
-async function takeOrRefuse(req: Request, res: Response): Promise<Grant | null> {
-  const grant = await takeQuestion(req.user!);
+/** Uses up one of the user's questions (and a file's attachment credits), or sends 402 and returns null. */
+async function takeOrRefuse(req: Request, res: Response, attachment?: AttachmentCharge): Promise<Grant | null> {
+  const grant = await takeQuestion(req.user!, attachment);
   if (grant.ok) return grant;
   res.status(grant.status).json({ error: grant.error, code: grant.code });
   return null;
@@ -56,6 +59,53 @@ router.post("/chat", attachUser, requireUser, requireLegalAccepted, async (req, 
   } catch (err) {
     refund(req.user!.id, grant);
     logger.error({ err }, "Chat generation failed");
+    const timedOut = err instanceof DeadlineExceededError;
+    res.status(timedOut ? 504 : 502).json({
+      error: timedOut
+        ? "The assistant took too long to respond. Please try again."
+        : "The assistant could not generate a response. Please try again.",
+    });
+  }
+});
+
+// The file stays in memory (never on disk, in the database or in storage) and is
+// dropped when the request ends.
+const fileUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_ATTACHMENT_BYTES, files: 1 } });
+
+function receiveFile(req: Request, res: Response, next: NextFunction) {
+  fileUpload.single("file")(req, res, (err: unknown) => {
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      res.status(413).json({ error: "Files can be up to 20 MB and 50 pages." });
+    } else if (err) {
+      res.status(400).json({ error: "The file could not be received." });
+    } else {
+      next();
+    }
+  });
+}
+
+router.post("/chat/with-file", attachUser, requireUser, requireLegalAccepted, receiveFile, async (req, res) => {
+  const prompt = typeof req.body?.prompt === "string" ? req.body.prompt.trim() : "";
+  if (!prompt || !req.file) {
+    res.status(400).json({ error: "A question and a file are required." });
+    return;
+  }
+  let attachment: Attachment;
+  try {
+    attachment = await readAttachment(req.file);
+  } catch (err) {
+    if (!(err instanceof AttachmentError)) throw err;
+    res.status(400).json({ error: err.message });
+    return;
+  }
+  const grant = await takeOrRefuse(req, res, attachment);
+  if (!grant) return;
+  try {
+    const response = await generateWithDeadline(prompt, grant, attachment);
+    res.json(SendChatWithFileResponse.parse(response));
+  } catch (err) {
+    refund(req.user!.id, grant);
+    logger.error({ err }, "Chat generation with a file failed");
     const timedOut = err instanceof DeadlineExceededError;
     res.status(timedOut ? 504 : 502).json({
       error: timedOut

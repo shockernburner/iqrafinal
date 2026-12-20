@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { getGetBillingStatusQueryKey, useGetBillingStatus } from "@workspace/api-client-react";
 import { Loader2 } from "lucide-react";
 import { AppLayout } from "@/components/layout";
-import { PlanOptions, quotaSummary } from "@/components/plan-options";
+import { ATTACHMENT_PACKS, PlanOptions, quotaSummary } from "@/components/plan-options";
 
 export default function Plans() {
   const search = useSearch();
@@ -39,6 +39,17 @@ export default function Plans() {
           </div>
 
           {!data?.unlimited && <PlanOptions />}
+
+          <div className="space-y-3">
+            <h2 className="text-xl font-serif font-bold">Attachment credits</h2>
+            <p className="text-sm text-muted-foreground">
+              Ask about a PDF or a photo. A file uses 1 credit up to 2 MB and 10 pages, 3 credits up to 10 MB and 30 pages,
+              or 5 credits up to 20 MB and 50 pages. A follow-up question about the same file within 5 minutes uses no
+              more credits. Each question still uses one question. Files are read and then dropped: IQRA never stores them.
+            </p>
+            {data && <p className="text-sm" data-testid="plans-attachment-credits">You have {data.attachmentCredits} attachment credit{data.attachmentCredits === 1 ? "" : "s"}.</p>}
+            <PlanOptions packs={ATTACHMENT_PACKS} />
+          </div>
 
           <div className="text-sm text-muted-foreground space-y-2">
             {data && (
