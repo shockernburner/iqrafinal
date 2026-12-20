@@ -1,8 +1,18 @@
+import quranText from "quran-json/dist/quran.json";
 import type { RetrievedChunk } from "./retrieval";
 
 /** A Qur'an verse or Hadith shown under the answer's "Reference" heading. */
 export type ScriptureItem =
-  | { kind: "quran"; surah: number; ayahFrom: number; ayahTo: number; arabic: string; translation: string }
+  | {
+      kind: "quran";
+      surah: number;
+      ayahFrom: number;
+      ayahTo: number;
+      arabic: string;
+      translation: string;
+      /** One sentence on how the verse applies to the question. */
+      explanation: string;
+    }
   | { kind: "hadith"; narrator: string; collection: string; number: string; arabic: string; translation: string };
 
 /** Verses in each surah, 1–114 (6,236 in all). */
@@ -32,7 +42,7 @@ export function parseScripture(value: unknown): ScriptureItem[] {
       const surah = int(item.surah);
       const ayahFrom = int(item.ayahFrom);
       const ayahTo = int(item.ayahTo) || ayahFrom;
-      items.push({ kind: "quran", surah, ayahFrom, ayahTo, arabic, translation });
+      items.push({ kind: "quran", surah, ayahFrom, ayahTo, arabic, translation, explanation: str(item.explanation) });
     } else if (item.kind === "hadith") {
       const number = typeof item.number === "number" ? String(item.number) : str(item.number);
       items.push({ kind: "hadith", narrator: str(item.narrator), collection: str(item.collection), number, arabic, translation });
@@ -62,10 +72,27 @@ function verseExists(surah: number, from: number, to: number): boolean {
   return count !== undefined && from >= 1 && to >= from && to <= count;
 }
 
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
+const arabicNumber = (n: number) => String(n).replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]!);
+
+/**
+ * The verses' Uthmani text, each followed by its verse-end mark, e.g. "… ﴿١٨٧﴾".
+ * The text is the King Fahd Complex's, from the quran-json package (CC BY 4.0,
+ * via the Noble Qur'an Encyclopedia), never the model's.
+ */
+export function quranArabic(surah: number, from: number, to: number): string {
+  const verses = quranText[surah - 1]?.verses ?? [];
+  return verses
+    .filter((verse) => verse.id >= from && verse.id <= to)
+    .map((verse) => `${verse.text} ﴿${arabicNumber(verse.id)}﴾`)
+    .join(" ");
+}
+
 /**
  * Keeps the references that can be trusted:
- * - Arabic is kept only when the same text is in one of the library excerpts
- *   the answer was given; otherwise only the translation and citation are shown.
+ * - A Qur'an verse's Arabic always comes from the bundled Qur'an text.
+ * - A Hadith's Arabic is kept only when the same text is in one of the library
+ *   excerpts the answer was given; otherwise only the translation and citation are shown.
  * - A Qur'an verse that doesn't exist, or a Hadith without its narrator or
  *   collection, is left out.
  */
@@ -83,7 +110,10 @@ export function verifyScripture(items: ScriptureItem[], chunks: RetrievedChunk[]
         ? verseExists(item.surah, item.ayahFrom, item.ayahTo)
         : item.narrator.length > 0 && item.collection.length > 0,
     )
-    .map((item) => (item.arabic && !inLibrary(item.arabic) ? { ...item, arabic: "" } : item))
+    .map((item) => {
+      if (item.kind === "quran") return { ...item, arabic: quranArabic(item.surah, item.ayahFrom, item.ayahTo) };
+      return item.arabic && !inLibrary(item.arabic) ? { ...item, arabic: "" } : item;
+    })
     .filter((item) => item.arabic || item.translation);
 }
 
@@ -95,11 +125,28 @@ export function scriptureCitation(item: ScriptureItem): string {
   return `${item.narrator}, ${item.collection}${item.number ? ` ${item.number}` : ""}`;
 }
 
-/** Markdown for one reference: the Arabic, its translation, then the citation. */
-export function formatScripture(item: ScriptureItem): string {
-  const lines: string[] = [];
-  if (item.arabic) lines.push(`> ${item.arabic.replace(/\s*\n\s*/g, " ")}`, ">");
-  if (item.translation) lines.push(`> ${item.translation.replace(/\s*\n\s*/g, " ")}`);
-  lines.push(`> — *${scriptureCitation(item)}*`);
-  return lines.join("\n");
+export const DEFAULT_HADITH_INTRO = "reported that the Prophet (ﷺ) said";
+
+const oneLine = (text: string) => text.replace(/\s*\n\s*/g, " ").trim();
+const unquoted = (text: string) => oneLine(text).replace(/^["“”']+|["“”']+$/g, "");
+
+/**
+ * Markdown for one reference, as the Board's answer structure lays it out:
+ * - Qur'an: the Arabic, the translation with the verse in bold, then how it applies.
+ * - Hadith: the Arabic when the library has it, then "**Narrator reported that the
+ *   Prophet (ﷺ) said:** *"translation"* (**Collection number**)".
+ */
+export function formatScripture(item: ScriptureItem, hadithIntro = DEFAULT_HADITH_INTRO): string {
+  const paragraphs: string[] = [];
+  if (item.arabic) paragraphs.push(oneLine(item.arabic));
+  if (item.kind === "quran") {
+    const translation = item.translation ? `"${unquoted(item.translation)}" ` : "";
+    paragraphs.push(`${translation}(**${scriptureCitation(item)}**)`);
+    if (item.explanation) paragraphs.push(oneLine(item.explanation));
+  } else {
+    const source = `${item.collection}${item.number ? ` ${item.number}` : ""}`;
+    const quote = item.translation ? ` *"${unquoted(item.translation)}"*` : "";
+    paragraphs.push(`**${item.narrator} ${hadithIntro}:**${quote} (**${source}**)`);
+  }
+  return paragraphs.map((paragraph) => `> ${paragraph}`).join("\n>\n");
 }

@@ -4,6 +4,7 @@ const mocks = vi.hoisted(() => ({
   searchKnowledgeChunks: vi.fn(),
   generateLlmChatResponse: vi.fn(),
   englishSearchTerms: vi.fn(),
+  localizeMessage: vi.fn(),
 }));
 
 vi.mock("../retrieval.js", async (importOriginal) => ({
@@ -18,11 +19,12 @@ vi.mock("../iqra-llm.js", async () => {
     generateLlmChatResponse: mocks.generateLlmChatResponse,
     englishSearchTerms: mocks.englishSearchTerms,
     needsEnglishSearchTerms: (text: string) => NON_LATIN.test(text),
-    localizeMessage: vi.fn(),
+    localizeMessage: mocks.localizeMessage,
   };
 });
 
-const { generateIqraChatResponse } = await import("../chat.js");
+const { generateIqraChatResponse, boldFirstSentence } = await import("../chat.js");
+const { quranArabic } = await import("../scripture.js");
 
 beforeEach(() => {
   for (const fn of Object.values(mocks)) fn.mockReset();
@@ -107,7 +109,8 @@ describe("answer layout", () => {
           scriptureHeading: "Reference",
           referencesHeading: "References from the IQRA library",
           confidence: "high",
-          requiresScholarReferral: false,
+          requiresScholarReferral: true,
+          scholarReferralNote: "This matter warrants a certified scholar's review.",
         },
       };
     });
@@ -117,17 +120,71 @@ describe("answer layout", () => {
     // The model's extra search left out the excerpt it already had.
     expect(mocks.searchKnowledgeChunks).toHaveBeenLastCalledWith("iftar sunset", 6);
 
-    const order = ["Break the fast at sunset [1].", "**Reference**", "Qur'an 2:187", "Sahl ibn Sa'd, Sahih al-Bukhari 1957", "**Ethical Framework & Principles**", "**References from the IQRA library**"];
+    const order = [
+      "In the name of Allah, the Most Gracious, the Most Merciful",
+      "**Break the fast at sunset [1].**",
+      "**Reference**",
+      "(**Qur'an 2:187**)",
+      "**Sahl ibn Sa'd reported that the Prophet (ﷺ) said:**",
+      "**Ethical Framework & Principles**",
+      "_This matter warrants",
+      "**References from the IQRA library**",
+    ];
     const positions = order.map((part) => text.indexOf(part));
     expect(positions.every((p) => p >= 0)).toBe(true);
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
 
-    // Arabic only when the library has it: the hadith is in the excerpt, the verse isn't.
-    expect(text).toContain(`> ${ARABIC}`);
+    // A verse's Arabic comes from the Qur'an text, not the model; a Hadith's only when the library has it.
+    expect(text).toContain(`> ${quranArabic(2, 187, 187)}`);
     expect(text).not.toContain("ثم أتموا الصيام");
-    expect(text).toContain("> Then complete the fast until the night.");
+    expect(text).toContain(`> ${ARABIC}`);
+    expect(text).toContain(`> "Then complete the fast until the night." (**Qur'an 2:187**)`);
     expect(text).not.toContain("No narrator.");
     // A citation of an excerpt from the extra search links to its book.
     expect(text).toContain("1. Riyad as-Salihin, pp. 40–41\n2. Fiqh us-Sunnah");
+  });
+});
+
+describe("other faiths", () => {
+  const llm = (otherFaith: boolean, language = "English") => ({
+    answer: "An answer.", framework: ["Point."], scripture: [], confidence: "high", requiresScholarReferral: false, otherFaith, language,
+  });
+
+  it("answers with the Bismillah and the exact refusal, nothing else", async () => {
+    mocks.generateLlmChatResponse.mockImplementation(async (_p: string, chunks: unknown[]) => ({ result: llm(true), chunks }));
+    const result = await generateIqraChatResponse("What do Hindus believe about God?");
+    expect(result.directAnswer).toBe(
+      "بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ\n\nBismillahirrahmanirrahim\\\nIn the name of Allah, the Most Gracious, the Most Merciful\n\n" +
+        "I am dedicated to exploring and guiding you through Islamic principles, lifestyle, and ethics. I cannot provide information or comparisons regarding other faith traditions.",
+    );
+    expect(result.framework).toEqual([]);
+    expect(mocks.localizeMessage).not.toHaveBeenCalled();
+  });
+
+  it("translates the refusal for a question in another language", async () => {
+    mocks.localizeMessage.mockResolvedValueOnce("রিফিউজাল");
+    mocks.generateLlmChatResponse.mockImplementation(async (_p: string, chunks: unknown[]) => ({ result: llm(true, "Bengali"), chunks }));
+    const result = await generateIqraChatResponse("হিন্দুরা কী বিশ্বাস করে?");
+    expect(result.directAnswer.endsWith("\n\nরিফিউজাল")).toBe(true);
+  });
+
+  it("answers an Islamic question that mentions another faith", async () => {
+    mocks.generateLlmChatResponse.mockImplementation(async (_p: string, chunks: unknown[]) => ({ result: llm(false), chunks }));
+    const result = await generateIqraChatResponse("I became Muslim; can I stay married to my Christian wife?");
+    expect(result.directAnswer).toContain("**An answer.**");
+    expect(result.directAnswer).not.toContain("other faith traditions");
+  });
+});
+
+describe("boldFirstSentence", () => {
+  it("bolds the first sentence with its citations", () => {
+    expect(boldFirstSentence("Break at sunset [1][2]. Then pray.")).toBe("**Break at sunset [1][2].** Then pray.");
+    expect(boldFirstSentence("ইফতার সূর্যাস্তে। তারপর নামাজ।")).toBe("**ইফতার সূর্যাস্তে।** তারপর নামাজ।");
+    expect(boldFirstSentence("One sentence only")).toBe("**One sentence only**");
+  });
+
+  it("leaves an answer that already opens in bold, or has bold inside its first sentence", () => {
+    expect(boldFirstSentence("**Yes.** More.")).toBe("**Yes.** More.");
+    expect(boldFirstSentence("It is **Riba**. More.")).toBe("It is **Riba**. More.");
   });
 });

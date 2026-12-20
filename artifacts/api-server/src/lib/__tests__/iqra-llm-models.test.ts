@@ -246,14 +246,20 @@ describe("answers with one optional library search", () => {
       json({
         answer: "Break the fast at sunset.",
         framework: [],
-        scripture: [{ kind: "quran", surah: 2, ayahFrom: 187, ayahTo: 187, arabic: "", translation: "until the night" }],
+        scripture: [{ kind: "quran", surah: 2, ayahFrom: 187, ayahTo: 187, arabic: "", translation: "until the night", explanation: "Sunset ends it." }],
         scriptureHeading: "তথ্যসূত্র",
+        hadithIntro: "বর্ণনা করেছেন",
+        otherFaith: true,
       }),
     );
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
     const { result } = await generateLlmChatResponse("q", []);
-    expect(result.scripture).toEqual([{ kind: "quran", surah: 2, ayahFrom: 187, ayahTo: 187, arabic: "", translation: "until the night" }]);
+    expect(result.scripture).toEqual([
+      { kind: "quran", surah: 2, ayahFrom: 187, ayahTo: 187, arabic: "", translation: "until the night", explanation: "Sunset ends it." },
+    ]);
     expect(result.scriptureHeading).toBe("তথ্যসূত্র");
+    expect(result.hadithIntro).toBe("বর্ণনা করেছেন");
+    expect(result.otherFaith).toBe(true);
   });
 });
 
