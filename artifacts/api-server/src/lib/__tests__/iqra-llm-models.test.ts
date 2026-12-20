@@ -234,6 +234,32 @@ describe("answers with one optional library search", () => {
     expect(create.mock.calls.map((call) => call[0].model)).toEqual(["claude-haiku-5-5", "claude-haiku-5-5"]);
   });
 
+  it("reminds the model, after the search results, to reply with only the JSON", async () => {
+    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    await generateLlmChatResponse("q", [], { search: vi.fn().mockResolvedValue([]) });
+    const content = create.mock.calls[1]![0].messages[2].content;
+    expect(content.at(-1)).toMatchObject({ type: "text" });
+    expect(content.at(-1).text).toContain("ONLY the JSON object");
+  });
+
+  it("answers again without the tool when both models reply in prose after searching", async () => {
+    const prose = { ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: "Staking is permissible when..." }] };
+    create
+      .mockResolvedValueOnce(toolCall(["staking"]))
+      .mockResolvedValueOnce(prose)
+      .mockResolvedValueOnce({ ...prose, model: "claude-sonnet-5" })
+      .mockResolvedValueOnce(json({ answer: "It depends [2].", framework: [] }));
+    const search = vi.fn().mockResolvedValue([chunk("Fiqh us-Sunnah", "found text")]);
+    const { generateLlmChatResponse } = await import("../iqra-llm.js");
+    const { result, chunks } = await generateLlmChatResponse("q", [chunk("Book", "first")], { search });
+    expect(result.answer).toBe("It depends [2].");
+    expect(chunks.map((c) => c.documentTitle)).toEqual(["Book", "Fiqh us-Sunnah"]);
+    const last = create.mock.calls[3]![0];
+    expect(last.tools).toBeUndefined();
+    expect(last.messages[0].content).toContain('[2] From "Fiqh us-Sunnah"'); // every excerpt found
+  });
+
   it("tells the model when the search found nothing new", async () => {
     create.mockResolvedValueOnce(toolCall(["nothing"])).mockResolvedValueOnce(json({ answer: "From what I have.", framework: [] }));
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
