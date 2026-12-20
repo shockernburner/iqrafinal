@@ -25,4 +25,6 @@ export interface BillingStatus {
   dailyFreeLeft: number;
   dailyFreeQuestions: number;
   dailyFreeModel: BillingStatusDailyFreeModel;
+  /** Bought attachment credits left; a file uses 1, 3 or 5 */
+  attachmentCredits: number;
 }

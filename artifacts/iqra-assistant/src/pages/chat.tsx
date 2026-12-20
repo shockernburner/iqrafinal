@@ -10,18 +10,19 @@ import {
   getListChatsQueryKey,
   getOlderChatMessages,
   sendChat,
+  sendChatWithFile,
   useGetBillingStatus,
   type ChatResponse,
   type ChatThreadDetail,
 } from "@workspace/api-client-react";
-import { Send, Loader2, Copy, Check, Share2, Heart } from "lucide-react";
+import { Send, Loader2, Copy, Check, Share2, Heart, Paperclip, X } from "lucide-react";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import logoPng from "@/assets/logo.png";
 import ReactMarkdown, { type Components } from "react-markdown";
-import { PlanOptions, outOfQuestions, quotaSummary } from "@/components/plan-options";
+import { ATTACHMENT_PACKS, PlanOptions, outOfQuestions, quotaSummary } from "@/components/plan-options";
 
 // Each paragraph, list item and quote takes its direction from its own text,
 // so Qur'an and Hadith Arabic reads right to left inside a left-to-right answer.
@@ -36,13 +37,13 @@ const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
 class ClientRequestTimeoutError extends Error {}
 
-type QuotaError = { code: "quota_exhausted"; error: string };
+type QuotaError = { code: "quota_exhausted" | "attachment_credits_exhausted"; error: string };
 
-/** The server's 402 answer when the user has no questions left. */
+/** The server's 402 answer when the user has no questions, or not enough attachment credits, left. */
 function quotaErrorOf(error: unknown): QuotaError | null {
   const status = (error as { status?: unknown } | null)?.status;
   const data = (error as { data?: Partial<QuotaError> | null } | null)?.data;
-  if (status === 402 && data?.code === "quota_exhausted") {
+  if (status === 402 && (data?.code === "quota_exhausted" || data?.code === "attachment_credits_exhausted")) {
     return { code: data.code, error: data.error ?? "" };
   }
   return null;
@@ -53,9 +54,14 @@ const OUT_OF_QUESTIONS: QuotaError = {
   error: "You have used today's free question. Buy a question pack to keep asking.",
 };
 
+// Files Claude can read; the server checks size and pages (up to 20 MB and 50 pages).
+const ATTACHMENT_ACCEPT = "application/pdf,image/jpeg,image/png,image/gif,image/webp";
+const MAX_ATTACHMENT_BYTES = 20 * 1024 * 1024;
+
 type PendingTurn = {
   turnId: string;
   userText: string;
+  file?: File;
   chatId?: string;
   assistantPayload?: ChatResponse;
 };
@@ -140,6 +146,10 @@ export default function Chat() {
   const chatId = searchParams.get("chatId");
   
   const [input, setInput] = useState("");
+  // Kept after sending, so a follow-up about the same file can send it again
+  // (free within 5 minutes). The server never stores it.
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isGenerating, setIsGenerating] = useState(false);
   const [answerShown, setAnswerShown] = useState(false);
@@ -214,15 +224,24 @@ export default function Chat() {
     setAnswerShown(false);
     setSendError(null);
     setInput("");
+    const file = attachedFile ?? undefined;
     let pending: PendingTurn =
-      retryTurn?.userText === userText
+      retryTurn?.userText === userText && retryTurn.file === file
         ? retryTurn
-        : { turnId: crypto.randomUUID(), userText };
+        : { turnId: crypto.randomUUID(), userText, file };
+    // History keeps only the question and the file's name, never the file.
+    const savedText = file ? `${userText}\n\nAttached: ${file.name}` : userText;
     try {
       // Ask right away; a new chat is created while the answer is being written.
       const answer = pending.assistantPayload
         ? Promise.resolve(pending.assistantPayload)
-        : withRequestTimeout((signal) => sendChat({ prompt: userText }, { signal }), CHAT_GENERATION_TIMEOUT_MS);
+        : withRequestTimeout(
+            (signal) =>
+              file
+                ? sendChatWithFile({ prompt: userText, file }, { signal })
+                : sendChat({ prompt: userText }, { signal }),
+            CHAT_GENERATION_TIMEOUT_MS,
+          );
       answer.catch(() => undefined); // reported by the await below
 
       let targetChatId = pending.chatId ?? chatId;
@@ -243,7 +262,7 @@ export default function Chat() {
       await queryClient.cancelQueries({ queryKey: chatThreadQueryKey(targetChatId) });
       queryClient.setQueryData<InfiniteData<ChatThreadDetail, string | null>>(
         chatThreadQueryKey(targetChatId),
-        (current) => withUnsavedTurn(current, targetChatId, pending.turnId, userText, assistantPayload),
+        (current) => withUnsavedTurn(current, targetChatId, pending.turnId, savedText, assistantPayload),
       );
       setAnswerShown(true);
 
@@ -253,7 +272,7 @@ export default function Chat() {
             targetChatId,
             {
               turnId: pending.turnId,
-              userText,
+              userText: savedText,
               assistantPayload: assistantPayload as unknown as Record<string, unknown>,
             },
             { signal },
@@ -284,6 +303,18 @@ export default function Chat() {
       submissionInFlightRef.current = false;
       setIsGenerating(false);
     }
+  };
+
+  const handleFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      setSendError("Files can be up to 20 MB and 50 pages.");
+      return;
+    }
+    setSendError(null);
+    setAttachedFile(file);
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -484,9 +515,9 @@ export default function Chat() {
             {quotaError && (
               <div className="ml-10 rounded-lg border border-primary/30 bg-primary/5 p-4 text-sm space-y-3" role="alert" data-testid="chat-quota">
                 <p>{quotaError.error}</p>
-                <PlanOptions />
+                <PlanOptions packs={quotaError.code === "attachment_credits_exhausted" ? ATTACHMENT_PACKS : undefined} />
                 <Link href="/plans" className="inline-block text-primary hover:underline">
-                  See all question packs
+                  See all packs
                 </Link>
               </div>
             )}
@@ -515,6 +546,23 @@ export default function Chat() {
 
         {/* Input Area */}
         <div className="shrink-0 p-3 md:p-6 bg-background border-t border-border/40">
+          {attachedFile && (
+            <div className="max-w-3xl mx-auto mb-2 flex items-center gap-2 text-xs text-muted-foreground" data-testid="chat-attachment">
+              <Paperclip className="w-3.5 h-3.5" />
+              <span className="truncate">{attachedFile.name}</span>
+              <span>· sent with your questions until removed; never stored</span>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-6 w-6"
+                onClick={() => setAttachedFile(null)}
+                disabled={isGenerating}
+                aria-label="Remove attachment"
+              >
+                <X className="w-3.5 h-3.5" />
+              </Button>
+            </div>
+          )}
           <div className="max-w-3xl mx-auto relative flex items-end shadow-sm rounded-xl overflow-hidden border border-border focus-within:ring-1 focus-within:ring-ring transition-shadow bg-card">
             <Textarea 
               value={input}
@@ -522,9 +570,28 @@ export default function Chat() {
               onKeyDown={handleKeyDown}
               disabled={isGenerating}
               placeholder="Ask for guidance or reflection..."
-              className="min-h-[60px] max-h-[200px] w-full resize-none border-0 focus-visible:ring-0 rounded-none bg-transparent py-4 pl-4 pr-14 text-base"
+              className="min-h-[60px] max-h-[200px] w-full resize-none border-0 focus-visible:ring-0 rounded-none bg-transparent py-4 pl-12 pr-14 text-base"
               rows={1}
             />
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={ATTACHMENT_ACCEPT}
+              className="hidden"
+              onChange={handleFileChosen}
+              data-testid="input-attachment"
+            />
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isGenerating}
+              className="absolute left-1 bottom-2 w-10 h-10 rounded-lg shrink-0 text-muted-foreground"
+              aria-label="Attach a PDF or image"
+              data-testid="button-attach"
+            >
+              <Paperclip className="w-5 h-5" />
+            </Button>
             <Button 
               onClick={handleSend}
               disabled={!input.trim() || isGenerating}

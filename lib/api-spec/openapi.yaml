@@ -278,6 +278,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/QuotaError"
+  /chat/with-file:
+    post:
+      operationId: sendChatWithFile
+      tags: [chat]
+      summary: Ask about an attached PDF or image; the file is held in memory only, never stored
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: "#/components/schemas/ChatWithFileInput"
+      responses:
+        "200":
+          description: Chat response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+        "400":
+          description: Missing prompt or a file IQRA can't read
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: No questions or not enough attachment credits left
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotaError"
+        "413":
+          description: The file is over 20 MB
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /chat/async:
     post:
       operationId: startChatJob
@@ -1702,10 +1744,10 @@ components:
           type: string
         code:
           type: string
-          enum: [quota_exhausted]
+          enum: [quota_exhausted, attachment_credits_exhausted]
     BillingStatus:
       type: object
-      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel]
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits]
       properties:
         unlimited:
           type: boolean
@@ -1731,13 +1773,16 @@ components:
         dailyFreeModel:
           type: string
           enum: [sonnet, haiku]
+        attachmentCredits:
+          type: integer
+          description: Bought attachment credits left; a file uses 1, 3 or 5
     BillingCheckoutInput:
       type: object
       required: [product]
       properties:
         product:
           type: string
-          enum: [pack20, pack100, pack200, pack1000]
+          enum: [pack20, pack100, pack200, pack1000, attach20, attach100]
     BillingUrl:
       type: object
       properties:
@@ -1860,6 +1905,16 @@ components:
       properties:
         prompt:
           type: string
+    ChatWithFileInput:
+      type: object
+      required: [prompt, file]
+      properties:
+        prompt:
+          type: string
+        file:
+          type: string
+          format: binary
+          description: A PDF (up to 50 pages) or a JPEG, PNG, GIF or WebP image, up to 20 MB
     ChatResponse:
       type: object
       required: [directAnswer, framework, source]

@@ -12,14 +12,21 @@ const KEPT = (1 - 0.3) / (1 + 0.2); // share of the price left after 20% VAT and
 const SG_TAX = 0.17;
 const RAMADAN_DISCOUNT = 0.4;
 
+// An attachment credit: a 2 MB, 10-page band read at $0.007 a page, plus one
+// re-read for a follow-up. Attachments are paid only, so they carry no free users.
+const PER_ATTACHMENT_CREDIT = 0.08;
+
 /** Profit after tax, as a share of all costs, when the pack sells at this price. */
-function profitAt(dollars: number, credits: number): number {
-  const costs = credits * SONNET_PER_ANSWER + FREE_USE_PER_BUYER;
+function profitAt(dollars: number, pack: (typeof PRODUCTS)[keyof typeof PRODUCTS]): number {
+  const costs =
+    pack.balance === "attachments"
+      ? pack.credits * PER_ATTACHMENT_CREDIT
+      : pack.credits * SONNET_PER_ANSWER + FREE_USE_PER_BUYER;
   return ((dollars * KEPT - costs) * (1 - SG_TAX)) / costs;
 }
 
 describe("no pack can lose money", () => {
   it.each(Object.entries(PRODUCTS))("%s leaves 20% profit even at the Ramadan discount", (_id, pack) => {
-    expect(profitAt((pack.cents / 100) * (1 - RAMADAN_DISCOUNT), pack.credits)).toBeGreaterThanOrEqual(0.2);
+    expect(profitAt((pack.cents / 100) * (1 - RAMADAN_DISCOUNT), pack)).toBeGreaterThanOrEqual(0.2);
   });
 });

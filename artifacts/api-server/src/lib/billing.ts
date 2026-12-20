@@ -3,17 +3,20 @@ import { addPackCredits } from "./entitlements";
 import { logger } from "./logger";
 
 /**
- * What can be bought: question packs only, one-time, at one flat US-dollar price
+ * What can be bought: question packs and attachment-credit packs, one-time, at one flat US-dollar price
  * everywhere, so there is no cheaper country to buy from and resell. The prices
  * are agreed in docs/PRICING.md: each leaves 20% profit after tax even at a 40%
  * Ramadan discount, at a 30% store fee, 20% VAT and the free users each buyer
  * carries; __tests__/billing-prices.test.ts checks this.
  */
 export const PRODUCTS = {
-  pack20: { name: "IQRA: 20 questions", cents: 1499, credits: 20 },
-  pack100: { name: "IQRA: 100 questions", cents: 3499, credits: 100 },
-  pack200: { name: "IQRA: 200 questions", cents: 5999, credits: 200 },
-  pack1000: { name: "IQRA: 1,000 questions", cents: 25999, credits: 1000 },
+  pack20: { name: "IQRA: 20 questions", cents: 1499, credits: 20, balance: "questions" },
+  pack100: { name: "IQRA: 100 questions", cents: 3499, credits: 100, balance: "questions" },
+  pack200: { name: "IQRA: 200 questions", cents: 5999, credits: 200, balance: "questions" },
+  pack1000: { name: "IQRA: 1,000 questions", cents: 25999, credits: 1000, balance: "questions" },
+  // Add-on: attachment credits. A file uses 1, 3 or 5 (lib/attachments.ts).
+  attach20: { name: "IQRA: 20 attachment credits", cents: 999, credits: 20, balance: "attachments" },
+  attach100: { name: "IQRA: 100 attachment credits", cents: 2999, credits: 100, balance: "attachments" },
 } as const;
 
 export type ProductId = keyof typeof PRODUCTS;
@@ -43,6 +46,7 @@ export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<
     product,
     credits: pack.credits,
     amountUsdCents: pack.cents,
+    balance: pack.balance,
   });
   logger.info({ userId, product, added }, "Question pack bought");
 }

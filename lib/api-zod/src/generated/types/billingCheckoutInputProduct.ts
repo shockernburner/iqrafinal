@@ -14,4 +14,6 @@ export const BillingCheckoutInputProduct = {
   pack100: 'pack100',
   pack200: 'pack200',
   pack1000: 'pack1000',
+  attach20: 'attach20',
+  attach100: 'attach100',
 } as const;

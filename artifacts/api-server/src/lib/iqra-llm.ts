@@ -124,8 +124,14 @@ function formatExcerpts(chunks: RetrievedChunk[], firstNumber = 1): string {
     .join("\n\n");
 }
 
-function buildUserContent(prompt: string, chunks: RetrievedChunk[]): string {
+function buildUserContent(prompt: string, chunks: RetrievedChunk[], attachmentName?: string): string {
   const parts: string[] = [];
+  if (attachmentName) {
+    parts.push(
+      `ATTACHED FILE: the user attached "${attachmentName}" (above). Read it to answer the question about it, ` +
+        "and ground the Islamic guidance in the excerpts and scripture as usual. Do not cite the file with an excerpt number.",
+    );
+  }
   if (chunks.length > 0) parts.push(`KNOWLEDGE BASE EXCERPTS:\n${formatExcerpts(chunks)}`);
   parts.push(`USER QUESTION:\n${prompt}`);
   return parts.join("\n\n---\n\n");
@@ -355,6 +361,9 @@ export async function localizeMessage(
   }
 }
 
+/** A file sent with the question, held in memory only (lib/attachments.ts). */
+export type ChatAttachment = { name: string; block: Anthropic.ContentBlockParam };
+
 /** Searches the library for more excerpts, leaving out those the model already has. */
 export type LibrarySearch = (queries: string[]) => Promise<RetrievedChunk[]>;
 
@@ -382,9 +391,9 @@ type FirstReply = { kind: "search"; message: Anthropic.Message } | { kind: "answ
 export async function generateLlmChatResponse(
   prompt: string,
   chunks: RetrievedChunk[],
-  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier } = {},
+  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier; attachment?: ChatAttachment } = {},
 ): Promise<{ result: LlmChatResult; chunks: RetrievedChunk[] }> {
-  const { search, signal, tier = "sonnet" } = options;
+  const { search, signal, tier = "sonnet", attachment } = options;
   // The system prompt is identical on every question, so it is cached: later
   // questions read it at a tenth of the input price.
   const base = {
@@ -394,10 +403,18 @@ export async function generateLlmChatResponse(
   };
   // When the model may search again, the question and its excerpts are cached
   // too: the second call re-sends them, and reads them at a tenth of the price.
-  const text = buildUserContent(prompt, chunks);
+  const text = buildUserContent(prompt, chunks, attachment?.name);
+  // An attached file comes first and is cached, so a follow-up question about the
+  // same file within 5 minutes reads it at a tenth of the price.
+  const fileBlocks: Anthropic.ContentBlockParam[] = attachment
+    ? [{ ...attachment.block, cache_control: { type: "ephemeral" } } as Anthropic.ContentBlockParam]
+    : [];
   const question: Anthropic.MessageParam = {
     role: "user",
-    content: search ? [{ type: "text", text, cache_control: { type: "ephemeral" } }] : text,
+    content:
+      search || attachment
+        ? [...fileBlocks, { type: "text", text, ...(search ? { cache_control: { type: "ephemeral" as const } } : {}) }]
+        : text,
   };
 
   const first = await createChatMessage<FirstReply>(

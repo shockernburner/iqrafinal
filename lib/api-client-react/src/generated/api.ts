@@ -52,6 +52,7 @@ import type {
   ChatThreadInput,
   ChatThreadList,
   ChatTurnInput,
+  ChatWithFileInput,
   CorporateSponsorList,
   DocumentBatchUploadInput,
   DocumentBatchUploadResult,
@@ -983,6 +984,79 @@ export const useSendChat = <TError = ErrorType<ErrorResponse | QuotaError>,
         TContext
       > => {
       return useMutation(getSendChatMutationOptions(options));
+    }
+
+export const getSendChatWithFileUrl = () => {
+
+
+
+
+  return `/api/chat/with-file`
+}
+
+/**
+ * @summary Ask about an attached PDF or image; the file is held in memory only, never stored
+ */
+export const sendChatWithFile = async (chatWithFileInput: ChatWithFileInput, options?: RequestInit): Promise<ChatResponse> => {
+    const formData = new FormData();
+formData.append(`prompt`, chatWithFileInput.prompt);
+formData.append(`file`, chatWithFileInput.file);
+
+  return customFetch<ChatResponse>(getSendChatWithFileUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+export const getSendChatWithFileMutationOptions = <TError = ErrorType<ErrorResponse | QuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatWithFile>>, TError,{data: BodyType<ChatWithFileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendChatWithFile>>, TError,{data: BodyType<ChatWithFileInput>}, TContext> => {
+
+const mutationKey = ['sendChatWithFile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendChatWithFile>>, {data: BodyType<ChatWithFileInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendChatWithFile(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendChatWithFileMutationResult = NonNullable<Awaited<ReturnType<typeof sendChatWithFile>>>
+    export type SendChatWithFileMutationBody = BodyType<ChatWithFileInput>
+    export type SendChatWithFileMutationError = ErrorType<ErrorResponse | QuotaError>
+
+    /**
+ * @summary Ask about an attached PDF or image; the file is held in memory only, never stored
+ */
+export const useSendChatWithFile = <TError = ErrorType<ErrorResponse | QuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendChatWithFile>>, TError,{data: BodyType<ChatWithFileInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendChatWithFile>>,
+        TError,
+        {data: BodyType<ChatWithFileInput>},
+        TContext
+      > => {
+      return useMutation(getSendChatWithFileMutationOptions(options));
     }
 
 export const getStartChatJobUrl = () => {

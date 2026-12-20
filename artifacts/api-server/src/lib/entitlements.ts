@@ -7,14 +7,38 @@ import type { ModelTier } from "./iqra-llm";
  * In order: admins and past donors ask without limit; everyone else first uses
  * the free trial (a few Sonnet questions, within a set number of days of their
  * first question), then bought question packs, then a free question a day on the
- * cheaper model. Prices and these limits are worked out together in
+ * cheaper model (Haiku). Prices and these limits are worked out together in
  * docs/PRICING.md. The limits are settings, so they can change without a code change.
+ *
+ * A question with a file attached must be a bought question (from a pack; free
+ * trial and daily questions can't carry a file), and it also spends attachment
+ * credits, which are only bought, never free (admins excepted). A follow-up about the same file within
+ * 5 minutes is not charged again: Claude reads it again from its cache.
  */
 
 export type QuestionSource = "admin" | "donor" | "trial" | "pack" | "daily";
 
-export type Grant = { ok: true; source: QuestionSource; tier: ModelTier; usageId: string; day: string };
-export type Refusal = { ok: false; status: 402; code: "quota_exhausted"; error: string };
+export type Grant = {
+  ok: true;
+  source: QuestionSource;
+  tier: ModelTier;
+  usageId: string;
+  day: string;
+  /** Attachment credits this question spent, given back with it if the answer fails. */
+  attachmentCredits: number;
+};
+export type Refusal = {
+  ok: false;
+  status: 402;
+  code: "quota_exhausted" | "attachment_credits_exhausted";
+  error: string;
+};
+
+/** A file attached to the question, as lib/attachments.ts priced it. */
+export type AttachmentCharge = { credits: number; sha256: string };
+
+/** A follow-up about the same file within this time spends no attachment credits. */
+export const ATTACHMENT_FOLLOW_UP_MINUTES = 5;
 
 export type QuestionStatus = {
   unlimited: boolean;
@@ -26,6 +50,7 @@ export type QuestionStatus = {
   dailyFreeLeft: number;
   dailyFreeQuestions: number;
   dailyFreeModel: ModelTier;
+  attachmentCredits: number;
 };
 
 function intSetting(name: string, fallback: number): number {
@@ -38,7 +63,8 @@ export function questionLimits() {
     trialQuestions: intSetting("FREE_TRIAL_QUESTIONS", 5),
     trialDays: intSetting("FREE_TRIAL_DAYS", 90),
     dailyFree: intSetting("FREE_DAILY_QUESTIONS", 1),
-    dailyFreeModel: (process.env.FREE_DAILY_MODEL === "haiku" ? "haiku" : "sonnet") as ModelTier,
+    // After the trial, free questions are answered by Haiku unless set to "sonnet".
+    dailyFreeModel: (process.env.FREE_DAILY_MODEL === "sonnet" ? "sonnet" : "haiku") as ModelTier,
   };
 }
 
@@ -53,6 +79,7 @@ type Row = {
   pack_credits: number;
   daily_free_day: string | null;
   daily_free_used: number;
+  attachment_credits: number;
 };
 
 function trialEnds(row: Pick<Row, "trial_started_at">, days: number): Date {
@@ -68,7 +95,10 @@ async function isPastDonor(userId: string): Promise<boolean> {
  * Uses up one question for this user, or refuses. The user's row is locked for
  * the decision, so two questions sent at once can't spend the same credit.
  */
-export async function takeQuestion(user: { id: string; role: string }): Promise<Grant | Refusal> {
+export async function takeQuestion(
+  user: { id: string; role: string },
+  attachment?: AttachmentCharge,
+): Promise<Grant | Refusal> {
   const limits = questionLimits();
   const day = dayKey();
   const unlimited: QuestionSource | null =
@@ -80,23 +110,56 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
     // The row is made at the first question (or first purchase), which starts the trial.
     await client.query("INSERT INTO user_entitlements (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
     const { rows } = await client.query<Row>(
-      `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used
+      `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used, attachment_credits
          FROM user_entitlements WHERE user_id = $1 FOR UPDATE`,
       [user.id],
     );
     const row = rows[0]!;
 
+    // The file is checked first, so a question isn't spent when the file can't be paid for.
+    let attachmentCredits = 0;
+    if (attachment && user.role !== "admin") {
+      const { rows: recent } = await client.query(
+        `SELECT 1 FROM attachment_charges
+          WHERE user_id = $1 AND file_sha256 = $2 AND charged_at > now() - make_interval(mins => $3)`,
+        [user.id, attachment.sha256, ATTACHMENT_FOLLOW_UP_MINUTES],
+      );
+      if (recent.length === 0) {
+        if (row.attachment_credits < attachment.credits) {
+          await client.query("ROLLBACK");
+          return {
+            ok: false,
+            status: 402,
+            code: "attachment_credits_exhausted",
+            error: `This file needs ${attachment.credits} attachment credit${attachment.credits === 1 ? "" : "s"}, and you have ${row.attachment_credits}. Buy an attachment pack to ask about files.`,
+          };
+        }
+        attachmentCredits = attachment.credits;
+        await client.query(
+          "UPDATE user_entitlements SET attachment_credits = attachment_credits - $2, updated_at = now() WHERE user_id = $1",
+          [user.id, attachmentCredits],
+        );
+        await client.query(
+          `INSERT INTO attachment_charges (user_id, file_sha256) VALUES ($1, $2)
+           ON CONFLICT (user_id, file_sha256) DO UPDATE SET charged_at = now()`,
+          [user.id, attachment.sha256],
+        );
+      }
+    }
+
     let source: QuestionSource | null = unlimited;
     let tier: ModelTier = "sonnet";
+    // A question about a file uses a bought question: free questions can't carry one.
+    const free = !attachment;
     if (!source) {
       const dailyUsed = row.daily_free_day === day ? row.daily_free_used : 0;
-      if (row.trial_used < limits.trialQuestions && trialEnds(row, limits.trialDays).getTime() > Date.now()) {
+      if (free && row.trial_used < limits.trialQuestions && trialEnds(row, limits.trialDays).getTime() > Date.now()) {
         source = "trial";
         await client.query("UPDATE user_entitlements SET trial_used = trial_used + 1, updated_at = now() WHERE user_id = $1", [user.id]);
       } else if (row.pack_credits > 0) {
         source = "pack";
         await client.query("UPDATE user_entitlements SET pack_credits = pack_credits - 1, updated_at = now() WHERE user_id = $1", [user.id]);
-      } else if (dailyUsed < limits.dailyFree) {
+      } else if (free && dailyUsed < limits.dailyFree) {
         source = "daily";
         tier = limits.dailyFreeModel;
         await client.query(
@@ -112,7 +175,9 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
         ok: false,
         status: 402,
         code: "quota_exhausted",
-        error: "You have used today's free question. Buy a question pack to keep asking.",
+        error: attachment
+          ? "Questions about a file use a bought question. Buy a question pack to attach files."
+          : "You have used today's free question. Buy a question pack to keep asking.",
       };
     }
 
@@ -121,7 +186,7 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
       [user.id, source, tier],
     );
     await client.query("COMMIT");
-    return { ok: true, source, tier, usageId: usage[0]!.id, day };
+    return { ok: true, source, tier, usageId: usage[0]!.id, day, attachmentCredits };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;
@@ -133,6 +198,12 @@ export async function takeQuestion(user: { id: string; role: string }): Promise<
 /** Gives back a question whose answer failed, so the user isn't charged for it. */
 export async function refundQuestion(userId: string, grant: Grant): Promise<void> {
   await pool.query("DELETE FROM question_usage WHERE id = $1", [grant.usageId]);
+  if (grant.attachmentCredits > 0) {
+    await pool.query(
+      "UPDATE user_entitlements SET attachment_credits = attachment_credits + $2, updated_at = now() WHERE user_id = $1",
+      [userId, grant.attachmentCredits],
+    );
+  }
   if (grant.source === "trial") {
     await pool.query(
       "UPDATE user_entitlements SET trial_used = GREATEST(trial_used - 1, 0), updated_at = now() WHERE user_id = $1",
@@ -152,7 +223,7 @@ export async function refundQuestion(userId: string, grant: Grant): Promise<void
 export async function questionStatus(user: { id: string; role: string }): Promise<QuestionStatus> {
   const limits = questionLimits();
   const { rows } = await pool.query<Row>(
-    `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used
+    `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used, attachment_credits
        FROM user_entitlements WHERE user_id = $1`,
     [user.id],
   );
@@ -171,6 +242,7 @@ export async function questionStatus(user: { id: string; role: string }): Promis
     dailyFreeLeft: Math.max(limits.dailyFree - dailyUsed, 0),
     dailyFreeQuestions: limits.dailyFree,
     dailyFreeModel: limits.dailyFreeModel,
+    attachmentCredits: row?.attachment_credits ?? 0,
   };
 }
 
@@ -181,7 +253,10 @@ export async function addPackCredits(purchase: {
   product: string;
   credits: number;
   amountUsdCents: number;
+  /** What the pack adds: questions (the default) or attachment credits. */
+  balance?: "questions" | "attachments";
 }): Promise<boolean> {
+  const column = purchase.balance === "attachments" ? "attachment_credits" : "pack_credits";
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -195,8 +270,8 @@ export async function addPackCredits(purchase: {
       return false;
     }
     await client.query(
-      `INSERT INTO user_entitlements (user_id, pack_credits) VALUES ($1, $2)
-       ON CONFLICT (user_id) DO UPDATE SET pack_credits = user_entitlements.pack_credits + EXCLUDED.pack_credits, updated_at = now()`,
+      `INSERT INTO user_entitlements (user_id, ${column}) VALUES ($1, $2)
+       ON CONFLICT (user_id) DO UPDATE SET ${column} = user_entitlements.${column} + EXCLUDED.${column}, updated_at = now()`,
       [purchase.userId, purchase.credits],
     );
     await client.query("COMMIT");

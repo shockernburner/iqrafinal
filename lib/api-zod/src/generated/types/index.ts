@@ -68,6 +68,7 @@ export * from './chatThreadList';
 export * from './chatThreadSummary';
 export * from './chatTurnInput';
 export * from './chatTurnInputAssistantPayload';
+export * from './chatWithFileInput';
 export * from './corporateSponsor';
 export * from './corporateSponsorList';
 export * from './documentBatchUploadFileResult';

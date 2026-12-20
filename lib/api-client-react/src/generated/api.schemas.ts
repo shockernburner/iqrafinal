@@ -22,6 +22,7 @@ export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
 
 export const QuotaErrorCode = {
   quota_exhausted: 'quota_exhausted',
+  attachment_credits_exhausted: 'attachment_credits_exhausted',
 } as const;
 
 export interface QuotaError {
@@ -55,6 +56,8 @@ export interface BillingStatus {
   dailyFreeLeft: number;
   dailyFreeQuestions: number;
   dailyFreeModel: BillingStatusDailyFreeModel;
+  /** Bought attachment credits left; a file uses 1, 3 or 5 */
+  attachmentCredits: number;
 }
 
 export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
@@ -65,6 +68,8 @@ export const BillingCheckoutInputProduct = {
   pack100: 'pack100',
   pack200: 'pack200',
   pack1000: 'pack1000',
+  attach20: 'attach20',
+  attach100: 'attach100',
 } as const;
 
 export interface BillingCheckoutInput {
@@ -158,6 +163,12 @@ export interface SourceLink {
 
 export interface ChatPromptInput {
   prompt: string;
+}
+
+export interface ChatWithFileInput {
+  prompt: string;
+  /** A PDF (up to 50 pages) or a JPEG, PNG, GIF or WebP image, up to 20 MB */
+  file: Blob;
 }
 
 export type ChatResponseConfidence = typeof ChatResponseConfidence[keyof typeof ChatResponseConfidence];
