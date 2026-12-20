@@ -12,4 +12,5 @@ export type QuotaErrorCode = typeof QuotaErrorCode[keyof typeof QuotaErrorCode];
 export const QuotaErrorCode = {
   quota_exhausted: 'quota_exhausted',
   attachment_credits_exhausted: 'attachment_credits_exhausted',
+  voice_minutes_exhausted: 'voice_minutes_exhausted',
 } as const;

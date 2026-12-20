@@ -119,4 +119,6 @@ export * from './trainingRecord';
 export * from './trainingRecordInput';
 export * from './transcriptionResult';
 export * from './transcriptionResultLanguage';
+export * from './voiceTurn';
+export * from './voiceTurnInput';
 export * from './voiceUploadInput';

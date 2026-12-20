@@ -27,4 +27,8 @@ export interface BillingStatus {
   dailyFreeModel: BillingStatusDailyFreeModel;
   /** Bought attachment credits left; a file uses 1, 3 or 5 */
   attachmentCredits: number;
+  /** Bought voice call minutes left */
+  voiceMinutes: number;
+  /** Whether voice calls are set up on this server (voice packs are sold only then) */
+  voiceAvailable: boolean;
 }

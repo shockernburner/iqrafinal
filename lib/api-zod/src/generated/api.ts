@@ -199,6 +199,40 @@ export const SendChatWithFileResponse = zod.object({
 
 
 /**
+ * @summary One turn of a voice call, paid with voice minutes; audio and files are held in memory only, never stored
+ */
+export const SendVoiceTurnBody = zod.object({
+  "audio": zod.instanceof(File).describe('The question, recorded as 16-bit mono PCM WAV, up to 60 seconds'),
+  "file": zod.instanceof(File).optional().describe('Optional PDF or image to ask about (uses attachment credits)'),
+  "callId": zod.string().optional().describe('The call this turn continues, from the previous turn'),
+  "language": zod.string().optional().describe('Speech-to-Text language code, e.g. en-US, ar-SA, bn-BD')
+})
+
+export const SendVoiceTurnResponse = zod.object({
+  "callId": zod.string(),
+  "transcript": zod.string().describe('What IQRA heard'),
+  "answer": zod.object({
+  "basmala": zod.string().optional(),
+  "directAnswer": zod.string(),
+  "framework": zod.array(zod.string()),
+  "source": zod.string(),
+  "sourceLinks": zod.array(zod.object({
+  "label": zod.string(),
+  "href": zod.string()
+})).optional(),
+  "requiresScholarReferral": zod.boolean().optional(),
+  "clarifyingQuestion": zod.string().nullish(),
+  "confidence": zod.enum(['high', 'medium', 'low']).optional(),
+  "responseHeld": zod.boolean().optional(),
+  "structured": zod.record(zod.string(), zod.unknown()).nullish()
+}),
+  "replyAudio": zod.string().describe('The spoken answer, base64 16-bit mono WAV'),
+  "minutesLeft": zod.number(),
+  "callMinutes": zod.number().describe('Minutes this call has used so far')
+})
+
+
+/**
  * @summary Start an asynchronous chat generation job
  */
 export const StartChatJobBody = zod.object({
@@ -767,7 +801,9 @@ export const GetBillingStatusResponse = zod.object({
   "dailyFreeLeft": zod.number(),
   "dailyFreeQuestions": zod.number(),
   "dailyFreeModel": zod.enum(['sonnet', 'haiku']),
-  "attachmentCredits": zod.number().describe('Bought attachment credits left; a file uses 1, 3 or 5')
+  "attachmentCredits": zod.number().describe('Bought attachment credits left; a file uses 1, 3 or 5'),
+  "voiceMinutes": zod.number().describe('Bought voice call minutes left'),
+  "voiceAvailable": zod.boolean().describe('Whether voice calls are set up on this server (voice packs are sold only then)')
 })
 
 
@@ -775,7 +811,7 @@ export const GetBillingStatusResponse = zod.object({
  * @summary Create a Stripe Checkout session for a question pack
  */
 export const CreateBillingCheckoutBody = zod.object({
-  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100'])
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100', 'voice30', 'voice120', 'voice300'])
 })
 
 export const CreateBillingCheckoutResponse = zod.object({

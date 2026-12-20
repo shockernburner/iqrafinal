@@ -26,6 +26,8 @@ export type Grant = {
   day: string;
   /** Attachment credits this question spent, given back with it if the answer fails. */
   attachmentCredits: number;
+  /** The charged file's SHA-256, so a refund also forgets the charge. */
+  attachmentSha256?: string;
 };
 export type Refusal = {
   ok: false;
@@ -51,6 +53,7 @@ export type QuestionStatus = {
   dailyFreeQuestions: number;
   dailyFreeModel: ModelTier;
   attachmentCredits: number;
+  voiceMinutes: number;
 };
 
 function intSetting(name: string, fallback: number): number {
@@ -80,6 +83,7 @@ type Row = {
   daily_free_day: string | null;
   daily_free_used: number;
   attachment_credits: number;
+  voice_minutes: number;
 };
 
 function trialEnds(row: Pick<Row, "trial_started_at">, days: number): Date {
@@ -89,6 +93,85 @@ function trialEnds(row: Pick<Row, "trial_started_at">, days: number): Date {
 async function isPastDonor(userId: string): Promise<boolean> {
   const { rows } = await pool.query("SELECT 1 FROM donations WHERE user_id = $1 AND amount_cents > 0 LIMIT 1", [userId]);
   return rows.length > 0;
+}
+
+type Query = { query: (sql: string, values?: unknown[]) => Promise<{ rows: unknown[] }> };
+
+/**
+ * Spends a file's attachment credits inside the caller's transaction (the user's
+ * row already locked), unless the same file was charged in the last 5 minutes.
+ */
+async function chargeAttachment(
+  client: Query,
+  user: { id: string; role: string },
+  balance: number,
+  attachment: AttachmentCharge | undefined,
+): Promise<{ ok: true; credits: number } | Refusal> {
+  if (!attachment || user.role === "admin") return { ok: true, credits: 0 };
+  const { rows: recent } = await client.query(
+    `SELECT 1 FROM attachment_charges
+      WHERE user_id = $1 AND file_sha256 = $2 AND charged_at > now() - make_interval(mins => $3)`,
+    [user.id, attachment.sha256, ATTACHMENT_FOLLOW_UP_MINUTES],
+  );
+  if (recent.length > 0) return { ok: true, credits: 0 };
+  if (balance < attachment.credits) {
+    return {
+      ok: false,
+      status: 402,
+      code: "attachment_credits_exhausted",
+      error: `This file needs ${attachment.credits} attachment credit${attachment.credits === 1 ? "" : "s"}, and you have ${balance}. Buy an attachment pack to ask about files.`,
+    };
+  }
+  await client.query(
+    "UPDATE user_entitlements SET attachment_credits = attachment_credits - $2, updated_at = now() WHERE user_id = $1",
+    [user.id, attachment.credits],
+  );
+  await client.query(
+    `INSERT INTO attachment_charges (user_id, file_sha256) VALUES ($1, $2)
+     ON CONFLICT (user_id, file_sha256) DO UPDATE SET charged_at = now()`,
+    [user.id, attachment.sha256],
+  );
+  return { ok: true, credits: attachment.credits };
+}
+
+/**
+ * Spends a file's attachment credits on their own, for a question paid another
+ * way (a voice call). Returns the credits spent, to give back if the answer fails.
+ */
+export async function takeAttachmentCredits(
+  user: { id: string; role: string },
+  attachment: AttachmentCharge,
+): Promise<{ ok: true; credits: number } | Refusal> {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("INSERT INTO user_entitlements (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING", [user.id]);
+    const { rows } = await client.query<{ attachment_credits: number }>(
+      "SELECT attachment_credits FROM user_entitlements WHERE user_id = $1 FOR UPDATE",
+      [user.id],
+    );
+    const result = await chargeAttachment(client, user, rows[0]!.attachment_credits, attachment);
+    await client.query(result.ok ? "COMMIT" : "ROLLBACK");
+    return result;
+  } catch (error) {
+    await client.query("ROLLBACK").catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Gives back attachment credits whose answer failed, and forgets the charge, so
+ * asking again isn't taken for a free follow-up of an answer that never came.
+ */
+export async function giveBackAttachmentCredits(userId: string, credits: number, sha256?: string): Promise<void> {
+  if (credits <= 0) return;
+  if (sha256) await pool.query("DELETE FROM attachment_charges WHERE user_id = $1 AND file_sha256 = $2", [userId, sha256]);
+  await pool.query(
+    "UPDATE user_entitlements SET attachment_credits = attachment_credits + $2, updated_at = now() WHERE user_id = $1",
+    [userId, credits],
+  );
 }
 
 /**
@@ -117,35 +200,12 @@ export async function takeQuestion(
     const row = rows[0]!;
 
     // The file is checked first, so a question isn't spent when the file can't be paid for.
-    let attachmentCredits = 0;
-    if (attachment && user.role !== "admin") {
-      const { rows: recent } = await client.query(
-        `SELECT 1 FROM attachment_charges
-          WHERE user_id = $1 AND file_sha256 = $2 AND charged_at > now() - make_interval(mins => $3)`,
-        [user.id, attachment.sha256, ATTACHMENT_FOLLOW_UP_MINUTES],
-      );
-      if (recent.length === 0) {
-        if (row.attachment_credits < attachment.credits) {
-          await client.query("ROLLBACK");
-          return {
-            ok: false,
-            status: 402,
-            code: "attachment_credits_exhausted",
-            error: `This file needs ${attachment.credits} attachment credit${attachment.credits === 1 ? "" : "s"}, and you have ${row.attachment_credits}. Buy an attachment pack to ask about files.`,
-          };
-        }
-        attachmentCredits = attachment.credits;
-        await client.query(
-          "UPDATE user_entitlements SET attachment_credits = attachment_credits - $2, updated_at = now() WHERE user_id = $1",
-          [user.id, attachmentCredits],
-        );
-        await client.query(
-          `INSERT INTO attachment_charges (user_id, file_sha256) VALUES ($1, $2)
-           ON CONFLICT (user_id, file_sha256) DO UPDATE SET charged_at = now()`,
-          [user.id, attachment.sha256],
-        );
-      }
+    const charged = await chargeAttachment(client, user, row.attachment_credits, attachment);
+    if (!charged.ok) {
+      await client.query("ROLLBACK");
+      return charged;
     }
+    const attachmentCredits = charged.credits;
 
     let source: QuestionSource | null = unlimited;
     let tier: ModelTier = "sonnet";
@@ -186,7 +246,15 @@ export async function takeQuestion(
       [user.id, source, tier],
     );
     await client.query("COMMIT");
-    return { ok: true, source, tier, usageId: usage[0]!.id, day, attachmentCredits };
+    return {
+      ok: true,
+      source,
+      tier,
+      usageId: usage[0]!.id,
+      day,
+      attachmentCredits,
+      ...(attachmentCredits > 0 ? { attachmentSha256: attachment!.sha256 } : {}),
+    };
   } catch (error) {
     await client.query("ROLLBACK").catch(() => undefined);
     throw error;
@@ -198,12 +266,7 @@ export async function takeQuestion(
 /** Gives back a question whose answer failed, so the user isn't charged for it. */
 export async function refundQuestion(userId: string, grant: Grant): Promise<void> {
   await pool.query("DELETE FROM question_usage WHERE id = $1", [grant.usageId]);
-  if (grant.attachmentCredits > 0) {
-    await pool.query(
-      "UPDATE user_entitlements SET attachment_credits = attachment_credits + $2, updated_at = now() WHERE user_id = $1",
-      [userId, grant.attachmentCredits],
-    );
-  }
+  await giveBackAttachmentCredits(userId, grant.attachmentCredits, grant.attachmentSha256);
   if (grant.source === "trial") {
     await pool.query(
       "UPDATE user_entitlements SET trial_used = GREATEST(trial_used - 1, 0), updated_at = now() WHERE user_id = $1",
@@ -223,7 +286,7 @@ export async function refundQuestion(userId: string, grant: Grant): Promise<void
 export async function questionStatus(user: { id: string; role: string }): Promise<QuestionStatus> {
   const limits = questionLimits();
   const { rows } = await pool.query<Row>(
-    `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used, attachment_credits
+    `SELECT trial_used, trial_started_at, pack_credits, daily_free_day, daily_free_used, attachment_credits, voice_minutes
        FROM user_entitlements WHERE user_id = $1`,
     [user.id],
   );
@@ -243,6 +306,7 @@ export async function questionStatus(user: { id: string; role: string }): Promis
     dailyFreeQuestions: limits.dailyFree,
     dailyFreeModel: limits.dailyFreeModel,
     attachmentCredits: row?.attachment_credits ?? 0,
+    voiceMinutes: row?.voice_minutes ?? 0,
   };
 }
 
@@ -254,9 +318,10 @@ export async function addPackCredits(purchase: {
   credits: number;
   amountUsdCents: number;
   /** What the pack adds: questions (the default) or attachment credits. */
-  balance?: "questions" | "attachments";
+  balance?: "questions" | "attachments" | "voice";
 }): Promise<boolean> {
-  const column = purchase.balance === "attachments" ? "attachment_credits" : "pack_credits";
+  const column =
+    purchase.balance === "attachments" ? "attachment_credits" : purchase.balance === "voice" ? "voice_minutes" : "pack_credits";
   const client = await pool.connect();
   try {
     await client.query("BEGIN");

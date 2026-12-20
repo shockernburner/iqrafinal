@@ -61,6 +61,7 @@ export default function Privacy() {
               <li>To provide, maintain, and secure the Service, including signing you in with email and password or with Google;</li>
               <li>To generate responses to your questions and keep your conversation history;</li>
               <li>To read a file you attach to a question. The file is held in memory only while the answer is made, then discarded: we never store it. Your history keeps only its name;</li>
+              <li>To hear and answer you in a voice call. Your recording and the spoken answer are held in memory only while the answer is made, then discarded: we never store them. Your history keeps only the words IQRA heard and its answer;</li>
               <li>To process voluntary donations;</li>
               <li>To send you essential transactional emails (for example, a welcome message, a donation acknowledgement, or a password-reset link);</li>
               <li>To comply with legal obligations and enforce our Terms.</li>
@@ -72,6 +73,7 @@ export default function Privacy() {
             <p>We rely on a small number of trusted providers who process data on our behalf:</p>
             <ul className="list-disc pl-6 mt-2 space-y-1">
               <li><span className="font-medium">Anthropic (AI, via Replit AI Integrations):</span> receives the content of your messages, and any file you attach to a question, in order to generate responses. It does not receive your account credentials.</li>
+              <li><span className="font-medium">Google Cloud (speech):</span> in a voice call, receives your recording to turn it into text, and IQRA's answer to read it aloud.</li>
               <li><span className="font-medium">PostgreSQL database host:</span> securely stores your account, conversations, and related records.</li>
               <li><span className="font-medium">Replit (hosting &amp; file storage):</span> runs the application and stores uploaded knowledge-base files.</li>
               <li><span className="font-medium">Stripe (payments):</span> processes donation payments. We do not store your full card details.</li>

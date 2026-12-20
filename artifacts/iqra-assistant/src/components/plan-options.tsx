@@ -23,6 +23,13 @@ export const ATTACHMENT_PACKS: Pack[] = [
   { product: "attach100", title: "100 attachment credits", price: "$29.99" },
 ];
 
+// Add-on: voice call minutes, billed per call in whole minutes.
+export const VOICE_PACKS: Pack[] = [
+  { product: "voice30", title: "30 voice call minutes", price: "$9.99" },
+  { product: "voice120", title: "120 voice call minutes", price: "$29.99" },
+  { product: "voice300", title: "300 voice call minutes", price: "$69.99" },
+];
+
 /** Question packs (or the given packs), each opening Stripe Checkout. */
 export function PlanOptions({ packs = PACKS }: { packs?: Pack[] } = {}) {
   const { toast } = useToast();
@@ -83,6 +90,7 @@ export function quotaSummary(status: BillingStatus): string {
   }
   if (status.packCredits > 0) parts.push(`${plural(status.packCredits, "bought question")} left`);
   if (status.attachmentCredits > 0) parts.push(`${plural(status.attachmentCredits, "attachment credit")}`);
+  if (status.voiceMinutes > 0) parts.push(`${plural(status.voiceMinutes, "voice minute")}`);
   if (parts.length > 0) return `${parts.join(" · ")}.`;
   if (status.dailyFreeLeft > 0)
     return `${plural(status.dailyFreeLeft, "free question")} today${status.dailyFreeModel === "haiku" ? " (lighter model)" : ""}.`;

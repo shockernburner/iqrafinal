@@ -22,7 +22,18 @@ export type ChatApiPayload = {
   requiresScholarReferral?: boolean;
   clarifyingQuestion?: string | null;
   confidence?: "high" | "medium" | "low";
+  /** The direct answer as plain text, for a voice call to read aloud. Not sent to the chat page. */
+  spokenText?: string;
 };
+
+/** Markdown answer to plain text for speech: no bold marks or citation numbers. */
+export function toSpokenText(markdown: string): string {
+  return markdown
+    .replace(/\s*\[\d+(?:\s*,\s*\d+)*\]/g, "")
+    .replace(/[*_`#>]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
 // Library excerpts given to the model. At Haiku 5.5 prices all of them together
 // cost about a tenth of a cent per question.
@@ -133,6 +144,7 @@ async function otherFaithRefusal(prompt: string, language: string, signal?: Abor
     sourceLinks: [],
     requiresScholarReferral: false,
     confidence: "high",
+    spokenText: refusal,
   };
 }
 
@@ -141,6 +153,7 @@ export async function generateIqraChatResponse(
   signal?: AbortSignal,
   tier: ModelTier = "sonnet",
   attachment?: ChatAttachment,
+  voice = false,
 ): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
 
@@ -158,6 +171,7 @@ export async function generateIqraChatResponse(
     signal,
     tier,
     attachment,
+    voice,
   });
   if (llm.otherFaith) return otherFaithRefusal(prompt, llm.language, signal);
 
@@ -220,5 +234,6 @@ export async function generateIqraChatResponse(
     requiresScholarReferral,
     clarifyingQuestion: llm.clarifyingQuestion,
     confidence,
+    spokenText: toSpokenText([answer, llm.clarifyingQuestion ?? ""].join(" ")),
   };
 }

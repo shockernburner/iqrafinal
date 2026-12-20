@@ -7,6 +7,7 @@ const SOURCE_LABELS: Record<string, string> = {
   pack: "Question packs",
   donor: "Past donors",
   admin: "Admins",
+  voice: "Voice calls",
 };
 
 /** Questions asked this month, by how they were paid for, and the rough model cost. */

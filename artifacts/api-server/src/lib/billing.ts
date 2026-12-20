@@ -3,7 +3,7 @@ import { addPackCredits } from "./entitlements";
 import { logger } from "./logger";
 
 /**
- * What can be bought: question packs and attachment-credit packs, one-time, at one flat US-dollar price
+ * What can be bought: question packs, attachment-credit and voice-minute packs, one-time, at one flat US-dollar price
  * everywhere, so there is no cheaper country to buy from and resell. The prices
  * are agreed in docs/PRICING.md: each leaves 20% profit after tax even at a 40%
  * Ramadan discount, at a 30% store fee, 20% VAT and the free users each buyer
@@ -17,6 +17,10 @@ export const PRODUCTS = {
   // Add-on: attachment credits. A file uses 1, 3 or 5 (lib/attachments.ts).
   attach20: { name: "IQRA: 20 attachment credits", cents: 999, credits: 20, balance: "attachments" },
   attach100: { name: "IQRA: 100 attachment credits", cents: 2999, credits: 100, balance: "attachments" },
+  // Add-on: voice call minutes (lib/voice-billing.ts).
+  voice30: { name: "IQRA: 30 voice call minutes", cents: 999, credits: 30, balance: "voice" },
+  voice120: { name: "IQRA: 120 voice call minutes", cents: 2999, credits: 120, balance: "voice" },
+  voice300: { name: "IQRA: 300 voice call minutes", cents: 6999, credits: 300, balance: "voice" },
 } as const;
 
 export type ProductId = keyof typeof PRODUCTS;
