@@ -39,7 +39,7 @@ An Islamic ethics and leadership chat assistant: users register/login, chat with
 - Frontend pages: `artifacts/iqra-assistant/src/pages/` (chat, login, register, donate, admin, thank-you, donors, corporate-sponsors)
 - Backend routes: `artifacts/api-server/src/routes/` (auth, chat, chats, admin, donate, voice, stripe-webhook)
 - Backend business logic: `artifacts/api-server/src/lib/` (auth, chat generation, admin maintenance, knowledge upload, training data, email, ingestion-worker, objectStorage/objectAcl)
-- DB migrations: `artifacts/api-server/src/db/migrations/*.sql`, runner in `src/db/migrate.ts`
+- DB migrations: `artifacts/api-server/src/db/migrations/*.sql`, runner in `src/db/migrate.ts`. Each file runs once (recorded in `schema_migrations`), under a Postgres advisory lock so servers starting together take turns, and is retried on a deadlock or busy table. Add a new file for a schema change: an applied file is never run again. Postgres test: `MIGRATE_PG_TEST_URL=<throwaway db>`.
 - API contract (source of truth): `lib/api-spec/openapi.yaml` → generates `lib/api-zod` and `lib/api-client-react`
 
 ## Architecture decisions
