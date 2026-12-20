@@ -38,7 +38,7 @@ export function questionLimits() {
     trialQuestions: intSetting("FREE_TRIAL_QUESTIONS", 5),
     trialDays: intSetting("FREE_TRIAL_DAYS", 90),
     dailyFree: intSetting("FREE_DAILY_QUESTIONS", 1),
-    dailyFreeModel: (process.env.FREE_DAILY_MODEL === "sonnet" ? "sonnet" : "haiku") as ModelTier,
+    dailyFreeModel: (process.env.FREE_DAILY_MODEL === "haiku" ? "haiku" : "sonnet") as ModelTier,
   };
 }
 
