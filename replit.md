@@ -9,7 +9,7 @@ An Islamic ethics and leadership chat assistant: users register/login, chat with
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm --filter @workspace/api-server run migrate` — apply the SQL migrations to the development database. **Run it before every Publish** (the Run button and `scripts/post-merge.sh` also run it). Publish makes production's schema match development, so a table production has but development lacks is offered as `DROP TABLE`: never approve a Publish that drops tables.
 - Required env: `DATABASE_URL` — Postgres connection string, `SESSION_SECRET` — JWT signing secret (already set)
 - Optional env: `STRIPE_SECRET_KEY` — enables live donate checkout; without it, `/api/donate` returns `{ url: null }` and the frontend shows a graceful message
 - Optional env: `STRIPE_WEBHOOK_SECRET` — enables `/api/stripe/webhook` signature verification; without it, the webhook returns HTTP 501
