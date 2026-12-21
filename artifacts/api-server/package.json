@@ -9,7 +9,8 @@
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "migrate": "tsx src/scripts/migrate.ts"
+    "migrate": "tsx src/scripts/migrate.ts",
+    "backfill-costs": "tsx src/scripts/backfill-answer-costs.ts"
   },
   "dependencies": {
     "@google-cloud/storage": "^7.21.0",
