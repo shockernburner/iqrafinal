@@ -1838,7 +1838,7 @@ components:
           type: ["string", "null"]
     AdminQuestionUsage:
       type: object
-      required: [month, rows, estimatedCostUsd]
+      required: [month, rows, last24hAnswers, last24hAvgCostUsd]
       properties:
         month:
           type: string
@@ -1854,8 +1854,10 @@ components:
                 type: string
               questions:
                 type: integer
-        estimatedCostUsd:
-          type: number
+        last24hAnswers:
+          type: integer
+        last24hAvgCostUsd:
+          type: ["number", "null"]
     ErrorResponse:
       type: object
       required: [error]

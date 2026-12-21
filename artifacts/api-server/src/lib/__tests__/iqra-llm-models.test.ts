@@ -276,3 +276,18 @@ describe("costUsd", () => {
     expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ usd: 0.0266 }), "Answered with claude-sonnet-5-5");
   });
 });
+
+describe("trackCost", () => {
+  it("adds up what the model calls inside it cost, and nothing outside it", async () => {
+    const { trackCost, costUsd } = await import("../iqra-llm.js");
+    create.mockResolvedValue(reply("claude-sonnet-5-5"));
+    await createChatMessage(params); // outside: not counted
+    const { result, usd } = await trackCost(async () => {
+      await createChatMessage(params);
+      return createChatMessage(params);
+    });
+    const one = costUsd("claude-sonnet-5-5", reply("claude-sonnet-5-5").usage)!;
+    expect((result as { content: unknown[] }).content).toHaveLength(1);
+    expect(usd).toBeCloseTo(2 * one, 6);
+  });
+});
