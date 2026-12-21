@@ -178,3 +178,9 @@
     animation: none;
   }
 }
+
+/* Amiri Quran has no bold or italic: keep Arabic in quoted references upright and regular. */
+.prose blockquote :dir(rtl) {
+  font-style: normal;
+  font-weight: 400;
+}

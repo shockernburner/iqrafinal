@@ -33,6 +33,10 @@ const RTL_AWARE: Components = {
   blockquote: ({ node: _node, ...props }) => <blockquote dir="auto" {...props} />,
 };
 
+// The Qur'an text writes the open tanween as U+065E, which the Amiri Quran font
+// has no glyph for, so phones drew a box with an X. U+08F1 is the same mark and the font has it.
+const forArabicFont = (text: string) => text.replaceAll("\u065E", "\u08F1");
+
 const CHAT_GENERATION_TIMEOUT_MS = 95_000;
 const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
@@ -453,7 +457,7 @@ export default function Chat() {
                       msg.content
                     ) : (
                       <div className="markdown-content">
-                        <ReactMarkdown components={RTL_AWARE}>{msg.content}</ReactMarkdown>
+                        <ReactMarkdown components={RTL_AWARE}>{forArabicFont(msg.content)}</ReactMarkdown>
                         {(() => {
                           const confidence = (msg.responsePayload as Record<string, unknown> | null)?.confidence;
                           if (confidence === "high" || confidence === "medium" || confidence === "low") {
