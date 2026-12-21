@@ -98,7 +98,9 @@ export type AdminQuestionUsageRowsItem = {
 export interface AdminQuestionUsage {
   month: string;
   rows: AdminQuestionUsageRowsItem[];
-  estimatedCostUsd: number;
+  last24hAnswers: number;
+  /** @nullable */
+  last24hAvgCostUsd: number | null;
 }
 
 export interface ErrorResponse {

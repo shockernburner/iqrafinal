@@ -10,5 +10,7 @@ import type { AdminQuestionUsageRowsItem } from './adminQuestionUsageRowsItem';
 export interface AdminQuestionUsage {
   month: string;
   rows: AdminQuestionUsageRowsItem[];
-  estimatedCostUsd: number;
+  last24hAnswers: number;
+  /** @nullable */
+  last24hAvgCostUsd: number | null;
 }

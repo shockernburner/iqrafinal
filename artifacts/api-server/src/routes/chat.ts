@@ -12,11 +12,12 @@ import {
 } from "@workspace/api-zod";
 import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
 import { generateIqraChatResponse, type ChatApiPayload } from "../lib/chat";
-import { refundQuestion, takeQuestion, type AttachmentCharge, type Grant } from "../lib/entitlements";
+import { recordQuestionCost, refundQuestion, takeQuestion, type AttachmentCharge, type Grant } from "../lib/entitlements";
 import { AttachmentError, MAX_ATTACHMENT_BYTES, readAttachment, type Attachment } from "../lib/attachments";
 import { ChatJobStore } from "../lib/chat-job-store";
 import { DeadlineExceededError, withAbortDeadline } from "../lib/deadline";
 import { logger } from "../lib/logger";
+import { trackCost } from "../lib/iqra-llm";
 
 const router: IRouter = Router();
 const chatRequestTimeoutMs = Number(process.env.CHAT_REQUEST_TIMEOUT_MS ?? 90_000);
@@ -29,10 +30,11 @@ const jobs = new ChatJobStore<ChatApiPayload>({
 });
 
 async function generateWithDeadline(prompt: string, grant: Grant, attachment?: Attachment): Promise<ChatApiPayload> {
-  return withAbortDeadline(
-    (signal) => generateIqraChatResponse(prompt, signal, grant.tier, attachment),
-    chatRequestTimeoutMs,
+  const { result, usd } = await trackCost(() =>
+    withAbortDeadline((signal) => generateIqraChatResponse(prompt, signal, grant.tier, attachment), chatRequestTimeoutMs),
   );
+  recordQuestionCost(grant, usd).catch((err) => logger.error({ err }, "Could not record an answer's cost"));
+  return result;
 }
 
 /** Uses up one of the user's questions (and a file's attachment credits), or sends 402 and returns null. */

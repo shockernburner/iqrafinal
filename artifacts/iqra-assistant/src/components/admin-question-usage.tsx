@@ -10,7 +10,7 @@ const SOURCE_LABELS: Record<string, string> = {
   voice: "Voice calls",
 };
 
-/** Questions asked this month, by how they were paid for, and the rough model cost. */
+/** Questions asked this month, by how they were paid for, and the average answer cost over the last 24 hours. */
 export function AdminQuestionUsage() {
   const { data } = useGetAdminQuestionUsage();
   if (!data) return null;
@@ -25,7 +25,9 @@ export function AdminQuestionUsage() {
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <span className="text-2xl font-bold tabular-nums">{total.toLocaleString()}</span>
           <span className="text-sm text-muted-foreground">
-            about ${data.estimatedCostUsd.toFixed(2)} in model costs (estimate; the Anthropic bill is exact)
+            {data.last24hAvgCostUsd == null
+              ? "No answers in the last 24 hours"
+              : `about $${data.last24hAvgCostUsd.toFixed(3)} per answer on average in the last 24 hours (${data.last24hAnswers.toLocaleString()} answers; the Anthropic bill is exact)`}
           </span>
         </div>
         {data.rows.length > 0 && (

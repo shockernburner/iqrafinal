@@ -829,7 +829,8 @@ export const GetAdminQuestionUsageResponse = zod.object({
   "tier": zod.string(),
   "questions": zod.number()
 })),
-  "estimatedCostUsd": zod.number()
+  "last24hAnswers": zod.number(),
+  "last24hAvgCostUsd": zod.number().nullable()
 })
 
 

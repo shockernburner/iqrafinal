@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { Anthropic, anthropic } from "@workspace/integrations-anthropic-ai";
 import { logger } from "./logger";
 import { cleanTitle, readExcerpt } from "./citations";
@@ -144,6 +145,21 @@ const PRICES: Array<[prefix: string, input: number, output: number]> = [
   ["claude-haiku-4", 1, 5],
 ];
 
+// Adds up what the model calls made inside trackCost cost, for the admin's average.
+const costTally = new AsyncLocalStorage<{ usd: number }>();
+
+function tallyCost(usd: number | null) {
+  const tally = costTally.getStore();
+  if (tally && usd) tally.usd += usd;
+}
+
+/** Runs fn and returns its result with what its model calls cost, in US$. */
+export async function trackCost<T>(fn: () => Promise<T>): Promise<{ result: T; usd: number }> {
+  const tally = { usd: 0 };
+  const result = await costTally.run(tally, fn);
+  return { result, usd: tally.usd };
+}
+
 /** What one call cost, from its usage; null for a model without a known price. */
 export function costUsd(model: string, usage: Partial<Anthropic.Usage> | undefined): number | null {
   const price = PRICES.find(([prefix]) => model.startsWith(prefix));
@@ -234,6 +250,7 @@ export async function createChatMessage<T = Anthropic.Message>(
       refused = message;
       continue;
     }
+    tallyCost(costUsd(message.model, message.usage));
     // Server log only (Replit → Deployments → Logs); never shown to users.
     const { input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens } = message.usage ?? {};
     logger.info(
@@ -292,6 +309,7 @@ export async function englishSearchTerms(prompt: string, signal?: AbortSignal): 
       .replace(/\s+/g, " ")
       .trim()
       .slice(0, 300);
+    tallyCost(costUsd(message.model, message.usage));
     const { input_tokens, output_tokens } = message.usage ?? {};
     // Server log only; token counts for cost tracking, not the user's words.
     logger.info(

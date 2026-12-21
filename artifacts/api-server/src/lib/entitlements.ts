@@ -263,6 +263,11 @@ export async function takeQuestion(
   }
 }
 
+/** Stores what an answer's model calls cost, for the admin's 24-hour average. */
+export async function recordQuestionCost(grant: Grant, usd: number): Promise<void> {
+  await pool.query("UPDATE question_usage SET cost_usd = $2 WHERE id = $1", [grant.usageId, usd]);
+}
+
 /** Gives back a question whose answer failed, so the user isn't charged for it. */
 export async function refundQuestion(userId: string, grant: Grant): Promise<void> {
   await pool.query("DELETE FROM question_usage WHERE id = $1", [grant.usageId]);
