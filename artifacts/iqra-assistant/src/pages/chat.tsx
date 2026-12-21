@@ -24,6 +24,7 @@ import logoPng from "@/assets/logo.png";
 import ReactMarkdown, { type Components } from "react-markdown";
 import { ATTACHMENT_PACKS, PlanOptions, VOICE_PACKS, outOfQuestions, quotaSummary } from "@/components/plan-options";
 import { VoiceCall, type VoiceAnswer } from "@/components/voice-call";
+import { PaidFeatureDialog, fileLock, voiceLock, type PaidFeatureLock } from "@/components/paid-feature-dialog";
 
 // Each paragraph, list item and quote takes its direction from its own text,
 // so Qur'an and Hadith Arabic reads right to left inside a left-to-right answer.
@@ -165,6 +166,9 @@ export default function Chat() {
   const [sendError, setSendError] = useState<string | null>(null);
   const [quotaError, setQuotaError] = useState<QuotaError | null>(null);
   const billing = useGetBillingStatus();
+  const isAdmin = user?.role === "admin";
+  // Files and voice calls are paid only: a locked button opens this instead.
+  const [paidLock, setPaidLock] = useState<PaidFeatureLock | null>(null);
   const [retryTurn, setRetryTurn] = useState<PendingTurn | null>(null);
   const submissionInFlightRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -644,7 +648,11 @@ export default function Chat() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {
+                const lock = fileLock(billing.data, isAdmin);
+                if (lock) setPaidLock(lock);
+                else fileInputRef.current?.click();
+              }}
               disabled={isGenerating}
               className="absolute left-1 bottom-2 w-10 h-10 rounded-lg shrink-0 text-muted-foreground"
               aria-label="Attach a PDF or image"
@@ -665,6 +673,11 @@ export default function Chat() {
                 variant="ghost"
                 size="icon"
                 onClick={() => {
+                  const lock = voiceLock(billing.data, isAdmin);
+                  if (lock) {
+                    setPaidLock(lock);
+                    return;
+                  }
                   setQuotaError(null);
                   setInCall(true);
                 }}
@@ -699,6 +712,7 @@ export default function Chat() {
         </div>
         
       </div>
+      <PaidFeatureDialog lock={paidLock} onClose={() => setPaidLock(null)} />
     </AppLayout>
   );
 }
