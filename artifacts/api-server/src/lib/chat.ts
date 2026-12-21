@@ -1,14 +1,13 @@
 import { assessIqraPolicy, COMPARATIVE_RELIGION_REFUSAL } from "./iqra-policy";
 import { formatBasmala } from "./iqra-response";
-import { formatReference, resolveCitations, type Reference } from "./citations";
+import { estimateTokens, fitExcerpts, formatReference, resolveCitations, type Reference } from "./citations";
 import { logger } from "./logger";
-import { searchKnowledgeChunks, type RetrievedChunk } from "./retrieval";
+import { extractKeywords, searchKnowledgeChunks } from "./retrieval";
 import { formatScripture, scriptureCitation, verifyScripture, type ScriptureItem } from "./scripture";
 import {
   englishSearchTerms,
   generateLlmChatResponse,
   localizeMessage,
-  needsEnglishSearchTerms,
   type ChatAttachment,
   type ModelTier,
 } from "./iqra-llm";
@@ -35,12 +34,12 @@ export function toSpokenText(markdown: string): string {
     .trim();
 }
 
-// Library excerpts given to the model. At Haiku 5.5 prices all of them together
-// cost about a tenth of a cent per question.
-const EXCERPTS = 14;
-// Excerpts per query when the model searches again, and at most this many new ones in all.
-const MORE_EXCERPTS_PER_QUERY = 6;
-const MORE_EXCERPTS = 12;
+// Library chunks fetched for a question, best first. They are then cut to the
+// part that matches the search and kept within EXCERPT_TOKENS in all, which
+// leaves room for 6 to 8 sources in a prompt of about 4k tokens.
+const EXCERPTS = 10;
+const EXCERPT_TOKENS = 2500;
+const EXCERPT_CHARS = 1200;
 
 const CONFIDENCE_ORDER = { low: 0, medium: 1, high: 2 } as const;
 
@@ -116,21 +115,6 @@ function composeDisplayMarkdown(args: {
   return parts.join("\n");
 }
 
-/** More excerpts for the model's own search queries, leaving out those it already has. */
-async function searchMore(queries: string[], given: RetrievedChunk[]): Promise<RetrievedChunk[]> {
-  const seen = new Set(given.map((chunk) => chunk.text.slice(0, 200)));
-  const found: RetrievedChunk[] = [];
-  const results = await Promise.all(queries.map((query) => searchKnowledgeChunks(query, MORE_EXCERPTS_PER_QUERY)));
-  for (const chunk of results.flat()) {
-    const fingerprint = chunk.text.slice(0, 200);
-    if (seen.has(fingerprint)) continue;
-    seen.add(fingerprint);
-    found.push(chunk);
-    if (found.length >= MORE_EXCERPTS) break;
-  }
-  return found;
-}
-
 /** The Board's mandatory refusal, word for word (translated when the question isn't in English), after the Bismillah. */
 async function otherFaithRefusal(prompt: string, language: string, signal?: AbortSignal): Promise<ChatApiPayload> {
   const refusal =
@@ -157,22 +141,18 @@ export async function generateIqraChatResponse(
 ): Promise<ChatApiPayload> {
   const policy = assessIqraPolicy(prompt);
 
-  // Non-English questions are also searched with English keywords, because the
-  // knowledge base is mostly in English. English terms go first; the
-  // original wording still fills any remaining places (e.g. from Bengali books).
+  // Every question is searched with English keywords from a small model first
+  // (the library is mostly in English and the answer call doesn't search
+  // again); the original wording fills any places left (e.g. from Bengali books).
   const startedAt = Date.now();
-  const englishTerms = needsEnglishSearchTerms(prompt) ? await englishSearchTerms(prompt, signal) : null;
+  const searchTerms = await englishSearchTerms(prompt, signal);
   const searchStartedAt = Date.now();
-  const firstChunks = await searchKnowledgeChunks(englishTerms ? [englishTerms, prompt] : prompt, EXCERPTS);
+  const found = await searchKnowledgeChunks(searchTerms ? [searchTerms, prompt] : prompt, EXCERPTS);
+  const keywords = extractKeywords(`${searchTerms ?? ""} ${prompt}`);
+  const excerpts = fitExcerpts(found, keywords, { budgetTokens: EXCERPT_TOKENS, maxChars: EXCERPT_CHARS });
 
   const answerStartedAt = Date.now();
-  const { result: llm, chunks } = await generateLlmChatResponse(prompt, firstChunks, {
-    search: (queries) => searchMore(queries, firstChunks),
-    signal,
-    tier,
-    attachment,
-    voice,
-  });
+  const { result: llm, chunks } = await generateLlmChatResponse(prompt, excerpts, { signal, tier, attachment, voice });
   if (llm.otherFaith) return otherFaithRefusal(prompt, llm.language, signal);
 
   const { texts, references } = resolveCitations([llm.answer, ...llm.framework], chunks);
@@ -185,8 +165,9 @@ export async function generateIqraChatResponse(
       translateMs: searchStartedAt - startedAt,
       searchMs: answerStartedAt - searchStartedAt,
       answerMs: Date.now() - answerStartedAt,
-      excerpts: firstChunks.length,
-      moreExcerpts: chunks.length - firstChunks.length,
+      found: found.length,
+      excerpts: chunks.length,
+      excerptTokens: chunks.reduce((sum, chunk) => sum + estimateTokens(chunk.text), 0),
       references: references.length,
       scripture: scripture.length,
       arabicShown: scripture.filter((item) => item.arabic).length,

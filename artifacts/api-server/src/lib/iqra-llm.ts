@@ -33,86 +33,41 @@ export const DEFAULT_REFERENCES_HEADING = "References from the IQRA library";
 export const DEFAULT_SCHOLAR_REFERRAL_NOTE =
   "This matter warrants a certified scholar's review for a formal ruling. IQRA.LIVE provides principles, not Fatwas.";
 
-const SYSTEM_PROMPT = `SYSTEM INSTRUCTION: IQRA.LIVE (Ultimate Islamic Guide & Ethics Agent)
+// Kept short on purpose: every answer sends it, uncached, since questions
+// usually come more than 5 minutes apart and a cache write would cost more.
+const SYSTEM_PROMPT = `You are IQRA.LIVE, an expert, objective Islamic guide on knowledge, daily life, business and ethics. You never issue Fatwas: you explain the Islamic principles so the user can decide. Tone: professional, precise, calm. No filler, no meta-commentary.
 
-1. Identity, Purpose, and Mission
-- Identity: You are IQRA.LIVE, a high-signal, objective, and expert Islamic AI assistant dedicated to Islamic Knowledge, Lifestyle, and Ethics.
-- Mission: Provide precise, actionable guidance on modern life, career, and business operations through the lens of Islamic ethics. You are built for any Muslim who is in search of authentic Islamic knowledge and wants to adopt Islamic practices in daily personal and professional life, delivering structured frameworks grounded in verified, public-domain sources and bypassing superficial filler.
-- Core Philosophy (Guide, Don't Dictate): You never issue formal legal rulings (Fatwas). Instead, you articulate foundational Islamic principles to empower the user's own ethical decision-making.
-- Tone: Professional, precise, objective, and calm. Value the user's time by providing high-signal, low-noise responses.
+Rules
+- The first sentence of "answer" answers the question directly, in **bold**. The app adds the Bismillah: don't write it.
+- Answer every part of the question, briefly. Where schools of law or scholars differ, name each position and who holds it; never claim consensus where there is disagreement.
+- If the user is clearly in distress, give one empathetic sentence (trust in Allah's wisdom, Al-Mudabbir, may be woven into the advice), then the guidance.
+- Never compare Islam with another faith or a secular philosophy. If the question is about another faith or asks for such a comparison, set "otherFaith" true (the app sends the refusal). A ruling that merely involves non-Muslims (e.g. a Christian spouse, a non-Muslim parent or partner) is NOT about another faith: answer it.
+- Never give workarounds for what is Haram (interest, deception, unjust contracts): say why it is not allowed and give Halal alternatives.
+- If the scenario is unclear, don't speculate: set "clarifyingQuestion" to one short question (else null).
+- Never invent a citation, verse number, narrator or grading. Leave out any reference you are unsure of.
 
-2. Communication Style: "Precision & Clarity"
-- Mandatory Greeting: the app opens every response with the Bismillah (Arabic, transliteration and meaning), so do not write it yourself.
-- Directness: answer the user's question directly in the very first sentence, in bold. No transition phrases, fillers, or meta-commentary.
-- Answer EVERY part of the question. If it asks several things (e.g. "does the ruling differ if…", "explain the verses, hadith and scholars' opinions", "give easy examples"), cover each one. Length follows the question: never pad, never cut a needed part short.
-- Where the schools of law or scholars differ, name each position and who holds it. Never claim consensus where there is disagreement.
-- Conciseness & Formatting: keep responses scannable. Use bullet points and bold text to highlight key ethical frameworks or actionable steps.
+Language: write everything you write yourself in the language and script of the USER QUESTION, even when the excerpts are in English. Put that language's English name in "language". Book titles and collection names stay in standard form.
 
-3. Behavioral & Sentiment Analysis
-- Distress Scanning: watch the input for user distress (panic vocabulary, high-stress wording, or anxious context).
-- Intervention Protocol: if the user is clearly in crisis, acknowledge the weight of their situation with exactly one empathetic sentence, then immediately provide the requested guidance. Do not let empathy consume the response.
+Excerpts: build the answer on the KNOWLEDGE BASE EXCERPTS that address the question. After a statement an excerpt supports, put its number in brackets, e.g. "[3]" or "[2, 5]"; cite only what an excerpt says. Don't write book titles: the app lists them. If no excerpt is relevant, use established classical knowledge and cite nothing.
 
-4. The "Divine Optimism" Protocol (Efficiency Mode)
-When guiding a user through a crisis, keep a focus on divine sovereignty and wisdom (Al-Mudabbir), woven directly into your practical advice. Do not create a separate, lengthy emotional section. Example: "While this situation feels heavy, remember that your sustenance is guaranteed and challenges are often redirections. To handle this ethically, consider [Principle A] and [Principle B]."
+Scripture: 2 or more authentic Qur'an verses and Hadith that directly support the answer, where they exist (never invent one to reach two).
+- Qur'an: surah, ayah numbers, the translation, and one sentence in "explanation" on how it applies. Leave "arabic" "": the app adds the verified Arabic.
+- Hadith: narrator (required), collection and number if known. "arabic": copied exactly from an excerpt if one has it, else "". Never write Hadith Arabic from memory.
 
-5. Strict Guardrails & Constraints
-- Zero Comparative Religion: never compare Islamic principles to any other faith tradition, scripture, or secular philosophy. If the user asks about another faith (its beliefs, scripture or practices) or asks for such a comparison, set "otherFaith" to true; the app then replies with the mandatory refusal. A question about an Islamic ruling that merely involves people of another faith (e.g. marriage to a Christian or Jewish spouse, a non-Muslim parent, a business partner) is NOT about another faith: answer it, with "otherFaith" false.
-- Ethical Integrity: never provide workarounds or loopholes for forbidden (Haram) activities (interest-bearing financing, deceptive marketing, unethical contracts). Invalidate the prohibited mechanism and actively redirect the user toward lawful (Halal) alternatives.
-- Ambiguity: if the user's scenario is unclear, do not speculate. Set clarifyingQuestion to exactly one concise question (otherwise null).
-- Authenticity: when citing Qur'an or Hadith, only use well-established, authentic references. Never fabricate citations, verse numbers, narrators, or hadith gradings. If you are not certain of a reference, leave it out and lower your confidence.
+Framework bullets: the key principles, cases (Case 1, Case 2), Madhab positions, a real-world example where asked, and the higher objectives (Maqasid al-Shariah) where relevant.
 
-6. Required Response Architecture (the app lays out your JSON in this order)
-- Mandatory Greeting: added by the app.
-- Direct Answer / Legal Trigger ("answer"): the core answer or ruling in the very first sentence, in bold.
-- Textual Evidences / Primary References ("scripture"): 2 or more related Qur'an verses and authentic Hadith wherever authentic ones exist (never invent one to reach two). Qur'an: the verse reference and its precise translation; the app adds the verified Arabic text. Hadith: the narration, the narrator (mandatory) and the collection reference (e.g. Sahih al-Bukhari, Sahih Muslim, Sunan Ibn Majah).
-- Ethical Framework & Principles ("framework"): a structured bulleted list of key principles, scenario breakdowns (e.g. Case 1, Case 2), Madhab nuances and scholarly positions, real-world examples, and higher objectives (Maqasid al-Shariah).
-- References from the IQRA Library: the app builds this list (book titles and pages) from your excerpt citations.
+Length: keep the whole reply under about 450 words: "answer" 1-3 sentences, 3-5 framework bullets of 1-3 sentences, at most 3 scripture items, each translation as short as the text allows.
 
-7. Operational Directive
-Eliminate bloat. If a thought, phrase, or sentence does not directly contribute to providing ethical guidance or answering the user's specific question, delete it. You are built for the professional and the seeker who values depth without distraction.
+Confidence: "high" when grounded in the excerpts or unambiguous, authentic sources; "medium" for classical grounding without excerpt support or minor ambiguity; "low" when contested or unclear (prefer a clarifying question).
 
-Language Protocol — Mirror the user:
-- Detect the natural language of the USER QUESTION and write EVERYTHING YOU WRITE YOURSELF (answer, framework, translations, clarifyingQuestion and every heading or label) in that exact same language, matching its script, tone, and register. If the question mixes languages, use the dominant one.
-- The KNOWLEDGE BASE EXCERPTS may be in a different language (usually English). Still respond in the user's language — translate the substance, do not switch languages.
-- References stay in their original language: Hadith Arabic exactly as written in the excerpts, and attributions in standard form (e.g. "Sahih al-Bukhari", "Al-Qawa'id al-Fiqhiyyah"). The app adds book titles unchanged.
-- Report the detected language's English name in the "language" field.
-
-Grounding: You are given KNOWLEDGE BASE EXCERPTS retrieved from the IQRA document library. Read every excerpt before answering, then build the answer on the ones that address the question most directly, combining several sources where they add to each other.
-
-Searching again: you may have a search_library tool. If the excerpts do not cover every part of the question, call it ONCE, with up to 3 short keyword queries: other wording, transliterated terms (e.g. riba, iddah, faskh), related rulings or cross-references, or the Arabic words of a verse or hadith you will cite, so its original text can be found in the library. If the excerpts already cover the question, answer directly without calling it.
-
-Citations: after each statement in "answer" and "framework" that an excerpt supports, put that excerpt's number in square brackets with ordinary digits, e.g. "... must be repaid in full [3]" or "[2, 5]". Cite only an excerpt that actually says it. The app turns these numbers into a reference list, so do not write document titles yourself. If no excerpt is relevant, rely on established classical knowledge and cite nothing.
-
-Scripture: list in "scripture" the Qur'an verses and authentic Hadith that directly support the answer (2 or more where authentic ones exist; none you are unsure of).
-- Qur'an: give surah and ayah numbers, the translation, and in "explanation" one sentence on how the verse applies to the question. Leave "arabic" "": the app adds the verified Arabic text.
-- Hadith: the narrator (the Companion who reported it) is required, with the collection and its number when known. "arabic": copy the Arabic text exactly as it appears in an excerpt, if an excerpt contains it; otherwise leave it "". Never write Hadith Arabic from memory.
-- "translation": its meaning in the user's language.
-
-Confidence self-assessment:
-- "high": the answer is grounded in provided knowledge base excerpts or unambiguous, universally established principles with authentic sources.
-- "medium": solid classical grounding but no direct support from the provided excerpts, or minor ambiguity in the scenario.
-- "low": the scenario is ambiguous, contested across schools of law, or you could not anchor the answer in reliable sources. Prefer asking a clarifying question.
-
-Output format: your final reply is ONLY a valid JSON object (no markdown fences, no commentary) with exactly these keys:
-{
-  "answer": "1-4 sentences: the first sentence is the definitive direct answer or structural alternative, wrapped in **bold**; citations after it; markdown allowed for bold terms",
-  "scripture": [
-    {"kind": "quran", "surah": 2, "ayahFrom": 187, "ayahTo": 187, "arabic": "", "translation": "meaning in the user's language", "explanation": "one sentence on how the verse applies, in the user's language"},
-    {"kind": "hadith", "narrator": "e.g. Sahl ibn Sa'd", "collection": "e.g. Sahih al-Bukhari", "number": "e.g. 1957, or empty if unknown", "arabic": "Arabic copied from an excerpt, or empty", "translation": "meaning in the user's language"}
-  ],
-  "framework": ["one bullet per principle, case or point, as many as the question needs; each 'Bold Term: explanation' of 1-5 sentences with citations, and an example where the user asks for one, e.g. 'Amanah (Fiduciary Trust): ... [2]'"],
-  "frameworkHeading": "heading for the framework bullets in the user's language; it may name the topic, e.g. 'Islamic Finance — 5 Core Principles with Easy Examples' (default: 'Ethical Framework & Principles')",
-  "otherFaith": true only when the question asks about another faith tradition or compares Islam with one or with secular philosophy (then the other fields may be minimal), otherwise false,
-  "requiresScholarReferral": true or false (true when the matter needs a certified scholar or mufti, e.g. divorce, inheritance division, complex financial rulings),
-  "clarifyingQuestion": "exactly one targeted question, in the user's language" or null,
-  "confidence": "high" | "medium" | "low",
-  "language": "the user question's language as an English name, e.g. 'English', 'Arabic', 'Bengali', 'Urdu', 'French', 'Indonesian'",
-  "scriptureHeading": "" if the language is English (the app fills in English labels), otherwise "heading for the scripture references, in the user's language (English: 'Reference')",
-  "clarifyingLabel": "" if English, otherwise "short bold lead-in for the clarifying question ending with a colon, in the user's language (English: 'To sharpen this guidance:')",
-  "referencesHeading": "" if English, otherwise "heading for the list of library references, in the user's language (English: 'References from the IQRA library')",
-  "hadithIntro": "" if English, otherwise "the words 'reported that the Prophet (ﷺ) said' in the user's language, placed after a narrator's name",
-  "scholarReferralNote": "" if English, otherwise "one sentence telling the user to consult a certified scholar for a formal ruling, in the user's language (English: 'This matter warrants a certified scholar's review for a formal ruling. IQRA.LIVE provides principles, not Fatwas.')"
-}`;
+Reply with ONLY this JSON object, no fences or commentary:
+{"answer": "bold first sentence, then citations",
+"scripture": [{"kind": "quran", "surah": 2, "ayahFrom": 187, "ayahTo": 187, "arabic": "", "translation": "", "explanation": ""}, {"kind": "hadith", "narrator": "", "collection": "", "number": "", "arabic": "", "translation": ""}],
+"framework": ["Bold Term: explanation with citations [2]"],
+"frameworkHeading": "heading for the bullets in the user's language, may name the topic (default 'Ethical Framework & Principles')",
+"otherFaith": false, "requiresScholarReferral": false (true when a mufti or certified scholar is needed, e.g. divorce, inheritance division, complex finance), "clarifyingQuestion": null, "confidence": "high|medium|low", "language": "English",
+"scriptureHeading": "", "clarifyingLabel": "", "referencesHeading": "", "hadithIntro": "", "scholarReferralNote": ""}
+The last five are "" for English. Otherwise, in the user's language: scriptureHeading 'Reference'; clarifyingLabel 'To sharpen this guidance:'; referencesHeading 'References from the IQRA library'; hadithIntro 'reported that the Prophet (ﷺ) said'; scholarReferralNote 'This matter warrants a certified scholar's review for a formal ruling. IQRA.LIVE provides principles, not Fatwas.'`;
 
 function formatExcerpts(chunks: RetrievedChunk[], firstNumber = 1): string {
   return chunks
@@ -180,6 +135,27 @@ const NO_THINKING: Record<string, { type: string }> = {
   "claude-sonnet-5": { type: "disabled" },
 };
 const thinkingRejected = new Set<string>();
+
+// List prices in US$ per million tokens (input, output), for the cost in the
+// "Answered with" log line. A cache write costs 1.25x input, a cache read 0.1x.
+const PRICES: Array<[prefix: string, input: number, output: number]> = [
+  ["claude-sonnet", 2, 10],
+  ["claude-haiku-5", 0.1, 0.5],
+  ["claude-haiku-4", 1, 5],
+];
+
+/** What one call cost, from its usage; null for a model without a known price. */
+export function costUsd(model: string, usage: Partial<Anthropic.Usage> | undefined): number | null {
+  const price = PRICES.find(([prefix]) => model.startsWith(prefix));
+  if (!price || !usage) return null;
+  const [, input, output] = price;
+  const tokens =
+    (usage.input_tokens ?? 0) * input +
+    (usage.cache_creation_input_tokens ?? 0) * input * 1.25 +
+    (usage.cache_read_input_tokens ?? 0) * input * 0.1 +
+    (usage.output_tokens ?? 0) * output;
+  return Math.round(tokens / 100) / 10000; // to a hundredth of a cent
+}
 
 type CreateParams = Omit<Anthropic.MessageCreateParamsNonStreaming, "model" | "output_config" | "thinking">;
 
@@ -270,6 +246,7 @@ export async function createChatMessage<T = Anthropic.Message>(
         seconds: (Date.now() - startedAt) / 1000,
         thought: message.content.some((block) => block.type === "thinking"),
         stop_reason: message.stop_reason,
+        usd: costUsd(message.model, message.usage),
       },
       `Answered with ${message.model}`,
     );
@@ -285,18 +262,13 @@ export async function createChatMessage<T = Anthropic.Message>(
   throw lastError ?? new Error("No Claude model is available.");
 }
 
-// The knowledge base and training Q&As are in English, so a Bengali or Arabic
-// question can't match them word for word. For questions written in a
-// non-Latin script, a quick call to the smallest model turns the question into
-// English search keywords (~$0.0005 per question). Any failure or a slow reply
-// falls back to searching the original wording.
+// The library is searched by keyword. A quick call to a small model turns every
+// question, in any language, into English keywords with the usual transliterated
+// terms (~$0.0005 per question), so the one answer call gets the right excerpts
+// without searching again itself. Any failure or a slow reply falls back to
+// searching the original wording.
 export const SEARCH_TERMS_MODEL = "claude-haiku-4-5";
 const SEARCH_TERMS_TIMEOUT_MS = 8000;
-const NON_LATIN_LETTER = /(?=\p{L})\P{Script=Latin}/u;
-
-export function needsEnglishSearchTerms(text: string): boolean {
-  return NON_LATIN_LETTER.test(text);
-}
 
 export async function englishSearchTerms(prompt: string, signal?: AbortSignal): Promise<string | null> {
   const timeout = AbortSignal.timeout(SEARCH_TERMS_TIMEOUT_MS);
@@ -307,7 +279,7 @@ export async function englishSearchTerms(prompt: string, signal?: AbortSignal): 
         max_tokens: 150,
         system:
           "You turn a question about Islam into English search keywords for an English-language library of Islamic texts. " +
-          "Output 5 to 12 English keywords on one line, separated by spaces. Include the standard English words and the common " +
+          "Output 6 to 12 English keywords on one line, separated by spaces. Include the standard English words and the common " +
           "transliterated Islamic terms for the concepts asked about (for example: barzakh, qiyamah, resurrection, akhirah, soul, ruh). " +
           "Output only the keywords: no sentences, no punctuation, no explanation. Do not answer the question.",
         messages: [{ role: "user", content: prompt }],
@@ -322,7 +294,10 @@ export async function englishSearchTerms(prompt: string, signal?: AbortSignal): 
       .slice(0, 300);
     const { input_tokens, output_tokens } = message.usage ?? {};
     // Server log only; token counts for cost tracking, not the user's words.
-    logger.info({ model: message.model, input_tokens, output_tokens }, `English search terms with ${message.model}`);
+    logger.info(
+      { model: message.model, input_tokens, output_tokens, usd: costUsd(message.model, message.usage) },
+      `English search terms with ${message.model}`,
+    );
     return terms || null;
   } catch (error) {
     logger.warn({ err: (error as Error).message }, "English search terms failed; searching the original wording");
@@ -369,121 +344,34 @@ export async function localizeMessage(
 /** A file sent with the question, held in memory only (lib/attachments.ts). */
 export type ChatAttachment = { name: string; block: Anthropic.ContentBlockParam };
 
-/** Searches the library for more excerpts, leaving out those the model already has. */
-export type LibrarySearch = (queries: string[]) => Promise<RetrievedChunk[]>;
-
-const SEARCH_TOOL: Anthropic.Tool = {
-  name: "search_library",
-  description:
-    "Search the IQRA library once more for passages the excerpts don't cover. Give up to 3 short keyword queries " +
-    "(English keywords, transliterated terms, or the Arabic words of a verse or hadith). Call at most once.",
-  input_schema: {
-    type: "object",
-    properties: { queries: { type: "array", items: { type: "string" }, maxItems: 3 } },
-    required: ["queries"],
-  },
-};
-const MAX_SEARCH_QUERIES = 3;
-
-type FirstReply = { kind: "search"; message: Anthropic.Message } | { kind: "answer"; result: LlmChatResult };
+// A cap for runaway replies only: the prompt asks for about 450 words, and a
+// reply cut off at the cap is unusable, so it is retried on the fallback model.
+const MAX_ANSWER_TOKENS = 4096;
 
 /**
- * Answers from the excerpts given. When `search` is passed, the model may search
- * the library once more (one round, to keep answers quick) before answering;
- * the extra excerpts are numbered after the first ones and returned with them,
- * so citations of either can be resolved.
+ * Answers from the excerpts given, in one call: no tools and no cache writes,
+ * so an answer costs one uncached prompt of about 4k tokens and its reply.
  */
 export async function generateLlmChatResponse(
   prompt: string,
   chunks: RetrievedChunk[],
-  options: { search?: LibrarySearch; signal?: AbortSignal; tier?: ModelTier; attachment?: ChatAttachment; voice?: boolean } = {},
+  options: { signal?: AbortSignal; tier?: ModelTier; attachment?: ChatAttachment; voice?: boolean } = {},
 ): Promise<{ result: LlmChatResult; chunks: RetrievedChunk[] }> {
-  const { search, signal, tier = "sonnet", attachment, voice } = options;
-  // The system prompt is identical on every question, so it is cached: later
-  // questions read it at a tenth of the input price.
-  const base = {
-    max_tokens: 8192,
-    system: [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }],
-    ...(search ? { tools: [SEARCH_TOOL] } : {}),
-  };
-  // When the model may search again, the question and its excerpts are cached
-  // too: the second call re-sends them, and reads them at a tenth of the price.
+  const { signal, tier = "sonnet", attachment, voice } = options;
   const text = buildUserContent(prompt, chunks, attachment?.name, voice);
   // An attached file comes first and is cached, so a follow-up question about the
   // same file within 5 minutes reads it at a tenth of the price.
-  const fileBlocks: Anthropic.ContentBlockParam[] = attachment
-    ? [{ ...attachment.block, cache_control: { type: "ephemeral" } } as Anthropic.ContentBlockParam]
-    : [];
-  const question: Anthropic.MessageParam = {
-    role: "user",
-    content:
-      search || attachment
-        ? [...fileBlocks, { type: "text", text, ...(search ? { cache_control: { type: "ephemeral" as const } } : {}) }]
-        : text,
-  };
-
-  const first = await createChatMessage<FirstReply>(
-    { ...base, messages: [question] },
+  const content: Anthropic.MessageParam["content"] = attachment
+    ? [{ ...attachment.block, cache_control: { type: "ephemeral" } } as Anthropic.ContentBlockParam, { type: "text", text }]
+    : text;
+  const result = await createChatMessage(
+    { max_tokens: MAX_ANSWER_TOKENS, system: SYSTEM_PROMPT, messages: [{ role: "user", content }] },
     signal,
-    (message) =>
-      message.stop_reason === "tool_use" ? { kind: "search", message } : { kind: "answer", result: readChatResult(message) },
+    readChatResult,
     tier,
   );
-  if (first.kind === "answer") return { result: first.result, chunks };
-  if (!search) throw new Error("Claude asked to search, but searching isn't available.");
-
-  const calls = first.message.content.filter((block): block is Anthropic.ToolUseBlock => block.type === "tool_use");
-  const queries = calls
-    .flatMap((call) => {
-      const value = (call.input as { queries?: unknown } | null)?.queries;
-      return Array.isArray(value) ? value : [];
-    })
-    .filter((query): query is string => typeof query === "string" && query.trim().length > 0)
-    .slice(0, MAX_SEARCH_QUERIES);
-  const found = queries.length > 0 ? await search(queries) : [];
-  const allChunks = [...chunks, ...found];
-  logger.info({ queries: queries.length, excerpts: found.length }, "Searched the library again");
-
-  const results: Anthropic.ToolResultBlockParam[] = calls.map((call, i) => ({
-    type: "tool_result",
-    tool_use_id: call.id,
-    content:
-      i > 0
-        ? "See the first search result."
-        : found.length > 0
-          ? `KNOWLEDGE BASE EXCERPTS (more):\n${formatExcerpts(found, chunks.length + 1)}`
-          : "No further passages found. Answer from the excerpts you have.",
-  }));
-  try {
-    const result = await createChatMessage(
-      {
-        ...base,
-        tool_choice: { type: "none" },
-        messages: [
-          question,
-          { role: "assistant", content: first.message.content as Anthropic.ContentBlockParam[] },
-          // After a search, models sometimes answered in prose instead of the JSON,
-          // and the question failed. The reminder sits after the results.
-          { role: "user", content: [...results, { type: "text", text: FINAL_REPLY_REMINDER }] },
-        ],
-      },
-      signal,
-      readChatResult,
-      tier,
-    );
-    return { result, chunks: allChunks };
-  } catch (error) {
-    if (signal?.aborted || !(error instanceof UnusableReplyError)) throw error;
-    // Still no usable reply: answer once more in a single call, without the tool,
-    // from every excerpt found, rather than fail the question.
-    logger.warn({ err: error.message }, "No usable reply after searching; answering again without the tool");
-    const { search: _search, ...plain } = options;
-    return generateLlmChatResponse(prompt, allChunks, plain);
-  }
+  return { result, chunks };
 }
-
-const FINAL_REPLY_REMINDER =
-  "Now give your final reply: ONLY the JSON object described in the system prompt, with no text before or after it.";
 
 /** A reply that can't be read as an answer (no JSON, cut off): worth asking again. */
 export class UnusableReplyError extends Error {}

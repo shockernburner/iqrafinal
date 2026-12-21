@@ -153,118 +153,65 @@ describe("createChatMessage", () => {
     expect(create).toHaveBeenCalledTimes(2);
   });
 
-  it("sends the system prompt with a cache marker for the answer call", async () => {
-    create.mockResolvedValueOnce({
-      ...reply("claude-haiku-5-5"),
-      content: [{ type: "text", text: JSON.stringify({ answer: "ok", framework: [], sourceLinks: [], confidence: "high" }) }],
-    });
-    const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    await generateLlmChatResponse("What are the rights of neighbors?", []).catch(() => undefined);
-    const system = create.mock.calls[0]![0].system;
-    expect(Array.isArray(system)).toBe(true);
-    expect(system[0]).toMatchObject({ type: "text", cache_control: { type: "ephemeral" } });
-    expect(system[0].text.length).toBeGreaterThan(5000);
-  });
 });
 
-describe("answers with one optional library search", () => {
+describe("answers in one call", () => {
   const chunk = (documentTitle: string, text: string) => ({ documentTitle, sectionHeading: null, pageNumber: 1, text, rank: 1 });
-  const json = (body: Record<string, unknown>) => ({ ...reply("claude-haiku-5-5"), content: [{ type: "text", text: JSON.stringify(body) }] });
-  const toolCall = (queries: unknown) => ({
-    ...reply("claude-haiku-5-5", "tool_use"),
-    content: [
-      { type: "text", text: "Let me check the library." },
-      { type: "tool_use", id: "toolu_1", name: "search_library", input: { queries } },
-    ],
-  });
+  const json = (body: Record<string, unknown>) => ({ ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: JSON.stringify(body) }] });
 
-  it("answers in one call when the model doesn't search", async () => {
+  it("sends one request with no tools and nothing marked for caching", async () => {
     create.mockResolvedValueOnce(json({ answer: "Yes [1].", framework: ["Point [1]"] }));
-    const search = vi.fn();
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
     const given = [chunk("Book", "text")];
-    const { result, chunks } = await generateLlmChatResponse("q", given, { search });
+    const { result, chunks } = await generateLlmChatResponse("Is it Sunnah?", given);
     expect(result.answer).toBe("Yes [1].");
     expect(chunks).toEqual(given);
-    expect(search).not.toHaveBeenCalled();
     expect(create).toHaveBeenCalledTimes(1);
-    expect(create.mock.calls[0]![0].tools[0].name).toBe("search_library");
+    const params = create.mock.calls[0]![0];
+    expect(params.tools).toBeUndefined();
+    expect(typeof params.system).toBe("string");
+    expect(JSON.stringify(params)).not.toContain("cache_control");
+    expect(params.messages).toHaveLength(1);
+    expect(params.messages[0].content).toContain('[1] From "Book"');
+    expect(params.messages[0].content).toContain("USER QUESTION:\nIs it Sunnah?");
   });
 
-  it("runs the model's queries, numbers the new excerpts after the first ones, then must answer", async () => {
-    create
-      .mockResolvedValueOnce(toolCall(["iddah faskh", "conversion marriage", "zaynab abu al-as", "a fourth"]))
-      .mockResolvedValueOnce(json({ answer: "It depends [2].", framework: [] }));
-    const search = vi.fn().mockResolvedValue([chunk("Fiqh us-Sunnah", "found text")]);
-    const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    const { result, chunks } = await generateLlmChatResponse("q", [chunk("Book", "first")], { search });
-
-    expect(search).toHaveBeenCalledWith(["iddah faskh", "conversion marriage", "zaynab abu al-as"]);
-    expect(result.answer).toBe("It depends [2].");
-    expect(chunks.map((c) => c.documentTitle)).toEqual(["Book", "Fiqh us-Sunnah"]);
-    const second = create.mock.calls[1]![0];
-    expect(second.tool_choice).toEqual({ type: "none" });
-    expect(second.messages).toHaveLength(3);
-    const toolResult = second.messages[2].content[0];
-    expect(toolResult).toMatchObject({ type: "tool_result", tool_use_id: "toolu_1" });
-    expect(toolResult.content).toContain('[2] From "Fiqh us-Sunnah"');
-  });
-
-  it("caches the question and its excerpts when it may search, so the second call reads them from cache", async () => {
-    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
-    const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    await generateLlmChatResponse("q", [chunk("Book", "first")], { search: vi.fn().mockResolvedValue([]) });
-    const [first, second] = create.mock.calls.map((call) => call[0]);
-    expect(first.messages[0].content[0]).toMatchObject({ type: "text", cache_control: { type: "ephemeral" } });
-    expect(first.messages[0].content[0].text).toContain("USER QUESTION:\nq");
-    expect(second.messages[0]).toEqual(first.messages[0]);
-  });
-
-  it("sends a plain question when it can't search", async () => {
-    create.mockResolvedValueOnce(json({ answer: "Yes.", framework: [] }));
+  it("keeps the system prompt to about a thousand tokens", async () => {
+    create.mockResolvedValueOnce(json({ answer: "ok", framework: [] }));
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
     await generateLlmChatResponse("q", []);
-    expect(typeof create.mock.calls[0]![0].messages[0].content).toBe("string");
+    const system: string = create.mock.calls[0]![0].system;
+    expect(system.length).toBeLessThan(5000);
+    // The Board's structure and the verified-Arabic rule are still asked for.
+    expect(system).toContain("**bold**");
+    expect(system).toContain("the app adds the verified Arabic");
+    expect(system).toContain("Never write Hadith Arabic from memory");
+    expect(system).toContain('"otherFaith"');
   });
 
-  it("uses the tier's models for both calls", async () => {
-    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
+  it("caps the reply length only as a safety net", async () => {
+    create.mockResolvedValueOnce(json({ answer: "ok", framework: [] }));
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    await generateLlmChatResponse("q", [], { search: vi.fn().mockResolvedValue([]), tier: "haiku" });
-    expect(create.mock.calls.map((call) => call[0].model)).toEqual(["claude-haiku-5-5", "claude-haiku-5-5"]);
+    await generateLlmChatResponse("q", []);
+    expect(create.mock.calls[0]![0].max_tokens).toBe(4096);
   });
 
-  it("reminds the model, after the search results, to reply with only the JSON", async () => {
-    create.mockResolvedValueOnce(toolCall(["more"])).mockResolvedValueOnce(json({ answer: "Done.", framework: [] }));
+  it("caches an attached file only, before the question", async () => {
+    create.mockResolvedValueOnce(json({ answer: "ok", framework: [] }));
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    await generateLlmChatResponse("q", [], { search: vi.fn().mockResolvedValue([]) });
-    const content = create.mock.calls[1]![0].messages[2].content;
-    expect(content.at(-1)).toMatchObject({ type: "text" });
-    expect(content.at(-1).text).toContain("ONLY the JSON object");
+    const block = { type: "image", source: { type: "base64", media_type: "image/png", data: "AA==" } } as const;
+    await generateLlmChatResponse("What is this?", [], { attachment: { name: "a.png", block } });
+    const content = create.mock.calls[0]![0].messages[0].content;
+    expect(content[0]).toMatchObject({ type: "image", cache_control: { type: "ephemeral" } });
+    expect(content[1]).toMatchObject({ type: "text" });
+    expect(content[1].cache_control).toBeUndefined();
   });
 
-  it("answers again without the tool when both models reply in prose after searching", async () => {
-    const prose = { ...reply("claude-sonnet-5-5"), content: [{ type: "text", text: "Staking is permissible when..." }] };
-    create
-      .mockResolvedValueOnce(toolCall(["staking"]))
-      .mockResolvedValueOnce(prose)
-      .mockResolvedValueOnce({ ...prose, model: "claude-sonnet-5" })
-      .mockResolvedValueOnce(json({ answer: "It depends [2].", framework: [] }));
-    const search = vi.fn().mockResolvedValue([chunk("Fiqh us-Sunnah", "found text")]);
+  it("uses the tier's models", async () => {
+    create.mockResolvedValueOnce({ ...json({ answer: "ok", framework: [] }), model: "claude-haiku-5-5" });
     const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    const { result, chunks } = await generateLlmChatResponse("q", [chunk("Book", "first")], { search });
-    expect(result.answer).toBe("It depends [2].");
-    expect(chunks.map((c) => c.documentTitle)).toEqual(["Book", "Fiqh us-Sunnah"]);
-    const last = create.mock.calls[3]![0];
-    expect(last.tools).toBeUndefined();
-    expect(last.messages[0].content).toContain('[2] From "Fiqh us-Sunnah"'); // every excerpt found
-  });
-
-  it("tells the model when the search found nothing new", async () => {
-    create.mockResolvedValueOnce(toolCall(["nothing"])).mockResolvedValueOnce(json({ answer: "From what I have.", framework: [] }));
-    const { generateLlmChatResponse } = await import("../iqra-llm.js");
-    await generateLlmChatResponse("q", [], { search: vi.fn().mockResolvedValue([]) });
-    expect(create.mock.calls[1]![0].messages[2].content[0].content).toContain("No further passages found");
+    await generateLlmChatResponse("q", [], { tier: "haiku" });
+    expect(create.mock.calls[0]![0].model).toBe("claude-haiku-5-5");
   });
 
   it("reads the scripture references and localized headings", async () => {
@@ -289,15 +236,7 @@ describe("answers with one optional library search", () => {
   });
 });
 
-describe("English search terms for non-English questions", () => {
-  it("detects questions written in a non-Latin script", async () => {
-    const { needsEnglishSearchTerms } = await import("../iqra-llm.js");
-    expect(needsEnglishSearchTerms("বারযাখে মানুষ কীভাবে থাকে?")).toBe(true);
-    expect(needsEnglishSearchTerms("ما هو البرزخ؟")).toBe(true);
-    expect(needsEnglishSearchTerms("What is barzakh?")).toBe(false);
-    expect(needsEnglishSearchTerms("Qu'est-ce que la prière à la mosquée ?")).toBe(false);
-  });
-
+describe("English search terms", () => {
   it("asks the smallest model, without effort settings, and returns one line of terms", async () => {
     create.mockResolvedValueOnce({
       model: "claude-haiku-4-5",
@@ -317,5 +256,23 @@ describe("English search terms for non-English questions", () => {
     create.mockRejectedValueOnce(apiError(529, "Overloaded"));
     const { englishSearchTerms } = await import("../iqra-llm.js");
     expect(await englishSearchTerms("বারযাখ কী?")).toBeNull();
+  });
+});
+
+describe("costUsd", () => {
+  it("prices a call at list prices, cache writes at 1.25x and reads at 0.1x input", async () => {
+    const { costUsd } = await import("../iqra-llm.js");
+    // 4k input and 1.2k output on Sonnet 5.5: $0.008 + $0.012.
+    expect(costUsd("claude-sonnet-5-5", { input_tokens: 4000, output_tokens: 1200 })).toBe(0.02);
+    expect(costUsd("claude-sonnet-5", { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 16000, cache_read_input_tokens: 10000 })).toBe(0.042);
+    expect(costUsd("claude-haiku-4-5", { input_tokens: 300, output_tokens: 40 })).toBe(0.0005);
+    expect(costUsd("some-other-model", { input_tokens: 1, output_tokens: 1 })).toBeNull();
+  });
+
+  it("is in the \"Answered with\" log line", async () => {
+    create.mockResolvedValueOnce(reply("claude-sonnet-5-5"));
+    await createChatMessage(params);
+    // 7600 input, 2000 cache read, 1100 output: $0.0152 + $0.0004 + $0.011.
+    expect(logger.info).toHaveBeenCalledWith(expect.objectContaining({ usd: 0.0266 }), "Answered with claude-sonnet-5-5");
   });
 });
