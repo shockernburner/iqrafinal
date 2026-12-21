@@ -99,3 +99,81 @@ export function resolveCitations(texts: string[], chunks: RetrievedChunk[]): { t
 export function formatReference({ title, pages }: Reference): string {
   return pages.length > 0 ? `${title}, ${pages.join("; ")}` : title;
 }
+
+/**
+ * Rough token count, for keeping the prompt small: about 4 characters a token
+ * for English, and about 2 for Arabic, Bengali and other scripts, which split
+ * into more tokens.
+ */
+export function estimateTokens(text: string): number {
+  let ascii = 0;
+  for (let i = 0; i < text.length; i++) if (text.charCodeAt(i) < 128) ascii++;
+  return Math.ceil(ascii / 4 + (text.length - ascii) / 2);
+}
+
+/**
+ * The part of a chunk, at most `maxChars` long, that holds the most search
+ * keywords. The page markers just before and after it are kept, so readExcerpt
+ * and partPages still find the pages of the part that was kept.
+ */
+export function trimExcerpt(chunk: RetrievedChunk, keywords: string[], maxChars: number): RetrievedChunk {
+  const text = chunk.text;
+  if (text.length <= maxChars) return chunk;
+  const lower = text.normalize("NFC").toLowerCase();
+  const hits: number[] = [];
+  for (const keyword of keywords) {
+    for (let at = lower.indexOf(keyword); at !== -1; at = lower.indexOf(keyword, at + keyword.length)) hits.push(at);
+  }
+  hits.sort((a, b) => a - b);
+  // The window start with the most keyword hits in [start, start + maxChars).
+  let start = 0;
+  let best = -1;
+  for (let i = 0, j = 0; i < hits.length; i++) {
+    while (j < hits.length && hits[j]! < hits[i]! + maxChars) j++;
+    if (j - i > best) {
+      best = j - i;
+      start = hits[i]!;
+    }
+  }
+  // Begin a little before the first hit, at a word boundary, and stay inside the text.
+  start = Math.max(0, Math.min(start - Math.floor(maxChars / 8), text.length - maxChars));
+  if (start > 0) {
+    const space = text.indexOf(" ", start);
+    if (space !== -1 && space - start < 40) start = space + 1;
+  }
+  const end = Math.min(text.length, start + maxChars);
+  const markers = [...text.matchAll(PAGE_MARKER)];
+  const before = markers.filter((m) => m.index + m[0].length <= start).at(-1);
+  const after = markers.find((m) => m.index >= end);
+  const window = text.slice(start, end).trim();
+  const trimmed = `${before ? before[0] : ""}${start > 0 ? "… " : ""}${window}${end < text.length ? " …" : ""}${after ? after[0] : ""}`;
+  return { ...chunk, text: trimmed };
+}
+
+/**
+ * Trims the excerpts, best first, to fit `budgetTokens` in all. Every excerpt
+ * kept is cut to the part that matches the search, so more sources fit.
+ */
+export function fitExcerpts(
+  chunks: RetrievedChunk[],
+  keywords: string[],
+  options: { budgetTokens: number; maxChars: number; minTokens?: number },
+): RetrievedChunk[] {
+  const { budgetTokens, maxChars, minTokens = 120 } = options;
+  const kept: RetrievedChunk[] = [];
+  let used = 0;
+  for (const chunk of chunks) {
+    const left = budgetTokens - used;
+    if (left < minTokens) break;
+    let trimmed = trimExcerpt(chunk, keywords, maxChars);
+    let tokens = estimateTokens(trimmed.text);
+    if (tokens > left) {
+      trimmed = trimExcerpt(chunk, keywords, Math.floor((maxChars * left) / tokens));
+      tokens = estimateTokens(trimmed.text);
+      if (tokens > left) continue;
+    }
+    kept.push(trimmed);
+    used += tokens;
+  }
+  return kept;
+}

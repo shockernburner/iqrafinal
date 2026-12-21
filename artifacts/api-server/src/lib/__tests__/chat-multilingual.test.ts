@@ -13,15 +13,11 @@ vi.mock("../retrieval.js", async (importOriginal) => ({
 }));
 vi.mock("@workspace/db", () => ({ pool: { query: vi.fn() } }));
 vi.mock("../logger.js", () => ({ logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
-vi.mock("../iqra-llm.js", async () => {
-  const NON_LATIN = /(?=\p{L})\P{Script=Latin}/u;
-  return {
-    generateLlmChatResponse: mocks.generateLlmChatResponse,
-    englishSearchTerms: mocks.englishSearchTerms,
-    needsEnglishSearchTerms: (text: string) => NON_LATIN.test(text),
-    localizeMessage: mocks.localizeMessage,
-  };
-});
+vi.mock("../iqra-llm.js", async () => ({
+  generateLlmChatResponse: mocks.generateLlmChatResponse,
+  englishSearchTerms: mocks.englishSearchTerms,
+  localizeMessage: mocks.localizeMessage,
+}));
 
 const { generateIqraChatResponse, boldFirstSentence } = await import("../chat.js");
 const { quranArabic } = await import("../scripture.js");
@@ -41,20 +37,43 @@ describe("generateIqraChatResponse search language", () => {
     const q = "বারযাখে মানুষ কীভাবে অস্তিত্ব বজায় রাখে?";
     await generateIqraChatResponse(q).catch(() => undefined);
     expect(mocks.englishSearchTerms).toHaveBeenCalledWith(q, undefined);
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(["barzakh soul resurrection", q], 14);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(["barzakh soul resurrection", q], 10);
   });
 
   it("falls back to the original wording when English terms aren't available", async () => {
     mocks.englishSearchTerms.mockResolvedValueOnce(null);
     const q = "বারযাখ কী?";
     await generateIqraChatResponse(q).catch(() => undefined);
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(q, 14);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(q, 10);
   });
 
-  it("does not make the extra call for English questions", async () => {
-    await generateIqraChatResponse("What are the rights of neighbors?").catch(() => undefined);
-    expect(mocks.englishSearchTerms).not.toHaveBeenCalled();
-    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith("What are the rights of neighbors?", 14);
+  it("searches English questions with the small model's keywords too", async () => {
+    mocks.englishSearchTerms.mockResolvedValueOnce("neighbour rights jar huquq");
+    const q = "What are the rights of neighbors?";
+    await generateIqraChatResponse(q).catch(() => undefined);
+    expect(mocks.englishSearchTerms).toHaveBeenCalledWith(q, undefined);
+    expect(mocks.searchKnowledgeChunks).toHaveBeenCalledWith(["neighbour rights jar huquq", q], 10);
+  });
+});
+
+describe("excerpts sent to the model", () => {
+  const chunk = (documentTitle: string, text: string) => ({ documentTitle, sectionHeading: null, pageNumber: 1, text, rank: 1 });
+
+  it("cuts each excerpt to the part about the question and keeps them within the token budget", async () => {
+    const filler = "Unrelated discussion of other chapters. ".repeat(60);
+    const long = (title: string) => chunk(title, `${filler}The neighbour has rights over you. ${filler}`);
+    mocks.searchKnowledgeChunks.mockResolvedValue(Array.from({ length: 10 }, (_, i) => long(`Book ${i}`)));
+    mocks.englishSearchTerms.mockResolvedValueOnce("neighbour rights");
+    await generateIqraChatResponse("What are the rights of a neighbour?");
+    const sent: Array<{ text: string }> = mocks.generateLlmChatResponse.mock.calls[0]![1];
+    expect(sent.length).toBeGreaterThanOrEqual(6);
+    expect(sent.length).toBeLessThan(10);
+    for (const excerpt of sent) {
+      expect(excerpt.text.length).toBeLessThanOrEqual(1210);
+      expect(excerpt.text).toContain("The neighbour has rights over you.");
+    }
+    const tokens = sent.reduce((sum, excerpt) => sum + Math.ceil(excerpt.text.length / 4), 0);
+    expect(tokens).toBeLessThanOrEqual(2500);
   });
 });
 
@@ -89,14 +108,11 @@ describe("answer layout", () => {
   const ARABIC = "لا يزال الناس بخير ما عجلوا الفطر";
 
   it("shows the answer, then Qur'an and Hadith, then the framework, then library references", async () => {
-    const first = [chunk("Riyad as-Salihin", `Sahl reported: ${ARABIC}.\n-- 40 of 300 --\nmore`)];
-    const more = chunk("Fiqh us-Sunnah", "Iftar at sunset");
+    const first = [chunk("Riyad as-Salihin", `Sahl reported: ${ARABIC}.\n-- 40 of 300 --\nmore`), chunk("Fiqh us-Sunnah", "Iftar at sunset")];
     mocks.searchKnowledgeChunks.mockResolvedValue(first);
-    mocks.generateLlmChatResponse.mockImplementation(async (_prompt: string, chunks: unknown[], options: { search: (q: string[]) => Promise<unknown[]> }) => {
-      mocks.searchKnowledgeChunks.mockResolvedValueOnce([first[0], more]);
-      const found = await options.search(["iftar sunset"]);
+    mocks.generateLlmChatResponse.mockImplementation(async (_prompt: string, chunks: unknown[]) => {
       return {
-        chunks: [...chunks, ...found],
+        chunks,
         result: {
           answer: "Break the fast at sunset [1].",
           framework: ["Hastening Iftar: the Sunnah is to break promptly [2]."],
@@ -117,9 +133,6 @@ describe("answer layout", () => {
 
     const result = await generateIqraChatResponse("Break the fast at the adhan or sunset?");
     const text = result.directAnswer;
-    // The model's extra search left out the excerpt it already had.
-    expect(mocks.searchKnowledgeChunks).toHaveBeenLastCalledWith("iftar sunset", 6);
-
     const order = [
       "In the name of Allah, the Most Gracious, the Most Merciful",
       "**Break the fast at sunset [1].**",
@@ -140,7 +153,6 @@ describe("answer layout", () => {
     expect(text).toContain(`> ${ARABIC}`);
     expect(text).toContain(`> "Then complete the fast until the night." (**Qur'an 2:187**)`);
     expect(text).not.toContain("No narrator.");
-    // A citation of an excerpt from the extra search links to its book.
     expect(text).toContain("1. Riyad as-Salihin, pp. 40–41\n2. Fiqh us-Sunnah");
   });
 });

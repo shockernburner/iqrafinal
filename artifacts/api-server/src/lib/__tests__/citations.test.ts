@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bookTitle, formatReference, readExcerpt, resolveCitations } from "../citations.js";
+import { bookTitle, estimateTokens, fitExcerpts, formatReference, readExcerpt, resolveCitations, trimExcerpt } from "../citations.js";
 
 const chunk = (documentTitle: string, text: string, pageNumber = 1) => ({ documentTitle, sectionHeading: null, pageNumber, text, rank: 1 });
 
@@ -76,5 +76,48 @@ describe("references to split books", () => {
     const chunks = [chunk("Fiqh us-Sunnah", "a\n-- 4 of 90 --\nb"), chunk("Fiqh us-Sunnah", "c\n-- 9 of 90 --\nd")];
     const result = resolveCitations(["[1] [2] [1]"], chunks);
     expect(result.references.map(formatReference)).toEqual(["Fiqh us-Sunnah, pp. 4–5; pp. 9–10"]);
+  });
+});
+
+describe("trimExcerpt", () => {
+  const pad = (word: string) => `${word} `.repeat(100); // 500+ characters
+
+  it("keeps the part with the most search keywords", () => {
+    const text = `${pad("intro")}riba is forbidden; riba must be avoided. ${pad("outro")}`;
+    const trimmed = trimExcerpt(chunk("B", text), ["riba"], 200).text;
+    expect(trimmed).toContain("riba is forbidden; riba must be avoided.");
+    expect(trimmed.length).toBeLessThan(220);
+  });
+
+  it("leaves a short excerpt alone", () => {
+    const short = chunk("B", "riba is forbidden");
+    expect(trimExcerpt(short, ["riba"], 200)).toBe(short);
+  });
+
+  it("still gives the pages of the part kept", () => {
+    const text = `${pad("one")}\n-- 4 of 9 --\n${pad("two")}riba ${pad("two")}\n-- 5 of 9 --\n${pad("three")}`;
+    // The kept part is all on page 5, between the two markers.
+    expect(readExcerpt(trimExcerpt(chunk("B", text), ["riba"], 300)).pages).toBe("p. 5");
+    // At the end of the text, after the last marker: page 6.
+    const end = `${pad("one")}\n-- 5 of 9 --\n${pad("two")}riba`;
+    expect(readExcerpt(trimExcerpt(chunk("B", end), ["riba"], 300)).pages).toBe("p. 6");
+    // At the start, before the first marker: page 4.
+    const start = `riba ${pad("one")}\n-- 4 of 9 --\n${pad("two")}`;
+    expect(readExcerpt(trimExcerpt(chunk("B", start), ["riba"], 300)).pages).toBe("p. 4");
+  });
+});
+
+describe("fitExcerpts", () => {
+  it("keeps excerpts, best first, until the token budget is spent", () => {
+    const chunks = Array.from({ length: 10 }, (_, i) => chunk(`B${i}`, "zakat ".repeat(400)));
+    const kept = fitExcerpts(chunks, ["zakat"], { budgetTokens: 1000, maxChars: 1000 });
+    expect(kept.map((c) => c.documentTitle).slice(0, 3)).toEqual(["B0", "B1", "B2"]);
+    expect(kept.reduce((sum, c) => sum + estimateTokens(c.text), 0)).toBeLessThanOrEqual(1000);
+    expect(kept.length).toBeGreaterThanOrEqual(3);
+  });
+
+  it("counts Arabic and Bengali as more tokens a character than English", () => {
+    expect(estimateTokens("a".repeat(400))).toBe(100);
+    expect(estimateTokens("ب".repeat(400))).toBe(200);
   });
 });
