@@ -15,7 +15,7 @@ export default function CorporateSponsors() {
   useSeo({
     title: "Our Corporate Sponsors — IQRA",
     description:
-      "The organisations whose sponsorship helps keep IQRA free for every seeker of Islamic guidance.",
+      "The organisations whose sponsorship pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/corporate-sponsors",
   });
@@ -47,7 +47,8 @@ export default function CorporateSponsors() {
             Our Corporate Sponsors
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Organisations that stand behind free, source-grounded Islamic guidance. Listed in the order
+            Organisations that pay for IQRA's free questions, as we work towards making source-grounded
+            Islamic guidance free for everyone. A sponsor never influences an answer. Listed in the order
             they joined us — thank you for your trust and support.
           </p>
         </section>

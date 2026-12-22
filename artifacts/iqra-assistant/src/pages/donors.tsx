@@ -12,7 +12,7 @@ export default function Donors() {
   useSeo({
     title: "Our Donors — IQRA",
     description:
-      "The generous donors whose support keeps IQRA free and growing for every seeker of Islamic guidance.",
+      "The generous donors whose support pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/donors",
   });

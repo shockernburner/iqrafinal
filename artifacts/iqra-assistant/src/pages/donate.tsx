@@ -64,7 +64,7 @@ export default function Donate() {
             </div>
             <h1 className="text-4xl font-serif font-bold text-foreground mb-4">Support IQRA</h1>
             <p className="text-lg text-muted-foreground max-w-md mx-auto">
-              Your contribution helps maintain the servers and continue expanding the knowledge base of traditional Islamic wisdom.
+              Everyone can ask IQRA some questions free. Each answer costs us money, so question packs cover the rest for now. Your donation helps pay for the free questions. With enough donors and sponsors, we hope to make IQRA free for everyone.
             </p>
           </div>
 

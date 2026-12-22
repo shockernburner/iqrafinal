@@ -110,7 +110,7 @@ function CorporateSponsorsSection() {
           Our Corporate Sponsors
         </h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Organisations helping us keep authentic, source-grounded guidance free for everyone.
+          Organisations paying for free questions, as we work towards free, source-grounded guidance for everyone. A sponsor never influences an answer.
         </p>
       </div>
       {sponsors.length > 0 ? <CorporateSponsorsMarquee sponsors={sponsors} /> : <CorporateSponsorsEmpty />}
@@ -147,7 +147,7 @@ function DonorsPreview() {
         </div>
         <h2 id="donors-heading" className="font-serif text-3xl font-bold text-foreground">Our Donors</h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Generous supporters whose sadaqah jāriyah keeps IQRA free for every seeker.
+          Generous supporters whose sadaqah jāriyah pays for free questions, as we work towards making IQRA free for every seeker.
         </p>
       </div>
       <DonorList donors={donors.slice(0, DONOR_PREVIEW_COUNT)} testId="list-donors-preview" />
@@ -341,7 +341,7 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/register">
                 <Button size="lg" className="font-semibold" data-testid="link-hero-register">
-                  Start reflecting — it's free
+                  Start with free questions
                 </Button>
               </Link>
               <Link href="/login">
