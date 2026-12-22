@@ -22,8 +22,8 @@ const loginSchema = z.object({
 
 export default function Login() {
   useSeo({
-    title: "Sign In — IQRA Assistant",
-    description: "Sign in to your IQRA Assistant account to continue your conversations on Islamic ethics and leadership.",
+    title: "Sign In — IQRA",
+    description: "Sign in to your IQRA account to continue your conversations on Islamic ethics and leadership.",
     robots: "noindex, follow",
     canonicalPath: "/login",
   });
@@ -64,8 +64,8 @@ export default function Login() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <img src={logoPng} alt="IQRA Assistant" className="w-16 h-16 rounded-md mb-4 shadow-md" />
-          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA Assistant</h1>
+          <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
           <p className="text-muted-foreground mt-2 text-center">Wisdom and guidance rooted in tradition</p>
         </div>
 

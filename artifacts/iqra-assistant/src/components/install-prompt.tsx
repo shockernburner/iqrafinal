@@ -97,7 +97,7 @@ export default function InstallPrompt() {
         <div className="flex items-center gap-3 p-3">
           <img src={logoPng} alt="" className="h-10 w-10 shrink-0 rounded-md" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-foreground">Install IQRA Assistant</p>
+            <p className="text-sm font-medium text-foreground">Install IQRA</p>
             <p className="text-xs text-muted-foreground">
               Add it to your home screen for quick, app-like access.
             </p>

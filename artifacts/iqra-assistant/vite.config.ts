@@ -38,7 +38,7 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["favicon.png", "apple-touch-icon.png", "opengraph.jpg", "robots.txt"],
       manifest: {
-        name: "IQRA Assistant",
+        name: "IQRA",
         short_name: "IQRA",
         description:
           "Islamic ethics and leadership guidance rooted in traditional texts.",

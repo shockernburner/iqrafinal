@@ -11,12 +11,12 @@ const ORG_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
 
 const ORG_DESCRIPTION =
-  "IQRA Assistant is an Islamic ethics and leadership chat assistant that provides guidance rooted in traditional texts. It is not a general-purpose chatbot and does not issue religious rulings (fatawa).";
+  "IQRA is an Islamic ethics and leadership chat assistant that provides guidance rooted in traditional texts. It is not a general-purpose chatbot and does not issue religious rulings (fatawa).";
 
 const organizationNode = {
   "@type": "Organization",
   "@id": ORG_ID,
-  name: "IQRA Assistant",
+  name: "IQRA",
   url: `${SITE_ORIGIN}/`,
   logo: `${SITE_ORIGIN}/apple-touch-icon.png`,
   image: `${SITE_ORIGIN}/opengraph.jpg`,
@@ -28,7 +28,7 @@ const websiteNode = {
   "@type": "WebSite",
   "@id": WEBSITE_ID,
   url: `${SITE_ORIGIN}/`,
-  name: "IQRA Assistant",
+  name: "IQRA",
   description:
     "Wisdom and guidance rooted in tradition — an Islamic ethics and leadership companion for reflection, grounded in classical texts.",
   publisher: { "@id": ORG_ID },

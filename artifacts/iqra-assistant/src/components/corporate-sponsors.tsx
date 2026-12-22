@@ -3,7 +3,7 @@ import { useGetCorporateSponsors, type CorporateSponsor } from "@workspace/api-c
 import { Building2 } from "lucide-react";
 
 export const CORPORATE_SPONSORSHIP_MAILTO =
-  "mailto:donation@iqra.live?subject=" + encodeURIComponent("Corporate Sponsorship — IQRA Assistant");
+  "mailto:donation@iqra.live?subject=" + encodeURIComponent("Corporate Sponsorship — IQRA");
 
 // Marquee speed in pixels per second, so long and short rows move at the same pace.
 const MARQUEE_SPEED_PX_PER_S = 40;

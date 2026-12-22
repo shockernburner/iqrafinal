@@ -13,9 +13,9 @@ import { PublicFooter } from "@/components/public-footer";
 
 export default function CorporateSponsors() {
   useSeo({
-    title: "Our Corporate Sponsors — IQRA Assistant",
+    title: "Our Corporate Sponsors — IQRA",
     description:
-      "The organisations whose sponsorship helps keep IQRA Assistant free for every seeker of Islamic guidance.",
+      "The organisations whose sponsorship helps keep IQRA free for every seeker of Islamic guidance.",
     robots: "index, follow",
     canonicalPath: "/corporate-sponsors",
   });
@@ -26,8 +26,8 @@ export default function CorporateSponsors() {
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between max-w-5xl mx-auto px-6 py-6">
         <Link href="/" className="flex items-center gap-3">
-          <img src={logoPng} alt="IQRA Assistant" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-bold text-foreground">IQRA Assistant</span>
+          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
+          <span className="font-serif text-xl font-bold text-foreground">IQRA</span>
         </Link>
         <nav className="flex items-center gap-3">
           <a href={CORPORATE_SPONSORSHIP_MAILTO}>

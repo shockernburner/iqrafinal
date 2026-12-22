@@ -284,9 +284,9 @@ export default function Landing() {
   const { hero, pillars } = useSiteContent();
 
   useSeo({
-    title: "IQRA Assistant — Islamic Ethics & Leadership Guidance",
+    title: "IQRA — Islamic Ethics & Leadership Guidance",
     description:
-      "IQRA Assistant offers wisdom and guidance rooted in traditional Islamic texts on ethics and leadership. Sign in or create a free account to start reflecting.",
+      "IQRA offers wisdom and guidance rooted in traditional Islamic texts on ethics and leadership. Sign in or create a free account to start reflecting.",
     robots: "index, follow",
     canonicalPath: "/",
   });
@@ -296,7 +296,7 @@ export default function Landing() {
       <HomeStructuredData />
       <header className="flex flex-wrap items-center justify-between gap-3 max-w-6xl mx-auto px-6 py-6">
         <div className="flex items-center gap-3">
-          <img src={logoPng} alt="IQRA Assistant" className="w-9 h-9 rounded-md shadow-sm" />
+          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
           <span className="font-serif text-xl font-semibold text-foreground">
             IQRA<span className="text-primary">.</span>
           </span>

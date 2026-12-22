@@ -1,4 +1,4 @@
-# IQRA Assistant
+# IQRA
 
 > IQRA is an Islamic ethics and leadership chat assistant. It provides guidance rooted in traditional Islamic texts, grounded by retrieval from a curated knowledge base, for questions on ethics, character, and leadership from an Islamic perspective.
 

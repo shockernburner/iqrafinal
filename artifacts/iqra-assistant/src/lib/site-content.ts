@@ -7,7 +7,7 @@ import { useGetSiteContent } from "@workspace/api-client-react";
 export const DEFAULT_HERO: SiteHero = {
   title: "Wisdom and guidance rooted in tradition",
   subtitle:
-    "IQRA Assistant is an Islamic ethics and leadership companion for reflection. Ask questions about character, conduct, and decision-making, and receive answers grounded in traditional texts — not generic chatbot advice.",
+    "IQRA is an Islamic ethics and leadership companion for reflection. Ask questions about character, conduct, and decision-making, and receive answers grounded in traditional texts — not generic chatbot advice.",
 };
 
 export const DEFAULT_PILLARS: SitePillar[] = [

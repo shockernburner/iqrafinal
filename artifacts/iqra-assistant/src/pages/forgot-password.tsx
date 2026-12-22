@@ -18,8 +18,8 @@ const forgotSchema = z.object({
 
 export default function ForgotPassword() {
   useSeo({
-    title: "Reset Password — IQRA Assistant",
-    description: "Request a password reset link for your IQRA Assistant account.",
+    title: "Reset Password — IQRA",
+    description: "Request a password reset link for your IQRA account.",
     robots: "noindex, follow",
     canonicalPath: "/forgot-password",
   });
@@ -45,8 +45,8 @@ export default function ForgotPassword() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <img src={logoPng} alt="IQRA Assistant" className="w-16 h-16 rounded-md mb-4 shadow-md" />
-          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA Assistant</h1>
+          <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
           <p className="text-muted-foreground mt-2 text-center">Wisdom and guidance rooted in tradition</p>
         </div>
 
