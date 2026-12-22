@@ -2,6 +2,8 @@ import { Router, type IRouter, type Request } from "express";
 import {
   ClaimGiftBody,
   ClaimGiftResponse,
+  ConfirmPlayPurchaseBody,
+  ConfirmPlayPurchaseResponse,
   CreateBillingCheckoutBody,
   CreateBillingCheckoutResponse,
   GetBillingStatusResponse,
@@ -12,6 +14,7 @@ import { claimGift, normalizeEmail } from "../lib/gifts";
 import { questionStatus } from "../lib/entitlements";
 import { getStripe } from "../lib/stripe-client";
 import { speechConfigured } from "../lib/google-speech";
+import { confirmPlayPurchase, playBillingConfigured } from "../lib/google-play";
 
 const router: IRouter = Router();
 
@@ -20,7 +23,7 @@ function originOf(req: Request) {
 }
 
 router.get("/billing/status", attachUser, requireUser, async (req, res) => {
-  res.json(GetBillingStatusResponse.parse({ ...(await questionStatus(req.user!)), voiceAvailable: speechConfigured() }));
+  res.json(GetBillingStatusResponse.parse({ ...(await questionStatus(req.user!)), voiceAvailable: speechConfigured(), playBillingAvailable: playBillingConfigured() }));
 });
 
 router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, async (req, res) => {
@@ -66,6 +69,22 @@ router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, 
     cancel_url: `${origin}/plans`,
   });
   res.json(CreateBillingCheckoutResponse.parse({ url: session.url }));
+});
+
+// A pack bought with Google Play in the Android app. Not behind requireLegalAccepted:
+// the user has already paid Google, so the credits must be added whatever else is pending.
+router.post("/billing/play/purchase", attachUser, requireUser, async (req, res) => {
+  const parsed = ConfirmPlayPurchaseBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Unknown product." });
+    return;
+  }
+  const result = await confirmPlayPurchase(req.user!.id, parsed.data.product, parsed.data.purchaseToken);
+  if (!result.ok) {
+    res.status(result.httpStatus).json({ error: result.error });
+    return;
+  }
+  res.json(ConfirmPlayPurchaseResponse.parse({ status: result.status }));
 });
 
 router.post("/gifts/claim", attachUser, requireUser, async (req, res) => {

@@ -38,6 +38,7 @@ import type {
   AdminQuestionUsage,
   AdminTrainingList,
   AdminUserList,
+  AnswerReportInput,
   AppleSignInInput,
   AuthConfig,
   AuthUser,
@@ -55,6 +56,7 @@ import type {
   ChatTurnInput,
   ChatWithFileInput,
   CorporateSponsorList,
+  DeleteAccountInput,
   DocumentBatchUploadInput,
   DocumentBatchUploadResult,
   DocumentUploadInput,
@@ -81,6 +83,8 @@ import type {
   OkResponse,
   PitchVideo,
   PitchVideoInput,
+  PlayPurchaseInput,
+  PlayPurchaseResult,
   QuotaError,
   ReadinessStatus,
   RegisterInput,
@@ -567,6 +571,76 @@ export const useLogout = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getLogoutMutationOptions(options));
+    }
+
+export const getDeleteAccountUrl = () => {
+
+
+
+
+  return `/api/auth/delete-account`
+}
+
+/**
+ * @summary Delete the signed-in account and everything stored with it
+ */
+export const deleteAccount = async (deleteAccountInput: DeleteAccountInput, options?: RequestInit): Promise<OkResponse> => {
+
+  return customFetch<OkResponse>(getDeleteAccountUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(deleteAccountInput)
+  }
+);}
+
+
+
+
+export const getDeleteAccountMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,{data: BodyType<DeleteAccountInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,{data: BodyType<DeleteAccountInput>}, TContext> => {
+
+const mutationKey = ['deleteAccount'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteAccount>>, {data: BodyType<DeleteAccountInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  deleteAccount(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteAccountMutationResult = NonNullable<Awaited<ReturnType<typeof deleteAccount>>>
+    export type DeleteAccountMutationBody = BodyType<DeleteAccountInput>
+    export type DeleteAccountMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Delete the signed-in account and everything stored with it
+ */
+export const useDeleteAccount = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteAccount>>, TError,{data: BodyType<DeleteAccountInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteAccount>>,
+        TError,
+        {data: BodyType<DeleteAccountInput>},
+        TContext
+      > => {
+      return useMutation(getDeleteAccountMutationOptions(options));
     }
 
 export const getRegisterUrl = () => {
@@ -3664,6 +3738,146 @@ export const useCreateBillingCheckout = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateBillingCheckoutMutationOptions(options));
+    }
+
+export const getConfirmPlayPurchaseUrl = () => {
+
+
+
+
+  return `/api/billing/play/purchase`
+}
+
+/**
+ * @summary Add a pack bought with Google Play in the Android app, after checking it with Google
+ */
+export const confirmPlayPurchase = async (playPurchaseInput: PlayPurchaseInput, options?: RequestInit): Promise<PlayPurchaseResult> => {
+
+  return customFetch<PlayPurchaseResult>(getConfirmPlayPurchaseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(playPurchaseInput)
+  }
+);}
+
+
+
+
+export const getConfirmPlayPurchaseMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPlayPurchase>>, TError,{data: BodyType<PlayPurchaseInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmPlayPurchase>>, TError,{data: BodyType<PlayPurchaseInput>}, TContext> => {
+
+const mutationKey = ['confirmPlayPurchase'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmPlayPurchase>>, {data: BodyType<PlayPurchaseInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmPlayPurchase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmPlayPurchaseMutationResult = NonNullable<Awaited<ReturnType<typeof confirmPlayPurchase>>>
+    export type ConfirmPlayPurchaseMutationBody = BodyType<PlayPurchaseInput>
+    export type ConfirmPlayPurchaseMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a pack bought with Google Play in the Android app, after checking it with Google
+ */
+export const useConfirmPlayPurchase = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmPlayPurchase>>, TError,{data: BodyType<PlayPurchaseInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmPlayPurchase>>,
+        TError,
+        {data: BodyType<PlayPurchaseInput>},
+        TContext
+      > => {
+      return useMutation(getConfirmPlayPurchaseMutationOptions(options));
+    }
+
+export const getReportAnswerUrl = () => {
+
+
+
+
+  return `/api/answers/report`
+}
+
+/**
+ * @summary Report an answer as offensive, incorrect or harmful (signed in or not)
+ */
+export const reportAnswer = async (answerReportInput: AnswerReportInput, options?: RequestInit): Promise<OkResponse> => {
+
+  return customFetch<OkResponse>(getReportAnswerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(answerReportInput)
+  }
+);}
+
+
+
+
+export const getReportAnswerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext> => {
+
+const mutationKey = ['reportAnswer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportAnswer>>, {data: BodyType<AnswerReportInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reportAnswer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportAnswerMutationResult = NonNullable<Awaited<ReturnType<typeof reportAnswer>>>
+    export type ReportAnswerMutationBody = BodyType<AnswerReportInput>
+    export type ReportAnswerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Report an answer as offensive, incorrect or harmful (signed in or not)
+ */
+export const useReportAnswer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reportAnswer>>,
+        TError,
+        {data: BodyType<AnswerReportInput>},
+        TContext
+      > => {
+      return useMutation(getReportAnswerMutationOptions(options));
     }
 
 export const getClaimGiftUrl = () => {

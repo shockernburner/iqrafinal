@@ -14,6 +14,8 @@ import {
   quotaSummary,
   type BuyFor,
 } from "@/components/plan-options";
+import { isAndroidApp } from "@/lib/android-app";
+import { restorePlayPurchases } from "@/lib/play-billing";
 
 export default function Plans() {
   const search = useSearch();
@@ -33,6 +35,17 @@ export default function Plans() {
     );
     return () => window.clearTimeout(timer);
   }, [purchased, queryClient]);
+
+  const inApp = isAndroidApp();
+
+  // In the Android app: add any Google Play purchase the server hasn't seen yet
+  // (for example when the app closed right after paying).
+  useEffect(() => {
+    if (!inApp) return;
+    void restorePlayPurchases().then((added) => {
+      if (added > 0) void queryClient.invalidateQueries({ queryKey: getGetBillingStatusQueryKey() });
+    });
+  }, [inApp, queryClient]);
 
   const data = status.data;
 
@@ -56,13 +69,17 @@ export default function Plans() {
               </p>
             ) : null}
             <p className="text-sm text-muted-foreground">
-              Everything is paid once and never expires. Prices are the same in every country, in US dollars.
+              {inApp
+                ? "Everything is paid once and never expires. Google Play shows each price in your currency."
+                : "Everything is paid once and never expires. Prices are the same in every country, in US dollars."}
             </p>
           </div>
 
-          <div className="rounded-lg border border-border bg-card p-4">
-            <BuyForChooser value={buyFor} onChange={setBuyFor} />
-          </div>
+          {!inApp && (
+            <div className="rounded-lg border border-border bg-card p-4">
+              <BuyForChooser value={buyFor} onChange={setBuyFor} />
+            </div>
+          )}
 
           <section className="space-y-3" data-testid="plans-questions">
             <h2 className="text-xl font-serif font-bold">Questions</h2>
@@ -126,7 +143,7 @@ export default function Plans() {
             <PlanOptions packs={VOICE_PACKS} disabled={!data?.voiceAvailable} buyFor={buyFor} />
           </section>
 
-          <p className="text-sm text-muted-foreground">Payments are handled by Stripe.</p>
+          <p className="text-sm text-muted-foreground">Payments are handled by {inApp ? "Google Play" : "Stripe"}.</p>
         </div>
       </div>
     </AppLayout>

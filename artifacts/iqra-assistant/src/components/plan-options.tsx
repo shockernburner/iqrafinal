@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
+  getGetBillingStatusQueryKey,
   useCreateBillingCheckout,
+  useGetBillingStatus,
   type BillingCheckoutInputProduct,
   type BillingStatus,
 } from "@workspace/api-client-react";
+import { isAndroidApp } from "@/lib/android-app";
+import { buyOnPlay, playPrices, playService } from "@/lib/play-billing";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -96,8 +101,85 @@ export function BuyForChooser({ value, onChange }: { value: BuyFor; onChange: (v
   );
 }
 
+const ALL_PRODUCTS = [...QUESTION_PACKS, ...ATTACHMENT_PACKS, ...VOICE_PACKS].map((pack) => pack.product);
+let playPricesOnce: Promise<Record<string, string>> | null = null;
+
 /**
- * Question packs (or the given packs), each opening Stripe Checkout. Disabled packs show "Coming soon".
+ * In the Android app: whether Google Play purchases work here, and each pack's
+ * price as Google Play shows it (in the user's currency). Prices load once per visit.
+ */
+export function usePlayStore(): { ready: boolean; loading: boolean; prices: Record<string, string> } {
+  const status = useGetBillingStatus();
+  const [state, setState] = useState<{ available: boolean | null; prices: Record<string, string> }>({ available: null, prices: {} });
+  useEffect(() => {
+    let live = true;
+    void playService().then(async (play) => {
+      playPricesOnce ??= play ? playPrices(ALL_PRODUCTS) : Promise.resolve({});
+      const prices = await playPricesOnce;
+      if (live) setState({ available: !!play, prices });
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const loading = state.available === null || status.isPending;
+  return { ready: !loading && !!state.available && !!status.data?.playBillingAvailable, loading, prices: state.prices };
+}
+
+/** The packs inside the Android app, bought through Google Play. */
+function PlayPlanOptions({ packs, disabled }: { packs: Pack[]; disabled: boolean }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const store = usePlayStore();
+  const [busy, setBusy] = useState<string | null>(null);
+
+  async function buy(product: string) {
+    setBusy(product);
+    try {
+      const result = await buyOnPlay(product);
+      if (result === "added") toast({ title: "Jazakallah Khair", description: "Your purchase has been added." });
+      if (result === "pending") toast({ title: "Payment pending", description: "We'll add your purchase as soon as Google Play confirms the payment." });
+    } catch (error) {
+      const message = (error as { data?: { error?: string } | null }).data?.error;
+      toast({ title: "Purchase not completed", description: message ?? "Google Play could not complete the purchase.", variant: "destructive" });
+    } finally {
+      setBusy(null);
+      void queryClient.invalidateQueries({ queryKey: getGetBillingStatusQueryKey() });
+    }
+  }
+
+  return (
+    <div className={`grid grid-cols-1 ${COLUMNS[packs.length] ?? "sm:grid-cols-2"} gap-3`} data-testid="plan-options">
+      {packs.map((option) => {
+        const price = store.prices[option.product];
+        const unavailable = disabled || !store.ready || !price;
+        return (
+          <div key={option.product} className="rounded-lg border border-border bg-card p-4 flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <span className="font-medium">{option.title}</span>
+              {price && <span className="font-serif text-lg">{price}</span>}
+            </div>
+            <p className="text-sm">{option.note}</p>
+            <p className="text-xs text-muted-foreground">Pay once. Never expires.</p>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={unavailable || busy !== null}
+              onClick={() => void buy(option.product)}
+              data-testid={`buy-${option.product}`}
+            >
+              {(busy === option.product || store.loading) && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+              {disabled ? "Coming soon" : store.loading ? "Loading" : unavailable ? "Not available yet" : "Buy"}
+            </Button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
+ * Question packs (or the given packs), each opening Stripe Checkout (Google Play in the Android app). Disabled packs show "Coming soon".
  * Pass `buyFor` when the page asks "for you or a gift" once for several lists; otherwise the list asks itself.
  */
 export function PlanOptions({
@@ -105,6 +187,15 @@ export function PlanOptions({
   disabled = false,
   buyFor: sharedBuyFor,
 }: { packs?: Pack[]; disabled?: boolean; buyFor?: BuyFor } = {}) {
+  if (isAndroidApp()) return <PlayPlanOptions packs={packs} disabled={disabled} />;
+  return <StripePlanOptions packs={packs} disabled={disabled} buyFor={sharedBuyFor} />;
+}
+
+function StripePlanOptions({
+  packs,
+  disabled,
+  buyFor: sharedBuyFor,
+}: { packs: Pack[]; disabled: boolean; buyFor?: BuyFor }) {
   const { toast } = useToast();
   const [ownBuyFor, setOwnBuyFor] = useState<BuyFor>(FOR_YOU);
   const buyFor = sharedBuyFor ?? ownBuyFor;

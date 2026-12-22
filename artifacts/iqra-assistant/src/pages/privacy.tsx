@@ -39,7 +39,7 @@ export default function Privacy() {
               <li><span className="font-medium">Google sign-in information</span> — if you choose "Continue with Google", Google shares your name, email address, profile picture, and a unique Google account identifier with us. We use these only to create and sign in to your account. We do not receive your Google password, and no password is stored for accounts that sign in with Google.</li>
               <li><span className="font-medium">Apple sign-in information</span> — if you choose "Continue with Apple", Apple shares a unique Apple account identifier and your email address with us, and your name the first time you sign in. If you choose Hide My Email, Apple gives us a private relay address that forwards to you. We use these only to create and sign in to your account. We do not receive your Apple password.</li>
               <li><span className="font-medium">Conversations</span> — the messages you send and the responses generated for you, stored so you can revisit your reflections.</li>
-              <li><span className="font-medium">Donation information</span> — if you donate, our payment provider processes your payment; we receive confirmation details but not your full card number.</li>
+              <li><span className="font-medium">Payment information</span> — when you buy a pack or donate, our payment provider (Stripe on the website, Google Play in the Android app) processes your payment; we receive confirmation details, such as the pack bought and an order number, but never your card number.</li>
               <li><span className="font-medium">Usage and technical data</span> — basic logs (such as timestamps and error information) needed to operate and secure the Service.</li>
             </ul>
           </section>
@@ -65,7 +65,9 @@ export default function Privacy() {
               <li><span className="font-medium">Google Cloud (speech):</span> in a voice call, receives your recording to turn it into text, and IQRA's answer to read it aloud.</li>
               <li><span className="font-medium">PostgreSQL database host:</span> securely stores your account, conversations, and related records.</li>
               <li><span className="font-medium">Replit (hosting &amp; file storage):</span> runs the application and stores uploaded knowledge-base files.</li>
-              <li><span className="font-medium">Stripe (payments):</span> processes donation payments. We do not store your full card details.</li>
+              <li><span className="font-medium">Stripe (payments):</span> processes pack purchases and donations on the website. We do not store your card details.</li>
+              <li><span className="font-medium">Google Play (payments in the Android app):</span> processes pack purchases made in the app. Google's use of your data is governed by the{" "}
+                <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google Privacy Policy</a>.</li>
               <li><span className="font-medium">Google (sign-in):</span> if you choose to sign in with Google, Google authenticates you and shares your basic profile information with us. Google's use of your data is governed by the{" "}
                 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google Privacy Policy</a>.</li>
               <li><span className="font-medium">Apple (sign-in):</span> if you choose to sign in with Apple, Apple authenticates you and shares your account identifier and email address with us. Apple's use of your data is governed by the{" "}
@@ -94,7 +96,11 @@ export default function Privacy() {
               these rights, contact us at{" "}
               <a href="mailto:contact@iqra.live" className="text-primary hover:underline">
                 contact@iqra.live
-              </a>. You can also request deletion of your account and associated data. If you signed in
+              </a>. You can delete your account and its data yourself at any time, from the menu (Delete account)
+              or at{" "}
+              <a href="/delete-account" className="text-primary hover:underline">
+                iqra.live/delete-account
+              </a>. If you signed in
               with Google, you can additionally revoke IQRA's access at any time from your Google
               Account settings (Security → Third-party apps &amp; services). If you signed in with Apple,
               you can stop using Sign in with Apple for IQRA from your Apple Account settings.

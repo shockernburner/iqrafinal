@@ -18,6 +18,7 @@ import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { GuestAsk } from "@/components/guest-ask";
+import { isAndroidApp } from "@/lib/android-app";
 import {
   CORPORATE_SPONSORSHIP_MAILTO,
   CorporateSponsorsEmpty,
@@ -157,11 +158,13 @@ function DonorsPreview() {
             {donors.length > DONOR_PREVIEW_COUNT ? `View all ${donors.length} donors` : "View all donors"}
           </Button>
         </Link>
-        <Link href="/donate">
-          <Button data-testid="link-donors-donate">
-            <Heart className="w-4 h-4 mr-2" /> Become a donor
-          </Button>
-        </Link>
+        {!isAndroidApp() && (
+          <Link href="/donate">
+            <Button data-testid="link-donors-donate">
+              <Heart className="w-4 h-4 mr-2" /> Become a donor
+            </Button>
+          </Link>
+        )}
       </div>
     </section>
   );

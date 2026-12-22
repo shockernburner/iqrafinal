@@ -5,6 +5,7 @@ import pinoHttp from "pino-http";
 import router from "./routes";
 import stripeWebhookRouter from "./routes/stripe-webhook";
 import { logger } from "./lib/logger";
+import { assetLinks } from "./lib/asset-links";
 
 const app: Express = express();
 
@@ -33,6 +34,12 @@ app.use(cors({ origin: true, credentials: true }));
 // must be mounted before the global JSON body parser, and scoped to only its
 // own path so other routes still get parsed JSON bodies.
 app.use("/api/stripe/webhook", express.raw({ type: "application/json" }), stripeWebhookRouter);
+
+// Links the Android app to iqra.live (see lib/asset-links.ts). Replit sends
+// /.well-known to this server (artifact.toml), outside /api.
+app.get("/.well-known/assetlinks.json", (_req, res) => {
+  res.set("Cache-Control", "public, max-age=3600").json(assetLinks());
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

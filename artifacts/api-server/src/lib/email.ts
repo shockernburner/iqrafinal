@@ -294,3 +294,35 @@ function escapeHtml(value: string) {
     }
   });
 }
+
+/** Tells the team that someone reported an answer (lib/answer-reports.ts). */
+export async function sendAnswerReportEmail(report: {
+  reason: string;
+  note: string | null;
+  question: string | null;
+  answer: string;
+  signedIn: boolean;
+}): Promise<void> {
+  const from = process.env.RESEND_FROM_WELCOME_EMAIL;
+  const to = process.env.ANSWER_REPORTS_EMAIL || "contact@iqra.live";
+  if (!from) {
+    logger.warn("RESEND_FROM_WELCOME_EMAIL not set; skipping answer report email");
+    return;
+  }
+  const clip = (text: string) => escapeHtml(text.length > 3000 ? `${text.slice(0, 3000)}…` : text).replace(/\n/gu, "<br>");
+  await sendEmail({
+    from,
+    to,
+    subject: `IQRA answer reported: ${report.reason}`,
+    html: emailLayout({
+      preheader: `An answer was reported as ${report.reason}.`,
+      bodyHtml: `
+        <p style="margin:0 0 16px;">An answer was reported as <b>${escapeHtml(report.reason)}</b> by ${report.signedIn ? "a signed-in user" : "a visitor"}.</p>
+        ${report.note ? `<p style="margin:0 0 16px;"><b>Their note:</b><br>${clip(report.note)}</p>` : ""}
+        ${report.question ? `<p style="margin:0 0 16px;"><b>Question:</b><br>${clip(report.question)}</p>` : ""}
+        <p style="margin:0 0 16px;"><b>Answer:</b><br>${clip(report.answer)}</p>
+        <p style="margin:0;color:#6b6b5f;font-size:14px;">Every report is kept in the answer_reports table.</p>
+      `.trim(),
+    }),
+  });
+}

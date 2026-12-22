@@ -100,11 +100,15 @@ Change the inputs in `pricing_calc.py` to see the effect of each:
 - **Selling on the web through Stripe instead of a store:** about 81% of the price reaches IQRA, instead of 58%.
 - **The API by invoice:** no store fee, and often no VAT between businesses.
 
-## iOS and Android: still to build
+## Android: Google Play Billing
 
-IQRA is an installable web app today. Selling in the stores needs:
-- native builds;
-- in-app purchases, through StoreKit and Google Play Billing, or a service such as RevenueCat;
+The Android app (`android/README.md`) sells the same packs through Google Play, as Google Play requires for digital goods. In the app, Stripe, gifts and donations are hidden. Each Play product ID is the same as the server's (`pack20`, `attach20`, `voice30`, ...), and the server checks every purchase with Google before adding credits, and takes the credits back when Google refunds one. Google's fee on the first US$1 million of earnings a year is about 15% either way: for users in the US, UK and EEA (from 30 June 2026) it is a 10% service fee plus a 5% billing fee for using Play Billing, and elsewhere it stays 15% until Google's new fees reach those countries ([Expanded billing choice and lower fees on Google Play](https://android-developers.googleblog.com/2026/06/play-expanded-billing.html), [Google Play service fees](https://support.google.com/googleplay/android-developer/answer/112622)). Outside the US, UK and EEA the 15% needs enrolment in Google's 15% service fee tier in Play Console. Both are well under the 30% these prices allow for.
+
+## iOS: still to build
+
+Selling on iOS needs:
+- a native build;
+- in-app purchases through StoreKit;
 - server-side receipt checks that add the same pack credits as Stripe;
 - refunds.
 

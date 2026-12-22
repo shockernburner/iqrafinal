@@ -24,6 +24,8 @@ import SharedAnswer from "@/pages/shared-answer";
 import LegalConsent from "@/components/legal-consent";
 import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
+import DeleteAccount from "@/pages/delete-account";
+import { isAndroidApp } from "@/lib/android-app";
 
 const queryClient = new QueryClient();
 
@@ -98,8 +100,10 @@ function Router() {
       <Route path="/share/:shareId" component={SharedAnswer} />
       
       <Route path="/" component={Home} />
+      <Route path="/delete-account" component={DeleteAccount} />
       <Route path="/donate">
-        {() => <ProtectedRoute component={Donate} />}
+        {/* Google Play allows payments in the Android app only through Google Play. */}
+        {() => (isAndroidApp() ? <Redirect to="/" replace /> : <ProtectedRoute component={Donate} />)}
       </Route>
       <Route path="/donate/thank-you">
         {() => <ProtectedRoute component={ThankYou} />}

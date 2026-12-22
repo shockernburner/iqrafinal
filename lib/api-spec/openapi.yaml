@@ -127,6 +127,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/OkResponse"
+  /auth/delete-account:
+    post:
+      operationId: deleteAccount
+      tags: [auth]
+      summary: Delete the signed-in account and everything stored with it
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DeleteAccountInput"
+      responses:
+        "200":
+          description: Account deleted and signed out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: The confirmation word was not typed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: Admin accounts can't be deleted here
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/register:
     post:
       operationId: register
@@ -1371,6 +1407,78 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /billing/play/purchase:
+    post:
+      operationId: confirmPlayPurchase
+      tags: [billing]
+      summary: Add a pack bought with Google Play in the Android app, after checking it with Google
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayPurchaseInput"
+      responses:
+        "200":
+          description: The purchase is checked; its credits are on the account (or it is still pending)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PlayPurchaseResult"
+        "400":
+          description: Google Play does not know this purchase, or it was cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "501":
+          description: Google Play purchases are not set up on this server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Google Play could not be reached; send the purchase again later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /answers/report:
+    post:
+      operationId: reportAnswer
+      tags: [chat]
+      summary: Report an answer as offensive, incorrect or harmful (signed in or not)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerReportInput"
+      responses:
+        "200":
+          description: Report received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Nothing to report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No such answer of this user's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /gifts/claim:
     post:
       operationId: claimGift
@@ -1991,7 +2099,7 @@ components:
           enum: [guest_limit_reached, guest_ip_limit_reached, guest_budget_reached]
     BillingStatus:
       type: object
-      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable]
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable, playBillingAvailable]
       properties:
         unlimited:
           type: boolean
@@ -2026,6 +2134,9 @@ components:
         voiceAvailable:
           type: boolean
           description: Whether voice calls are set up on this server (voice packs are sold only then)
+        playBillingAvailable:
+          type: boolean
+          description: Whether this server can check Google Play purchases (packs are sold in the Android app only then)
     BillingCheckoutInput:
       type: object
       required: [product]
@@ -2045,6 +2156,54 @@ components:
             name:
               type: string
               maxLength: 60
+    PlayPurchaseInput:
+      type: object
+      required: [product, purchaseToken]
+      properties:
+        product:
+          type: string
+          enum: [pack20, pack100, pack200, pack1000, attach20, attach100, voice30, voice120, voice300]
+        purchaseToken:
+          type: string
+          minLength: 1
+          maxLength: 4096
+    PlayPurchaseResult:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [added, already_added, pending]
+    DeleteAccountInput:
+      type: object
+      required: [confirm]
+      properties:
+        confirm:
+          type: string
+          maxLength: 20
+          description: The word DELETE, typed by the user
+    AnswerReportInput:
+      type: object
+      required: [reason]
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          description: A signed-in user's saved answer
+        question:
+          type: string
+          maxLength: 8000
+          description: A visitor's question (visitors' answers are not saved)
+        answer:
+          type: string
+          maxLength: 30000
+          description: A visitor's answer
+        reason:
+          type: string
+          enum: [offensive, incorrect, harmful, other]
+        note:
+          type: string
+          maxLength: 1000
     GiftClaimInput:
       type: object
       required: [token]
