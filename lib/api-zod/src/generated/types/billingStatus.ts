@@ -31,4 +31,6 @@ export interface BillingStatus {
   voiceMinutes: number;
   /** Whether voice calls are set up on this server (voice packs are sold only then) */
   voiceAvailable: boolean;
+  /** Whether this server can check Google Play purchases (packs are sold in the Android app only then) */
+  playBillingAvailable: boolean;
 }

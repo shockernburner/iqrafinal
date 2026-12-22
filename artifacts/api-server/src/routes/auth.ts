@@ -5,6 +5,8 @@ import { pool } from "@workspace/db";
 import {
   AcceptLegalResponse,
   AppleSignInBody,
+  DeleteAccountBody,
+  DeleteAccountResponse,
   ForgotPasswordBody,
   ForgotPasswordResponse,
   GetAuthConfigResponse,
@@ -334,6 +336,26 @@ router.post("/auth/logout", (_req, res) => {
   clearSessionCookie(res);
   const data = LogoutResponse.parse({ ok: true });
   res.json(data);
+});
+
+// Deletes the account and everything stored with it: chats, shared answers,
+// balances and sign-in links go with the users row (ON DELETE CASCADE). Purchase
+// and donation records are kept for the accounts, no longer linked to anyone.
+// Google Play requires this inside the app; /delete-account offers it on the web.
+router.post("/auth/delete-account", attachUser, requireUser, async (req, res) => {
+  const parsed = DeleteAccountBody.safeParse(req.body);
+  if (!parsed.success || parsed.data.confirm.trim().toUpperCase() !== "DELETE") {
+    res.status(400).json({ error: 'Type DELETE to confirm.' });
+    return;
+  }
+  const { rows } = await pool.query<{ role: string }>("SELECT role FROM users WHERE id = $1", [req.user!.id]);
+  if (rows[0]?.role === "admin") {
+    res.status(403).json({ error: "Admin accounts can't be deleted here. Ask another admin to remove your admin role first." });
+    return;
+  }
+  await pool.query("DELETE FROM users WHERE id = $1", [req.user!.id]);
+  clearSessionCookie(res);
+  res.json(DeleteAccountResponse.parse({ ok: true }));
 });
 
 router.post("/auth/register", async (req, res) => {

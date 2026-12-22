@@ -7,6 +7,7 @@ import { useGetDonors } from "@workspace/api-client-react";
 import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicPage } from "@/components/public-page";
+import { isAndroidApp } from "@/lib/android-app";
 
 export default function Donors() {
   useSeo({
@@ -23,11 +24,13 @@ export default function Donors() {
   return (
     <PublicPage
       actions={
-        <Link href="/donate">
-          <Button data-testid="link-nav-donate">
-            <Heart className="w-4 h-4 mr-2" /> Donate
-          </Button>
-        </Link>
+        isAndroidApp() ? undefined : (
+          <Link href="/donate">
+            <Button data-testid="link-nav-donate">
+              <Heart className="w-4 h-4 mr-2" /> Donate
+            </Button>
+          </Link>
+        )
       }
     >
 
@@ -53,11 +56,16 @@ export default function Donors() {
         ) : donors.length === 0 ? (
           <Card className="border-border/50">
             <CardContent className="py-12 text-center text-muted-foreground">
-              Be the first to support IQRA.{" "}
-              <Link href="/donate" className="text-primary hover:underline font-medium">
-                Make a donation
-              </Link>
-              .
+              Be the first to support IQRA.
+              {!isAndroidApp() && (
+                <>
+                  {" "}
+                  <Link href="/donate" className="text-primary hover:underline font-medium">
+                    Make a donation
+                  </Link>
+                  .
+                </>
+              )}
             </CardContent>
           </Card>
         ) : (

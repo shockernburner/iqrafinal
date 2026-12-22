@@ -124,6 +124,8 @@ export interface BillingStatus {
   voiceMinutes: number;
   /** Whether voice calls are set up on this server (voice packs are sold only then) */
   voiceAvailable: boolean;
+  /** Whether this server can check Google Play purchases (packs are sold in the Android app only then) */
+  playBillingAvailable: boolean;
 }
 
 export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
@@ -155,6 +157,51 @@ export interface BillingCheckoutInput {
   product: BillingCheckoutInputProduct;
   /** Buy the pack for someone else. Left out, the pack is for the buyer. */
   gift?: BillingCheckoutInputGift;
+}
+
+export type PlayPurchaseInputProduct = typeof PlayPurchaseInputProduct[keyof typeof PlayPurchaseInputProduct];
+
+
+export const PlayPurchaseInputProduct = {
+  pack20: 'pack20',
+  pack100: 'pack100',
+  pack200: 'pack200',
+  pack1000: 'pack1000',
+  attach20: 'attach20',
+  attach100: 'attach100',
+  voice30: 'voice30',
+  voice120: 'voice120',
+  voice300: 'voice300',
+} as const;
+
+export interface PlayPurchaseInput {
+  product: PlayPurchaseInputProduct;
+  /**
+     * @minLength 1
+     * @maxLength 4096
+     */
+  purchaseToken: string;
+}
+
+export type PlayPurchaseResultStatus = typeof PlayPurchaseResultStatus[keyof typeof PlayPurchaseResultStatus];
+
+
+export const PlayPurchaseResultStatus = {
+  added: 'added',
+  already_added: 'already_added',
+  pending: 'pending',
+} as const;
+
+export interface PlayPurchaseResult {
+  status: PlayPurchaseResultStatus;
+}
+
+export interface DeleteAccountInput {
+  /**
+     * The word DELETE, typed by the user
+     * @maxLength 20
+     */
+  confirm: string;
 }
 
 export interface GiftClaimInput {

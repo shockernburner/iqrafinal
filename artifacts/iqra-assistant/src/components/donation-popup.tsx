@@ -6,6 +6,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Heart } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useSiteContent } from "@/lib/site-content";
+import { isAndroidApp } from "@/lib/android-app";
 
 const DISMISS_KEY = "iqra-donation-popup-dismissed";
 const SESSION_KEY = "iqra-donation-popup-shown";
@@ -23,6 +24,8 @@ export default function DonationPopup() {
   useEffect(() => {
     if (isLoading) return;
     if (typeof window === "undefined") return;
+    // Google Play allows payments in the Android app only through Google Play.
+    if (isAndroidApp()) return;
     if (localStorage.getItem(DISMISS_KEY) === "1") return;
     if (sessionStorage.getItem(SESSION_KEY) === "1") return;
     const timer = setTimeout(() => {

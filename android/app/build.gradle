@@ -1,0 +1,69 @@
+// The IQRA Android app: a Trusted Web Activity that opens https://iqra.live full
+// screen in Chrome, with Google Play Billing for packs. See android/README.md.
+
+plugins {
+    id "com.android.application"
+}
+
+// The upload key that signs a release. Read from android/keystore.properties
+// (never committed), or from environment variables on a build server.
+def signingProps = new Properties()
+def signingFile = rootProject.file("keystore.properties")
+if (signingFile.exists()) {
+    signingFile.withInputStream { signingProps.load(it) }
+}
+def signingValue = { String key, String env -> signingProps.getProperty(key) ?: System.getenv(env) }
+def uploadStoreFile = signingValue("storeFile", "IQRA_UPLOAD_STORE_FILE")
+
+android {
+    namespace = "live.iqra.app"
+    compileSdk = 36
+
+    defaultConfig {
+        // The package name is permanent once the app is on Google Play.
+        applicationId = "live.iqra.app"
+        minSdk = 24
+        targetSdk = 36
+        // Raise versionCode by 1 for every upload to Play Console.
+        versionCode = 1
+        versionName = "1.0.0"
+
+        resValue "string", "appName", "IQRA"
+        resValue "string", "launcherName", "IQRA"
+        resValue "string", "hostName", "iqra.live"
+        resValue "string", "launchUrl", "https://iqra.live/"
+        resValue "string", "providerAuthority", "live.iqra.app.fileprovider"
+    }
+
+    signingConfigs {
+        if (uploadStoreFile) {
+            upload {
+                storeFile = rootProject.file(uploadStoreFile)
+                storePassword = signingValue("storePassword", "IQRA_UPLOAD_STORE_PASSWORD")
+                keyAlias = signingValue("keyAlias", "IQRA_UPLOAD_KEY_ALIAS")
+                keyPassword = signingValue("keyPassword", "IQRA_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled = true
+            shrinkResources = true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            if (uploadStoreFile) {
+                signingConfig = signingConfigs.upload
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "com.google.androidbrowserhelper:androidbrowserhelper:2.8.0"
+    implementation "com.google.androidbrowserhelper:billing:1.2.0"
+}

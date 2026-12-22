@@ -79,6 +79,22 @@ export const LogoutResponse = zod.object({
 
 
 /**
+ * @summary Delete the signed-in account and everything stored with it
+ */
+export const deleteAccountBodyConfirmMax = 20;
+
+
+
+export const DeleteAccountBody = zod.object({
+  "confirm": zod.string().max(deleteAccountBodyConfirmMax).describe('The word DELETE, typed by the user')
+})
+
+export const DeleteAccountResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary Register a new account
  */
 export const RegisterBody = zod.object({
@@ -887,7 +903,8 @@ export const GetBillingStatusResponse = zod.object({
   "dailyFreeModel": zod.enum(['sonnet', 'haiku']),
   "attachmentCredits": zod.number().describe('Bought attachment credits left; a file uses 1, 3 or 5'),
   "voiceMinutes": zod.number().describe('Bought voice call minutes left'),
-  "voiceAvailable": zod.boolean().describe('Whether voice calls are set up on this server (voice packs are sold only then)')
+  "voiceAvailable": zod.boolean().describe('Whether voice calls are set up on this server (voice packs are sold only then)'),
+  "playBillingAvailable": zod.boolean().describe('Whether this server can check Google Play purchases (packs are sold in the Android app only then)')
 })
 
 
@@ -910,6 +927,23 @@ export const CreateBillingCheckoutBody = zod.object({
 
 export const CreateBillingCheckoutResponse = zod.object({
   "url": zod.string().nullish()
+})
+
+
+/**
+ * @summary Add a pack bought with Google Play in the Android app, after checking it with Google
+ */
+export const confirmPlayPurchaseBodyPurchaseTokenMax = 4096;
+
+
+
+export const ConfirmPlayPurchaseBody = zod.object({
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100', 'voice30', 'voice120', 'voice300']),
+  "purchaseToken": zod.string().min(1).max(confirmPlayPurchaseBodyPurchaseTokenMax)
+})
+
+export const ConfirmPlayPurchaseResponse = zod.object({
+  "status": zod.enum(['added', 'already_added', 'pending'])
 })
 
 

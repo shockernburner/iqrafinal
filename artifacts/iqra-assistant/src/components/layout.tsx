@@ -1,11 +1,12 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart, CreditCard, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { LogOut, UserX, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart, CreditCard, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListChats, useCreateChat } from "@workspace/api-client-react";
 import logoPng from "@/assets/logo.png";
 import { Skeleton } from "@/components/ui/skeleton";
+import { isAndroidApp } from "@/lib/android-app";
 
 const SIDEBAR_HIDDEN_KEY = "iqra-sidebar-hidden";
 
@@ -186,10 +187,13 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <CreditCard className="w-4 h-4 mr-2" />
             Prices and packs
           </Button>
-          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
-            <Heart className="w-4 h-4 mr-2" />
-            Support IQRA
-          </Button>
+          {/* Google Play allows payments in the Android app only through Google Play. */}
+          {!isAndroidApp() && (
+            <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
+              <Heart className="w-4 h-4 mr-2" />
+              Support IQRA
+            </Button>
+          )}
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donors")}>
             <HandHeart className="w-4 h-4 mr-2" />
             Our Donors
@@ -217,6 +221,10 @@ export function AppLayout({ children }: { children: ReactNode }) {
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={logout}>
             <LogOut className="w-4 h-4 mr-2" />
             Sign Out
+          </Button>
+          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/60 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/delete-account")} data-testid="link-delete-account">
+            <UserX className="w-4 h-4 mr-2" />
+            Delete account
           </Button>
         </div>
         </div>

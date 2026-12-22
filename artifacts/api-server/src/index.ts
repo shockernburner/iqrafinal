@@ -6,6 +6,7 @@ import { startDriveImportResumer, stopDriveImport } from "./lib/drive-import";
 import { pool } from "@workspace/db";
 import { ensureAdmins } from "./lib/ensure-admins";
 import { reconcileDonations } from "./lib/reconcile-donations";
+import { startPlayRefundSync } from "./lib/google-play";
 
 const rawPort = process.env["PORT"];
 
@@ -50,6 +51,9 @@ async function start() {
 
     // Resume a Drive import that an earlier server stopped in the middle of.
     startDriveImportResumer();
+
+    // Take back the credits of packs Google Play refunded (only when Play is set up).
+    startPlayRefundSync();
 
     // Best-effort donation backfill AFTER the server is accepting traffic, so it
     // can never delay readiness (important on autoscaled instances).
