@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="iqra_sand">#1C1511</color>
+    <color name="iqra_card">#241B17</color>
+    <color name="iqra_ink">#F0E6DA</color>
+    <color name="iqra_ink_muted">#BCAD9E</color>
+    <color name="iqra_terracotta">#E0805F</color>
+    <color name="iqra_teal">#356D70</color>
+    <color name="iqra_line">#3A2F29</color>
+    <color name="splash_background">#1C1511</color>
+</resources>

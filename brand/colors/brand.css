@@ -1,0 +1,16 @@
+/* IQRA Majlis colours and fonts, for any web or hybrid build. */
+:root {
+  --iqra-sand: #F5EDE2;
+  --iqra-card: #FFFAF4;
+  --iqra-ink: #33241C;
+  --iqra-ink-muted: #6B584B;
+  --iqra-terracotta: #A9472A;
+  --iqra-teal: #2B6466;
+  --iqra-clay: #F3E4D3;
+  --iqra-line: #E2D2C0;
+  --iqra-flame: #F2C9A8;
+  --iqra-error: #B91C1C;
+  --iqra-font-heading: "Fraunces", Georgia, serif;
+  --iqra-font-body: "Nunito Sans", system-ui, sans-serif;
+  --iqra-font-quran: "Amiri Quran", serif;
+}
