@@ -66,6 +66,9 @@ import type {
   ErrorResponse,
   ForgotPasswordInput,
   GoogleSignInInput,
+  GuestChatResponse,
+  GuestQuestions,
+  GuestQuotaError,
   HealthStatus,
   KbUploadGrant,
   KbUploadPasswordInput,
@@ -986,6 +989,153 @@ export const useSendChat = <TError = ErrorType<ErrorResponse | QuotaError>,
         TContext
       > => {
       return useMutation(getSendChatMutationOptions(options));
+    }
+
+export const getGetGuestQuestionsUrl = () => {
+
+
+
+
+  return `/api/chat/guest`
+}
+
+/**
+ * @summary How many free Haiku questions a visitor who hasn't signed up has left
+ */
+export const getGuestQuestions = async ( options?: RequestInit): Promise<GuestQuestions> => {
+
+  return customFetch<GuestQuestions>(getGetGuestQuestionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetGuestQuestionsQueryKey = () => {
+    return [
+    `/api/chat/guest`
+    ] as const;
+    }
+
+
+export const getGetGuestQuestionsQueryOptions = <TData = Awaited<ReturnType<typeof getGuestQuestions>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetGuestQuestionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getGuestQuestions>>> = ({ signal }) => getGuestQuestions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getGuestQuestions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetGuestQuestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getGuestQuestions>>>
+export type GetGuestQuestionsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary How many free Haiku questions a visitor who hasn't signed up has left
+ */
+
+export function useGetGuestQuestions<TData = Awaited<ReturnType<typeof getGuestQuestions>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getGuestQuestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetGuestQuestionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getSendGuestChatUrl = () => {
+
+
+
+
+  return `/api/chat/guest`
+}
+
+/**
+ * @summary Ask a question without an account, answered by Haiku, a few per visitor
+ */
+export const sendGuestChat = async (chatPromptInput: ChatPromptInput, options?: RequestInit): Promise<GuestChatResponse> => {
+
+  return customFetch<GuestChatResponse>(getSendGuestChatUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(chatPromptInput)
+  }
+);}
+
+
+
+
+export const getSendGuestChatMutationOptions = <TError = ErrorType<ErrorResponse | GuestQuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGuestChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof sendGuestChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext> => {
+
+const mutationKey = ['sendGuestChat'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendGuestChat>>, {data: BodyType<ChatPromptInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  sendGuestChat(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type SendGuestChatMutationResult = NonNullable<Awaited<ReturnType<typeof sendGuestChat>>>
+    export type SendGuestChatMutationBody = BodyType<ChatPromptInput>
+    export type SendGuestChatMutationError = ErrorType<ErrorResponse | GuestQuotaError>
+
+    /**
+ * @summary Ask a question without an account, answered by Haiku, a few per visitor
+ */
+export const useSendGuestChat = <TError = ErrorType<ErrorResponse | GuestQuotaError>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendGuestChat>>, TError,{data: BodyType<ChatPromptInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof sendGuestChat>>,
+        TError,
+        {data: BodyType<ChatPromptInput>},
+        TContext
+      > => {
+      return useMutation(getSendGuestChatMutationOptions(options));
     }
 
 export const getSendChatWithFileUrl = () => {

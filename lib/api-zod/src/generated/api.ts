@@ -174,6 +174,41 @@ export const SendChatResponse = zod.object({
 
 
 /**
+ * @summary How many free Haiku questions a visitor who hasn't signed up has left
+ */
+export const GetGuestQuestionsResponse = zod.object({
+  "left": zod.number(),
+  "limit": zod.number()
+})
+
+
+/**
+ * @summary Ask a question without an account, answered by Haiku, a few per visitor
+ */
+export const SendGuestChatBody = zod.object({
+  "prompt": zod.string()
+})
+
+export const SendGuestChatResponse = zod.object({
+  "basmala": zod.string().optional(),
+  "directAnswer": zod.string(),
+  "framework": zod.array(zod.string()),
+  "source": zod.string(),
+  "sourceLinks": zod.array(zod.object({
+  "label": zod.string(),
+  "href": zod.string()
+})).optional(),
+  "requiresScholarReferral": zod.boolean().optional(),
+  "clarifyingQuestion": zod.string().nullish(),
+  "confidence": zod.enum(['high', 'medium', 'low']).optional(),
+  "responseHeld": zod.boolean().optional(),
+  "structured": zod.record(zod.string(), zod.unknown()).nullish()
+}).and(zod.object({
+  "guestQuestionsLeft": zod.number()
+}))
+
+
+/**
  * @summary Ask about an attached PDF or image; the file is held in memory only, never stored
  */
 export const SendChatWithFileBody = zod.object({

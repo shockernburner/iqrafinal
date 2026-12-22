@@ -64,7 +64,9 @@ export default function Login() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+          <Link href="/" aria-label="IQRA home" data-testid="link-logo-home">
+            <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+          </Link>
           <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
           <p className="text-muted-foreground mt-2 text-center">Classical wisdom for principled decisions</p>
         </div>

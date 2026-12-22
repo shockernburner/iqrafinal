@@ -1,0 +1,158 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "wouter";
+import ReactMarkdown from "react-markdown";
+import { Loader2, Send, Sparkles } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { getGetGuestQuestionsQueryKey, sendGuestChat, useGetGuestQuestions } from "@workspace/api-client-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { RTL_AWARE, forArabicFont } from "@/lib/answer-markdown";
+
+function errorText(error: unknown): string {
+  const data = (error as { data?: { error?: unknown } } | null)?.data;
+  return typeof data?.error === "string" ? data.error : "IQRA could not answer just now. Please try again.";
+}
+
+/**
+ * A question box for visitors who haven't signed up: a few questions on our
+ * quick model (Haiku), then an invitation to create an account.
+ */
+export function GuestAsk({ placeholder, suggestion }: { placeholder: string; suggestion: string }) {
+  const queryClient = useQueryClient();
+  const { data: quota } = useGetGuestQuestions({
+    // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
+    query: { retry: false },
+  });
+  const [input, setInput] = useState("");
+  const [asked, setAsked] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [left, setLeft] = useState<number | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (quota && left === null) setLeft(quota.left);
+  }, [quota, left]);
+
+  const limit = quota?.limit ?? 10;
+  const outOfQuestions = left === 0;
+
+  async function ask(question: string) {
+    const prompt = question.trim();
+    if (!prompt || busy || outOfQuestions) return;
+    setBusy(true);
+    setError(null);
+    setAsked(prompt);
+    setAnswer(null);
+    try {
+      const response = await sendGuestChat({ prompt });
+      setAnswer(response.directAnswer);
+      setLeft(response.guestQuestionsLeft);
+      setInput("");
+    } catch (err) {
+      setError(errorText(err));
+      const code = (err as { data?: { code?: unknown } } | null)?.data?.code;
+      if (code === "guest_limit_reached" || code === "guest_ip_limit_reached") setLeft(0);
+    } finally {
+      setBusy(false);
+      void queryClient.invalidateQueries({ queryKey: getGetGuestQuestionsQueryKey() });
+    }
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    void ask(input);
+  }
+
+  return (
+    <div id="ask" className="mt-4 scroll-mt-6" data-testid="guest-ask">
+      {outOfQuestions ? (
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 text-sm text-foreground" data-testid="guest-ask-limit">
+          <p className="font-semibold">You've used your {limit} free questions.</p>
+          <p className="mt-1 text-muted-foreground">
+            Create a free account to keep asking, with 5 free questions on our premium model.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link href="/register">
+              <Button size="sm" data-testid="link-guest-limit-register">Create account</Button>
+            </Link>
+            <Link href="/login">
+              <Button size="sm" variant="outline" data-testid="link-guest-limit-login">Sign in</Button>
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={onSubmit} className="relative">
+          <Textarea
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                void ask(input);
+              }
+            }}
+            placeholder={placeholder}
+            maxLength={2000}
+            rows={3}
+            aria-label="Your question for IQRA"
+            className="resize-none rounded-2xl bg-background pr-14 text-[15px]"
+            data-testid="input-guest-question"
+          />
+          <Button
+            type="submit"
+            size="icon"
+            className="absolute bottom-3 right-3 rounded-full"
+            disabled={busy || !input.trim()}
+            aria-label="Ask"
+            data-testid="button-guest-ask"
+          >
+            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          </Button>
+        </form>
+      )}
+
+      {(asked || error) && (
+        <div className="mt-4 rounded-2xl border border-border/60 bg-background p-4" aria-live="polite" data-testid="guest-answer">
+          {asked && <p className="text-sm font-semibold text-foreground" dir="auto">{asked}</p>}
+          {busy && (
+            <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> IQRA is reflecting…
+            </p>
+          )}
+          {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+          {answer && (
+            <div className="markdown-content prose prose-sm mt-2 max-h-96 max-w-none overflow-y-auto text-foreground">
+              <ReactMarkdown components={RTL_AWARE}>{forArabicFont(answer)}</ReactMarkdown>
+            </div>
+          )}
+        </div>
+      )}
+
+      <Button
+        type="button"
+        size="lg"
+        className="mt-6 w-full font-semibold"
+        disabled={busy || outOfQuestions}
+        onClick={() => void ask(suggestion)}
+        data-testid="button-decision-ask"
+      >
+        Ask IQRA about this
+      </Button>
+
+      <div className="mt-4 flex gap-2 rounded-2xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+        <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+        <p>
+          {left !== null && !outOfQuestions && (
+            <span className="font-semibold text-foreground" data-testid="text-guest-left">
+              {left} of {limit} free questions left.{" "}
+            </span>
+          )}
+          Without an account, our quick model answers. <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link> or{" "}
+          <Link href="/login" className="font-semibold text-primary hover:underline">sign in</Link> for our premium model, with 5 free questions to learn about us. By asking you agree to our{" "}
+          <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
+        </p>
+      </div>
+    </div>
+  );
+}

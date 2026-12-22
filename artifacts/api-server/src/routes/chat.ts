@@ -4,6 +4,9 @@ import multer from "multer";
 import {
   GetChatJobParams,
   GetChatJobResponse,
+  GetGuestQuestionsResponse,
+  SendGuestChatBody,
+  SendGuestChatResponse,
   SendChatBody,
   SendChatResponse,
   SendChatWithFileResponse,
@@ -18,6 +21,17 @@ import { ChatJobStore } from "../lib/chat-job-store";
 import { DeadlineExceededError, withAbortDeadline } from "../lib/deadline";
 import { logger } from "../lib/logger";
 import { trackCost } from "../lib/iqra-llm";
+import { getClientIp } from "../lib/geo";
+import {
+  GUEST_COOKIE_NAME,
+  GUEST_PROMPT_MAX_CHARS,
+  guestLimits,
+  guestQuestionsLeft,
+  hashIp,
+  recordGuestQuestionCost,
+  refundGuestQuestion,
+  takeGuestQuestion,
+} from "../lib/guest-questions";
 
 const router: IRouter = Router();
 const chatRequestTimeoutMs = Number(process.env.CHAT_REQUEST_TIMEOUT_MS ?? 90_000);
@@ -61,6 +75,64 @@ router.post("/chat", attachUser, requireUser, requireLegalAccepted, async (req, 
   } catch (err) {
     refund(req.user!.id, grant);
     logger.error({ err }, "Chat generation failed");
+    const timedOut = err instanceof DeadlineExceededError;
+    res.status(timedOut ? 504 : 502).json({
+      error: timedOut
+        ? "The assistant took too long to respond. Please try again."
+        : "The assistant could not generate a response. Please try again.",
+    });
+  }
+});
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** The visitor's id from their cookie, or null if they have none yet. */
+function guestIdOf(req: Request): string | null {
+  const id = req.cookies?.[GUEST_COOKIE_NAME];
+  return typeof id === "string" && UUID.test(id) ? id : null;
+}
+
+router.get("/chat/guest", async (req, res) => {
+  res.json(GetGuestQuestionsResponse.parse({ left: await guestQuestionsLeft(guestIdOf(req)), limit: guestLimits().questions }));
+});
+
+// Visitors who haven't signed up ask a few questions on Haiku.
+router.post("/chat/guest", async (req, res) => {
+  const parsed = SendGuestChatBody.safeParse(req.body);
+  const prompt = parsed.success ? parsed.data.prompt.trim() : "";
+  if (!prompt) {
+    res.status(400).json({ error: "Please write a question." });
+    return;
+  }
+  if (prompt.length > GUEST_PROMPT_MAX_CHARS) {
+    res.status(400).json({ error: `Questions can be up to ${GUEST_PROMPT_MAX_CHARS} characters.` });
+    return;
+  }
+  let guestId = guestIdOf(req);
+  if (!guestId) {
+    guestId = randomUUID();
+    res.cookie(GUEST_COOKIE_NAME, guestId, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: 365 * 24 * 60 * 60 * 1000,
+      path: "/",
+    });
+  }
+  const grant = await takeGuestQuestion(guestId, hashIp(getClientIp(req.headers) ?? req.socket.remoteAddress ?? null));
+  if (!grant.ok) {
+    res.status(grant.status).json({ error: grant.error, code: grant.code });
+    return;
+  }
+  try {
+    const { result, usd } = await trackCost(() =>
+      withAbortDeadline((signal) => generateIqraChatResponse(prompt, signal, "haiku"), chatRequestTimeoutMs),
+    );
+    recordGuestQuestionCost(grant.usageId, usd).catch((err) => logger.error({ err }, "Could not record an answer's cost"));
+    res.json(SendGuestChatResponse.parse({ ...result, guestQuestionsLeft: grant.left }));
+  } catch (err) {
+    refundGuestQuestion(grant.usageId).catch((e) => logger.error({ err: e }, "Could not give back a guest question"));
+    logger.error({ err }, "Guest chat generation failed");
     const timedOut = err instanceof DeadlineExceededError;
     res.status(timedOut ? 504 : 502).json({
       error: timedOut

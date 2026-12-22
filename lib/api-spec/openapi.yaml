@@ -278,6 +278,53 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/QuotaError"
+  /chat/guest:
+    get:
+      operationId: getGuestQuestions
+      tags: [chat]
+      summary: How many free Haiku questions a visitor who hasn't signed up has left
+      responses:
+        "200":
+          description: Questions left
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestQuestions"
+    post:
+      operationId: sendGuestChat
+      tags: [chat]
+      summary: Ask a question without an account, answered by Haiku, a few per visitor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatPromptInput"
+      responses:
+        "200":
+          description: Chat response, with the visitor's questions left
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestChatResponse"
+        "400":
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "402":
+          description: The visitor has used their free questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestQuotaError"
+        "429":
+          description: Too many questions from this network today
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GuestQuotaError"
   /chat/with-file:
     post:
       operationId: sendChatWithFile
@@ -1787,6 +1834,31 @@ components:
         code:
           type: string
           enum: [quota_exhausted, attachment_credits_exhausted, voice_minutes_exhausted]
+    GuestQuestions:
+      type: object
+      required: [left, limit]
+      properties:
+        left:
+          type: integer
+        limit:
+          type: integer
+    GuestChatResponse:
+      allOf:
+        - $ref: "#/components/schemas/ChatResponse"
+        - type: object
+          required: [guestQuestionsLeft]
+          properties:
+            guestQuestionsLeft:
+              type: integer
+    GuestQuotaError:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+        code:
+          type: string
+          enum: [guest_limit_reached, guest_ip_limit_reached]
     BillingStatus:
       type: object
       required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable]
