@@ -1,5 +1,5 @@
 import { useSeo } from "@/hooks/use-seo";
-import { LegalDisclaimerBanner, LegalFooter, LEGAL_LAST_UPDATED } from "@/components/legal-shared";
+import { LegalDisclaimerBanner, LegalFooter, PRIVACY_LAST_UPDATED } from "@/components/legal-shared";
 import { PublicPage } from "@/components/public-page";
 
 export default function Privacy() {
@@ -15,7 +15,7 @@ export default function Privacy() {
 
       <main className="max-w-3xl mx-auto px-4 py-10">
         <h1 className="font-serif text-3xl font-bold mb-2">Privacy Policy</h1>
-        <p className="text-sm text-muted-foreground mb-8">Last updated: {LEGAL_LAST_UPDATED}</p>
+        <p className="text-sm text-muted-foreground mb-8">Last updated: {PRIVACY_LAST_UPDATED}</p>
 
         <LegalDisclaimerBanner />
 
@@ -40,6 +40,8 @@ export default function Privacy() {
               <li><span className="font-medium">Apple sign-in information</span> — if you choose "Continue with Apple", Apple shares a unique Apple account identifier and your email address with us, and your name the first time you sign in. If you choose Hide My Email, Apple gives us a private relay address that forwards to you. We use these only to create and sign in to your account. We do not receive your Apple password.</li>
               <li><span className="font-medium">Conversations</span> — the messages you send and the responses generated for you, stored so you can revisit your reflections.</li>
               <li><span className="font-medium">Payment information</span> — when you buy a pack or donate, our payment provider (Stripe on the website, Google Play in the Android app) processes your payment; we receive confirmation details, such as the pack bought and an order number, but never your card number.</li>
+              <li><span className="font-medium">Visitor questions</span> — if you ask questions without an account, we keep a random visitor ID (in a cookie and in your browser's storage) and a salted hash of your IP address, to count your free questions and prevent abuse. We do not store the questions or answers of visitors.</li>
+              <li><span className="font-medium">Answer reports</span> — if you report an answer, we store the question, the answer, the reason you chose and any note you add, linked to your account if you are signed in. The IQRA team reads them by email to improve answers.</li>
               <li><span className="font-medium">Usage and technical data</span> — basic logs (such as timestamps and error information) needed to operate and secure the Service.</li>
             </ul>
           </section>
@@ -110,8 +112,10 @@ export default function Privacy() {
           <section>
             <h2 className="font-serif text-xl font-semibold mb-2">7. Cookies</h2>
             <p>
-              We use a single essential, httpOnly session cookie to keep you signed in. It is required
-              for the Service to function and is not used for advertising or third-party tracking.
+              We use two essential cookies: an httpOnly session cookie that keeps you signed in, and,
+              if you ask questions without an account, a visitor cookie that counts your free questions.
+              They are required for the Service to function and are not used for advertising or
+              third-party tracking.
             </p>
           </section>
 
