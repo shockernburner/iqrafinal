@@ -204,6 +204,34 @@ export interface DeleteAccountInput {
   confirm: string;
 }
 
+export type AnswerReportInputReason = typeof AnswerReportInputReason[keyof typeof AnswerReportInputReason];
+
+
+export const AnswerReportInputReason = {
+  offensive: 'offensive',
+  incorrect: 'incorrect',
+  harmful: 'harmful',
+  other: 'other',
+} as const;
+
+export interface AnswerReportInput {
+  /** A signed-in user's saved answer */
+  messageId?: string;
+  /**
+     * A visitor's question (visitors' answers are not saved)
+     * @maxLength 8000
+     */
+  question?: string;
+  /**
+     * A visitor's answer
+     * @maxLength 30000
+     */
+  answer?: string;
+  reason: AnswerReportInputReason;
+  /** @maxLength 1000 */
+  note?: string;
+}
+
 export interface GiftClaimInput {
   /** @maxLength 200 */
   token: string;

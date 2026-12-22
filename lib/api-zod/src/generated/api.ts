@@ -948,6 +948,30 @@ export const ConfirmPlayPurchaseResponse = zod.object({
 
 
 /**
+ * @summary Report an answer as offensive, incorrect or harmful (signed in or not)
+ */
+export const reportAnswerBodyQuestionMax = 8000;
+
+export const reportAnswerBodyAnswerMax = 30000;
+
+export const reportAnswerBodyNoteMax = 1000;
+
+
+
+export const ReportAnswerBody = zod.object({
+  "messageId": zod.string().uuid().optional().describe('A signed-in user\'s saved answer'),
+  "question": zod.string().max(reportAnswerBodyQuestionMax).optional().describe('A visitor\'s question (visitors\' answers are not saved)'),
+  "answer": zod.string().max(reportAnswerBodyAnswerMax).optional().describe('A visitor\'s answer'),
+  "reason": zod.enum(['offensive', 'incorrect', 'harmful', 'other']),
+  "note": zod.string().max(reportAnswerBodyNoteMax).optional()
+})
+
+export const ReportAnswerResponse = zod.object({
+  "ok": zod.boolean()
+})
+
+
+/**
  * @summary Add a gifted pack to the signed-in account, with the code from the gift email
  */
 export const claimGiftBodyTokenMax = 200;

@@ -28,6 +28,7 @@ import { ATTACHMENT_PACKS, PlanOptions, VOICE_PACKS, outOfQuestions, quotaSummar
 import { VoiceCall, type VoiceAnswer } from "@/components/voice-call";
 import { PaidFeatureDialog, fileLock, voiceLock, type PaidFeatureLock } from "@/components/paid-feature-dialog";
 import { ConfidenceBadge } from "@/components/confidence-badge";
+import { ReportAnswerButton } from "@/components/report-answer";
 import { toast } from "@/hooks/use-toast";
 import { SITE_ORIGIN } from "@/hooks/use-seo";
 import { isAndroidApp } from "@/lib/android-app";
@@ -545,6 +546,7 @@ export default function Chat() {
                           )}
                           {copiedId === `share-${msg.id}` ? "Link copied" : "Share"}
                         </Button>
+                        <ReportAnswerButton messageId={msg.id} disabled={!SAVED_MESSAGE_ID.test(msg.id)} />
                       </div>
                     )}
                   </div>

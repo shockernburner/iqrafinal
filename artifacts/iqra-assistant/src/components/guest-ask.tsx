@@ -7,6 +7,7 @@ import { getGetGuestQuestionsQueryKey, sendGuestChat, useGetGuestQuestions } fro
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RTL_AWARE, forArabicFont } from "@/lib/answer-markdown";
+import { ReportAnswerButton } from "@/components/report-answer";
 
 // The device's visitor id, kept here as well as in a cookie: questions under
 // either count, so clearing one gives no questions back.
@@ -153,6 +154,11 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
           {answer && (
             <div className="markdown-content prose prose-sm mt-2 max-h-96 max-w-none overflow-y-auto text-foreground">
               <ReactMarkdown components={RTL_AWARE}>{forArabicFont(answer)}</ReactMarkdown>
+            </div>
+          )}
+          {answer && !busy && (
+            <div className="mt-2 flex justify-end">
+              <ReportAnswerButton question={asked ?? undefined} answer={answer} />
             </div>
           )}
         </div>

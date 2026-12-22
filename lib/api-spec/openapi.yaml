@@ -1449,6 +1449,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /answers/report:
+    post:
+      operationId: reportAnswer
+      tags: [chat]
+      summary: Report an answer as offensive, incorrect or harmful (signed in or not)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnswerReportInput"
+      responses:
+        "200":
+          description: Report received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OkResponse"
+        "400":
+          description: Nothing to report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No such answer of this user's
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /gifts/claim:
     post:
       operationId: claimGift
@@ -2152,6 +2182,28 @@ components:
           type: string
           maxLength: 20
           description: The word DELETE, typed by the user
+    AnswerReportInput:
+      type: object
+      required: [reason]
+      properties:
+        messageId:
+          type: string
+          format: uuid
+          description: A signed-in user's saved answer
+        question:
+          type: string
+          maxLength: 8000
+          description: A visitor's question (visitors' answers are not saved)
+        answer:
+          type: string
+          maxLength: 30000
+          description: A visitor's answer
+        reason:
+          type: string
+          enum: [offensive, incorrect, harmful, other]
+        note:
+          type: string
+          maxLength: 1000
     GiftClaimInput:
       type: object
       required: [token]

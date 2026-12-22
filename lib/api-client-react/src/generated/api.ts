@@ -38,6 +38,7 @@ import type {
   AdminQuestionUsage,
   AdminTrainingList,
   AdminUserList,
+  AnswerReportInput,
   AppleSignInInput,
   AuthConfig,
   AuthUser,
@@ -3807,6 +3808,76 @@ export const useConfirmPlayPurchase = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getConfirmPlayPurchaseMutationOptions(options));
+    }
+
+export const getReportAnswerUrl = () => {
+
+
+
+
+  return `/api/answers/report`
+}
+
+/**
+ * @summary Report an answer as offensive, incorrect or harmful (signed in or not)
+ */
+export const reportAnswer = async (answerReportInput: AnswerReportInput, options?: RequestInit): Promise<OkResponse> => {
+
+  return customFetch<OkResponse>(getReportAnswerUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(answerReportInput)
+  }
+);}
+
+
+
+
+export const getReportAnswerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext> => {
+
+const mutationKey = ['reportAnswer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reportAnswer>>, {data: BodyType<AnswerReportInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  reportAnswer(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReportAnswerMutationResult = NonNullable<Awaited<ReturnType<typeof reportAnswer>>>
+    export type ReportAnswerMutationBody = BodyType<AnswerReportInput>
+    export type ReportAnswerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Report an answer as offensive, incorrect or harmful (signed in or not)
+ */
+export const useReportAnswer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reportAnswer>>, TError,{data: BodyType<AnswerReportInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof reportAnswer>>,
+        TError,
+        {data: BodyType<AnswerReportInput>},
+        TContext
+      > => {
+      return useMutation(getReportAnswerMutationOptions(options));
     }
 
 export const getClaimGiftUrl = () => {

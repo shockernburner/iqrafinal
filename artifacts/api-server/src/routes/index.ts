@@ -9,6 +9,7 @@ import billingRouter from "./billing";
 import contentRouter from "./content";
 import voiceRouter from "./voice";
 import sharedRouter from "./shared";
+import reportsRouter from "./reports";
 
 const router: IRouter = Router();
 
@@ -22,5 +23,6 @@ router.use(billingRouter);
 router.use(contentRouter);
 router.use(voiceRouter);
 router.use(sharedRouter);
+router.use(reportsRouter);
 
 export default router;

@@ -39,6 +39,8 @@ export * from './adminTrainingList';
 export * from './adminUserDetail';
 export * from './adminUserList';
 export * from './adminUserSummary';
+export * from './answerReportInput';
+export * from './answerReportInputReason';
 export * from './appleSignInInput';
 export * from './authConfig';
 export * from './authUser';
