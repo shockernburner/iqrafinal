@@ -30,7 +30,7 @@ const websiteNode = {
   url: `${SITE_ORIGIN}/`,
   name: "IQRA",
   description:
-    "Wisdom and guidance rooted in tradition — an Islamic ethics and leadership companion for reflection, grounded in classical texts.",
+    "Classical wisdom for principled decisions — an Islamic ethics and leadership companion for reflection, grounded in classical texts.",
   publisher: { "@id": ORG_ID },
   inLanguage: "en",
 };

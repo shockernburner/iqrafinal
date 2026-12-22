@@ -50,7 +50,7 @@ function emailLayout(options: { preheader: string; bodyHtml: string }) {
             <td style="background-color:${BRAND_GREEN};padding:28px 40px;text-align:center;">
               <img src="${APP_URL}/favicon.png" width="48" height="48" alt="IQRA" style="display:inline-block;border-radius:8px;" />
               <div style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px;margin-top:12px;">IQRA</div>
-              <div style="color:${BRAND_GOLD};font-size:13px;margin-top:4px;font-style:italic;">Wisdom and guidance rooted in tradition</div>
+              <div style="color:${BRAND_GOLD};font-size:13px;margin-top:4px;font-style:italic;">Classical wisdom for principled decisions</div>
             </td>
           </tr>
           <tr>

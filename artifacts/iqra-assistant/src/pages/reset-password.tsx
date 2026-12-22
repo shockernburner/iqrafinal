@@ -68,7 +68,7 @@ export default function ResetPassword() {
         <div className="flex flex-col items-center mb-8">
           <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
           <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
-          <p className="text-muted-foreground mt-2 text-center">Wisdom and guidance rooted in tradition</p>
+          <p className="text-muted-foreground mt-2 text-center">Classical wisdom for principled decisions</p>
         </div>
 
         <Card className="border-border/50 shadow-lg shadow-primary/5">
