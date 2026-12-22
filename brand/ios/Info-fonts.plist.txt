@@ -1,0 +1,11 @@
+Add these to the app's Info.plist under "Fonts provided by application" (UIAppFonts):
+
+Fraunces-Regular.ttf
+Fraunces-SemiBold.ttf
+NunitoSans-Regular.ttf
+NunitoSans-SemiBold.ttf
+NunitoSans-Bold.ttf
+AmiriQuran-Regular.ttf
+
+Use them in code by PostScript name: Fraunces-Regular, Fraunces-SemiBold,
+NunitoSans-Regular, NunitoSans-SemiBold, NunitoSans-Bold, AmiriQuran-Regular.
