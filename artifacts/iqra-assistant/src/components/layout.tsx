@@ -1,11 +1,13 @@
 import { ReactNode, useEffect, useState } from "react";
 import { Link, useLocation, useSearch } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { LogOut, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart, CreditCard } from "lucide-react";
+import { LogOut, LayoutDashboard, MessageSquare, Heart, Settings, Plus, Loader2, Menu, X, FileText, Shield, Mail, Building2, HandHeart, CreditCard, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useListChats, useCreateChat } from "@workspace/api-client-react";
 import logoPng from "@/assets/logo.png";
 import { Skeleton } from "@/components/ui/skeleton";
+
+const SIDEBAR_HIDDEN_KEY = "iqra-sidebar-hidden";
 
 export function AppLayout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -13,6 +15,22 @@ export function AppLayout({ children }: { children: ReactNode }) {
   const search = useSearch();
   const activeChatId = new URLSearchParams(search).get("chatId");
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Desktop only: the person can fold the sidebar down to a thin rail. The
+  // choice is remembered on this device.
+  const [sidebarHidden, setSidebarHidden] = useState(
+    () => typeof window !== "undefined" && localStorage.getItem(SIDEBAR_HIDDEN_KEY) === "1",
+  );
+  const toggleSidebarHidden = () => {
+    setSidebarHidden((hidden) => {
+      const next = !hidden;
+      try {
+        localStorage.setItem(SIDEBAR_HIDDEN_KEY, next ? "1" : "0");
+      } catch {
+        // Storage can be blocked (private mode); the toggle still works for this visit.
+      }
+      return next;
+    });
+  };
 
   const { data: chatsData, isLoading: isLoadingChats } = useListChats({
     query: {
@@ -62,8 +80,34 @@ export function AppLayout({ children }: { children: ReactNode }) {
       <div
         className={`fixed inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-sidebar-border flex flex-col text-sidebar-foreground transform transition-transform duration-200 ease-in-out md:static md:z-auto md:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        } ${sidebarHidden ? "md:w-16" : ""}`}
       >
+        {sidebarHidden && (
+          <div className="hidden md:flex flex-col items-center gap-2 py-5">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              onClick={toggleSidebarHidden}
+              aria-label="Show sidebar"
+              title="Show sidebar"
+              data-testid="button-show-sidebar"
+            >
+              <PanelLeftOpen className="w-5 h-5" />
+            </Button>
+            <Button
+              size="icon"
+              className="bg-sidebar-primary text-sidebar-primary-foreground hover:bg-sidebar-primary/90"
+              onClick={handleNewChat}
+              disabled={createChat.isPending}
+              aria-label="New Reflection"
+              title="New Reflection"
+            >
+              {createChat.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-4 h-4" />}
+            </Button>
+          </div>
+        )}
+        <div className={sidebarHidden ? "flex flex-1 min-h-0 flex-col md:hidden" : "contents"}>
         <div className="p-6 flex items-center gap-3">
           <img src={logoPng} alt="IQRA Assistant" className="w-8 h-8 rounded-sm object-contain" />
           <h1 className="font-serif font-semibold text-xl tracking-wide">IQRA</h1>
@@ -75,6 +119,17 @@ export function AppLayout({ children }: { children: ReactNode }) {
             aria-label="Close menu"
           >
             <X className="w-5 h-5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="ml-auto hidden md:inline-flex text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            onClick={toggleSidebarHidden}
+            aria-label="Hide sidebar"
+            title="Hide sidebar"
+            data-testid="button-hide-sidebar"
+          >
+            <PanelLeftClose className="w-5 h-5" />
           </Button>
         </div>
         
@@ -161,6 +216,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <LogOut className="w-4 h-4 mr-2" />
             Sign Out
           </Button>
+        </div>
         </div>
       </div>
 

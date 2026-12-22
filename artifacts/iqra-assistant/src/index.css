@@ -61,80 +61,81 @@
 }
 
 :root {
-  --background: 45 33% 96%; /* Cream */
-  --foreground: 153 57% 10%; /* Deep green/black */
-  --card: 45 40% 98%;
-  --card-foreground: 153 57% 10%;
-  --card-border: 46 20% 88%;
-  --popover: 45 40% 98%;
-  --popover-foreground: 153 57% 10%;
-  --popover-border: 46 20% 88%;
-  
-  --primary: 153 57% 15%; /* Deep Forest Green */
-  --primary-foreground: 45 33% 96%;
-  --secondary: 46 65% 52%; /* Sand / Gold */
-  --secondary-foreground: 153 57% 10%;
-  
-  --muted: 46 20% 90%;
-  --muted-foreground: 153 20% 40%;
-  --accent: 46 30% 88%;
-  --accent-foreground: 153 57% 15%;
-  --destructive: 0 70% 45%;
-  --destructive-foreground: 45 33% 96%;
-  
-  --border: 46 20% 85%;
-  --input: 46 20% 85%;
-  --ring: 153 57% 15%;
-  
-  --sidebar: 153 57% 12%;
-  --sidebar-foreground: 45 33% 96%;
-  --sidebar-border: 153 50% 18%;
-  --sidebar-primary: 46 65% 52%;
-  --sidebar-primary-foreground: 153 57% 10%;
-  --sidebar-accent: 153 50% 18%;
-  --sidebar-accent-foreground: 45 33% 96%;
-  --sidebar-ring: 46 65% 52%;
+  /* Majlis: warm sand, ink, terracotta and teal */
+  --background: 35 49% 92%; /* Sand */
+  --foreground: 21 29% 15%; /* Warm ink */
+  --card: 33 100% 98%;
+  --card-foreground: 21 29% 15%;
+  --card-border: 32 37% 82%;
+  --popover: 33 100% 98%;
+  --popover-foreground: 21 29% 15%;
+  --popover-border: 32 37% 82%;
 
-  --app-font-sans: 'Outfit', 'Amiri Quran', sans-serif;
+  --primary: 14 60% 41%; /* Terracotta */
+  --primary-foreground: 33 100% 98%;
+  --secondary: 182 41% 28%; /* Teal */
+  --secondary-foreground: 35 49% 92%;
+
+  --muted: 32 57% 89%;
+  --muted-foreground: 24 18% 36%;
+  --accent: 32 57% 89%;
+  --accent-foreground: 21 29% 15%;
+  --destructive: 0 70% 42%;
+  --destructive-foreground: 33 100% 98%;
+
+  --border: 32 37% 82%;
+  --input: 32 37% 82%;
+  --ring: 14 60% 41%;
+
+  --sidebar: 33 46% 88%;
+  --sidebar-foreground: 21 29% 15%;
+  --sidebar-border: 32 37% 80%;
+  --sidebar-primary: 14 60% 41%;
+  --sidebar-primary-foreground: 33 100% 98%;
+  --sidebar-accent: 28 41% 82%;
+  --sidebar-accent-foreground: 21 29% 15%;
+  --sidebar-ring: 14 60% 41%;
+
+  --app-font-sans: 'Nunito Sans', 'Amiri Quran', sans-serif;
   --app-font-serif: 'Fraunces', Georgia, serif;
   --app-font-mono: Menlo, monospace;
-  --radius: 0.5rem;
+  --radius: 0.875rem;
 }
 
 .dark {
-  --background: 153 57% 8%; /* Very Deep Green */
-  --foreground: 45 33% 92%; /* Soft Cream */
-  --card: 153 50% 10%;
-  --card-foreground: 45 33% 92%;
-  --card-border: 153 40% 18%;
-  --popover: 153 50% 10%;
-  --popover-foreground: 45 33% 92%;
-  --popover-border: 153 40% 18%;
-  
-  --primary: 46 65% 52%; /* Sand / Gold */
-  --primary-foreground: 153 57% 10%;
-  --secondary: 153 40% 16%; 
-  --secondary-foreground: 45 33% 92%;
-  
-  --muted: 153 40% 15%;
-  --muted-foreground: 45 20% 60%;
-  --accent: 153 40% 18%;
-  --accent-foreground: 45 33% 92%;
-  --destructive: 0 60% 40%;
-  --destructive-foreground: 45 33% 92%;
-  
-  --border: 153 40% 18%;
-  --input: 153 40% 18%;
-  --ring: 46 65% 52%;
-  
-  --sidebar: 153 60% 6%;
-  --sidebar-foreground: 45 33% 92%;
-  --sidebar-border: 153 40% 15%;
-  --sidebar-primary: 46 65% 52%;
-  --sidebar-primary-foreground: 153 57% 10%;
-  --sidebar-accent: 153 40% 15%;
-  --sidebar-accent-foreground: 45 33% 92%;
-  --sidebar-ring: 46 65% 52%;
+  --background: 21 25% 9%;
+  --foreground: 33 45% 90%;
+  --card: 21 22% 12%;
+  --card-foreground: 33 45% 90%;
+  --card-border: 21 20% 20%;
+  --popover: 21 22% 12%;
+  --popover-foreground: 33 45% 90%;
+  --popover-border: 21 20% 20%;
+
+  --primary: 14 65% 60%;
+  --primary-foreground: 21 29% 10%;
+  --secondary: 182 35% 32%;
+  --secondary-foreground: 33 45% 92%;
+
+  --muted: 21 20% 16%;
+  --muted-foreground: 30 20% 68%;
+  --accent: 21 20% 18%;
+  --accent-foreground: 33 45% 90%;
+  --destructive: 0 60% 45%;
+  --destructive-foreground: 33 45% 92%;
+
+  --border: 21 20% 20%;
+  --input: 21 20% 20%;
+  --ring: 14 65% 60%;
+
+  --sidebar: 21 25% 7%;
+  --sidebar-foreground: 33 45% 90%;
+  --sidebar-border: 21 20% 16%;
+  --sidebar-primary: 14 65% 60%;
+  --sidebar-primary-foreground: 21 29% 10%;
+  --sidebar-accent: 21 20% 16%;
+  --sidebar-accent-foreground: 33 45% 90%;
+  --sidebar-ring: 14 65% 60%;
 }
 
 @layer base {
@@ -183,4 +184,22 @@
 .prose blockquote :dir(rtl) {
   font-style: normal;
   font-weight: 400;
+}
+
+/* Majlis landing: a lantern that sways gently */
+@keyframes majlis-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+.majlis-lamp {
+  transform-origin: 50% 0;
+  animation: majlis-sway 6s ease-in-out infinite;
+}
+@keyframes majlis-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.majlis-fade-in { animation: majlis-fade-in 0.4s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .majlis-lamp, .majlis-fade-in { animation: none; }
 }
