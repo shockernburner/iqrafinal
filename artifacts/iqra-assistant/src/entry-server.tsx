@@ -31,9 +31,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/",
     outFile: "index.html",
-    title: "IQRA Assistant — Islamic Ethics & Leadership Guidance",
+    title: "IQRA — Islamic Ethics & Leadership Guidance",
     description:
-      "IQRA Assistant offers wisdom and guidance rooted in traditional Islamic texts on ethics and leadership. Sign in or create a free account to start reflecting.",
+      "IQRA offers wisdom and guidance rooted in traditional Islamic texts on ethics and leadership. Sign in or create a free account to start reflecting.",
     robots: "index, follow",
     canonicalPath: "/",
     Component: Landing,
@@ -41,9 +41,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/login",
     outFile: "login/index.html",
-    title: "Sign In — IQRA Assistant",
+    title: "Sign In — IQRA",
     description:
-      "Sign in to your IQRA Assistant account to continue your conversations on Islamic ethics and leadership.",
+      "Sign in to your IQRA account to continue your conversations on Islamic ethics and leadership.",
     robots: "noindex, follow",
     canonicalPath: "/login",
     Component: Login,
@@ -51,9 +51,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/register",
     outFile: "register/index.html",
-    title: "Create Account — IQRA Assistant",
+    title: "Create Account — IQRA",
     description:
-      "Create a free IQRA Assistant account to start receiving guidance rooted in traditional Islamic ethics and leadership texts.",
+      "Create a free IQRA account to start receiving guidance rooted in traditional Islamic ethics and leadership texts.",
     robots: "noindex, follow",
     canonicalPath: "/register",
     Component: Register,
@@ -61,9 +61,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/donors",
     outFile: "donors/index.html",
-    title: "Our Donors — IQRA Assistant",
+    title: "Our Donors — IQRA",
     description:
-      "The generous donors whose support keeps IQRA Assistant free and growing for every seeker of Islamic guidance.",
+      "The generous donors whose support keeps IQRA free and growing for every seeker of Islamic guidance.",
     robots: "index, follow",
     canonicalPath: "/donors",
     Component: Donors,
@@ -71,9 +71,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/corporate-sponsors",
     outFile: "corporate-sponsors/index.html",
-    title: "Our Corporate Sponsors — IQRA Assistant",
+    title: "Our Corporate Sponsors — IQRA",
     description:
-      "The organisations whose sponsorship helps keep IQRA Assistant free for every seeker of Islamic guidance.",
+      "The organisations whose sponsorship helps keep IQRA free for every seeker of Islamic guidance.",
     robots: "index, follow",
     canonicalPath: "/corporate-sponsors",
     Component: CorporateSponsors,
@@ -81,8 +81,8 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/terms",
     outFile: "terms/index.html",
-    title: "Terms of Service — IQRA Assistant",
-    description: "The terms that govern your use of IQRA Assistant.",
+    title: "Terms of Service — IQRA",
+    description: "The terms that govern your use of IQRA.",
     robots: "index, follow",
     canonicalPath: "/terms",
     Component: Terms,
@@ -90,8 +90,8 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/privacy",
     outFile: "privacy/index.html",
-    title: "Privacy Policy — IQRA Assistant",
-    description: "How IQRA Assistant collects, uses, and protects your data.",
+    title: "Privacy Policy — IQRA",
+    description: "How IQRA collects, uses, and protects your data.",
     robots: "index, follow",
     canonicalPath: "/privacy",
     Component: Privacy,
@@ -99,8 +99,8 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/forgot-password",
     outFile: "forgot-password/index.html",
-    title: "Reset Password — IQRA Assistant",
-    description: "Request a password reset link for your IQRA Assistant account.",
+    title: "Reset Password — IQRA",
+    description: "Request a password reset link for your IQRA account.",
     robots: "noindex, follow",
     canonicalPath: "/forgot-password",
     Component: ForgotPassword,
@@ -108,8 +108,8 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/reset-password",
     outFile: "reset-password/index.html",
-    title: "Set a New Password — IQRA Assistant",
-    description: "Choose a new password for your IQRA Assistant account.",
+    title: "Set a New Password — IQRA",
+    description: "Choose a new password for your IQRA account.",
     robots: "noindex, follow",
     canonicalPath: "/reset-password",
     Component: ResetPassword,

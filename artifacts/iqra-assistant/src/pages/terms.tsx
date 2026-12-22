@@ -5,8 +5,8 @@ import { LegalDisclaimerBanner, LegalFooter, LEGAL_LAST_UPDATED } from "@/compon
 
 export default function Terms() {
   useSeo({
-    title: "Terms of Service — IQRA Assistant",
-    description: "The terms that govern your use of IQRA Assistant.",
+    title: "Terms of Service — IQRA",
+    description: "The terms that govern your use of IQRA.",
     robots: "index, follow",
     canonicalPath: "/terms",
   });
@@ -16,7 +16,7 @@ export default function Terms() {
       <header className="border-b border-border/50">
         <div className="max-w-3xl mx-auto flex items-center gap-3 px-4 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <img src={logoPng} alt="IQRA Assistant" className="w-8 h-8 rounded-sm object-contain" />
+            <img src={logoPng} alt="IQRA" className="w-8 h-8 rounded-sm object-contain" />
             <span className="font-serif font-semibold text-xl tracking-wide">IQRA</span>
           </Link>
           <Link href="/" className="ml-auto text-sm text-primary hover:underline">
@@ -35,8 +35,8 @@ export default function Terms() {
           <section>
             <h2 className="font-serif text-xl font-semibold mb-2">1. Acceptance of these Terms</h2>
             <p>
-              These Terms of Service ("Terms") govern your access to and use of IQRA Assistant
-              (the "Service"), operated by IQRA Assistant ("we", "us", or "our"). By creating an
+              These Terms of Service ("Terms") govern your access to and use of IQRA
+              (the "Service"), operated by IQRA ("we", "us", or "our"). By creating an
               account, checking the acceptance boxes presented to you, or otherwise using the
               Service, you agree to be bound by these Terms and by our{" "}
               <Link href="/privacy" className="text-primary hover:underline">Privacy Policy</Link>.
@@ -47,7 +47,7 @@ export default function Terms() {
           <section>
             <h2 className="font-serif text-xl font-semibold mb-2">2. What the Service is (and is not)</h2>
             <p>
-              IQRA Assistant is an educational tool that provides reflections and general guidance
+              IQRA is an educational tool that provides reflections and general guidance
               rooted in traditional Islamic ethics and leadership texts, generated with the help of
               artificial intelligence. It is intended for personal reflection and learning only.
             </p>

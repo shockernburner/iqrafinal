@@ -11,7 +11,7 @@ export function PublicFooter() {
         <a href="mailto:contact@iqra.live" className="hover:text-primary hover:underline">Contact</a>
       </div>
       <p className="text-center text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} IQRA Assistant
+        &copy; {new Date().getFullYear()} IQRA
       </p>
     </footer>
   );

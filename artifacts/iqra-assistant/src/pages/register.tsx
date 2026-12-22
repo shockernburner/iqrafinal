@@ -29,8 +29,8 @@ const registerSchema = z
 
 export default function Register() {
   useSeo({
-    title: "Create Account — IQRA Assistant",
-    description: "Create a free IQRA Assistant account to start receiving guidance rooted in traditional Islamic ethics and leadership texts.",
+    title: "Create Account — IQRA",
+    description: "Create a free IQRA account to start receiving guidance rooted in traditional Islamic ethics and leadership texts.",
     robots: "noindex, follow",
     canonicalPath: "/register",
   });
@@ -52,7 +52,7 @@ export default function Register() {
     mutation: {
       onSuccess: (user) => {
         queryClient.setQueryData(getGetSessionQueryKey(), { user });
-        toast({ title: "Account created", description: "Welcome to IQRA Assistant." });
+        toast({ title: "Account created", description: "Welcome to IQRA." });
         setLocation("/");
       },
       onError: (error: any) => {
@@ -73,9 +73,9 @@ export default function Register() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
-          <img src={logoPng} alt="IQRA Assistant" className="w-16 h-16 rounded-md mb-4 shadow-md" />
-          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA Assistant</h1>
-          <p className="text-muted-foreground mt-2 text-center">Wisdom and guidance rooted in tradition</p>
+          <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+          <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
+          <p className="text-muted-foreground mt-2 text-center">Classical wisdom for principled decisions</p>
         </div>
 
         <Card className="border-border/50 shadow-lg shadow-primary/5">

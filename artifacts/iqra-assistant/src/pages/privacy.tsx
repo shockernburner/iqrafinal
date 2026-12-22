@@ -5,8 +5,8 @@ import { LegalDisclaimerBanner, LegalFooter, LEGAL_LAST_UPDATED } from "@/compon
 
 export default function Privacy() {
   useSeo({
-    title: "Privacy Policy — IQRA Assistant",
-    description: "How IQRA Assistant collects, uses, and protects your data.",
+    title: "Privacy Policy — IQRA",
+    description: "How IQRA collects, uses, and protects your data.",
     robots: "index, follow",
     canonicalPath: "/privacy",
   });
@@ -16,7 +16,7 @@ export default function Privacy() {
       <header className="border-b border-border/50">
         <div className="max-w-3xl mx-auto flex items-center gap-3 px-4 py-4">
           <Link href="/" className="flex items-center gap-3">
-            <img src={logoPng} alt="IQRA Assistant" className="w-8 h-8 rounded-sm object-contain" />
+            <img src={logoPng} alt="IQRA" className="w-8 h-8 rounded-sm object-contain" />
             <span className="font-serif font-semibold text-xl tracking-wide">IQRA</span>
           </Link>
           <Link href="/" className="ml-auto text-sm text-primary hover:underline">
@@ -35,7 +35,7 @@ export default function Privacy() {
           <section>
             <h2 className="font-serif text-xl font-semibold mb-2">1. Who we are</h2>
             <p>
-              IQRA Assistant ("we", "us", or "our") operates the IQRA Assistant service. This Privacy
+              IQRA ("we", "us", or "our") operates the IQRA service. This Privacy
               Policy explains what personal data we collect, how we use it, and the choices you have.
               For any privacy question, contact us at{" "}
               <a href="mailto:contact@iqra.live" className="text-primary hover:underline">
@@ -104,7 +104,7 @@ export default function Privacy() {
               <a href="mailto:contact@iqra.live" className="text-primary hover:underline">
                 contact@iqra.live
               </a>. You can also request deletion of your account and associated data. If you signed in
-              with Google, you can additionally revoke IQRA Assistant's access at any time from your Google
+              with Google, you can additionally revoke IQRA's access at any time from your Google
               Account settings (Security → Third-party apps &amp; services).
             </p>
           </section>

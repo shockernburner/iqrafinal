@@ -62,7 +62,7 @@ export default function Donate() {
             <div className="inline-flex items-center justify-center p-4 bg-primary/10 text-primary rounded-full mb-6">
               <Heart className="w-8 h-8 fill-primary" />
             </div>
-            <h1 className="text-4xl font-serif font-bold text-foreground mb-4">Support IQRA Assistant</h1>
+            <h1 className="text-4xl font-serif font-bold text-foreground mb-4">Support IQRA</h1>
             <p className="text-lg text-muted-foreground max-w-md mx-auto">
               Your contribution helps maintain the servers and continue expanding the knowledge base of traditional Islamic wisdom.
             </p>

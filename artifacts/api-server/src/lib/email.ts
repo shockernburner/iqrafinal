@@ -49,8 +49,8 @@ function emailLayout(options: { preheader: string; bodyHtml: string }) {
           <tr>
             <td style="background-color:${BRAND_GREEN};padding:28px 40px;text-align:center;">
               <img src="${APP_URL}/favicon.png" width="48" height="48" alt="IQRA" style="display:inline-block;border-radius:8px;" />
-              <div style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px;margin-top:12px;">IQRA Assistant</div>
-              <div style="color:${BRAND_GOLD};font-size:13px;margin-top:4px;font-style:italic;">Wisdom and guidance rooted in tradition</div>
+              <div style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px;margin-top:12px;">IQRA</div>
+              <div style="color:${BRAND_GOLD};font-size:13px;margin-top:4px;font-style:italic;">Classical wisdom for principled decisions</div>
             </td>
           </tr>
           <tr>
@@ -61,7 +61,7 @@ function emailLayout(options: { preheader: string; bodyHtml: string }) {
           <tr>
             <td style="padding:20px 40px;background-color:${BRAND_CREAM};border-top:1px solid #e5e0d5;text-align:center;">
               <div style="color:#6b6b5f;font-size:12px;line-height:1.6;">
-                IQRA Assistant &middot; <a href="${APP_URL}" style="color:${BRAND_GREEN};text-decoration:none;">iqra.live</a><br />
+                IQRA &middot; <a href="${APP_URL}" style="color:${BRAND_GREEN};text-decoration:none;">iqra.live</a><br />
                 This is an automated message; replies to this address are not monitored.
               </div>
             </td>
@@ -87,7 +87,7 @@ export function renderWelcomeEmailHtml(name: string) {
       preheader: "Your account is ready — start a conversation grounded in traditional Islamic guidance.",
       bodyHtml: `
         <p style="margin:0 0 16px;">Assalamu alaikum ${escapeHtml(name)},</p>
-        <p style="margin:0 0 16px;">Welcome to IQRA Assistant. Your account has been created, and your personal chat is ready whenever you are.</p>
+        <p style="margin:0 0 16px;">Welcome to IQRA. Your account has been created, and your personal chat is ready whenever you are.</p>
         <p style="margin:0 0 16px;">Ask about ethics, leadership, and daily conduct — every answer is grounded in traditional Islamic texts and scholarship.</p>
         <div style="text-align:center;">${ctaButton("Start a Conversation", APP_URL)}</div>
         <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">May your journey of reflection be a source of benefit.</p>
@@ -104,7 +104,7 @@ export async function sendWelcomeEmail(to: string, name: string) {
   await sendEmail({
     from,
     to,
-    subject: "Welcome to IQRA Assistant",
+    subject: "Welcome to IQRA",
     html: renderWelcomeEmailHtml(name),
   });
 }
@@ -124,7 +124,7 @@ export function renderDonationThankYouEmailHtml(amountCents: number) {
             </td>
           </tr>
         </table>
-        <p style="margin:0 0 16px;">Your support keeps IQRA Assistant available and growing — helping more people find guidance rooted in traditional knowledge.</p>
+        <p style="margin:0 0 16px;">Your support keeps IQRA available and growing — helping more people find guidance rooted in traditional knowledge.</p>
         <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">"The believer's shade on the Day of Resurrection will be their charity." — Tirmidhi</p>
       `.trim(),
   });
@@ -139,17 +139,17 @@ export async function sendDonationThankYouEmail(to: string, amountCents: number)
   await sendEmail({
     from,
     to,
-    subject: "Thank you for supporting IQRA Assistant",
+    subject: "Thank you for supporting IQRA",
     html: renderDonationThankYouEmailHtml(amountCents),
   });
 }
 
 export function renderPasswordResetEmailHtml(name: string, resetUrl: string) {
   return emailLayout({
-      preheader: "Reset your IQRA Assistant password — this link expires in 1 hour.",
+      preheader: "Reset your IQRA password — this link expires in 1 hour.",
       bodyHtml: `
         <p style="margin:0 0 16px;">Assalamu alaikum ${escapeHtml(name)},</p>
-        <p style="margin:0 0 16px;">We received a request to reset the password for your IQRA Assistant account. Choose a new password using the button below. For your security, this link expires in one hour.</p>
+        <p style="margin:0 0 16px;">We received a request to reset the password for your IQRA account. Choose a new password using the button below. For your security, this link expires in one hour.</p>
         <div style="text-align:center;">${ctaButton("Reset Password", resetUrl)}</div>
         <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">If you didn't request this, you can safely ignore this email — your password will not be changed.</p>
       `.trim(),
@@ -169,7 +169,7 @@ export async function sendPasswordResetEmail(to: string, name: string, token: st
   await sendEmail({
     from,
     to,
-    subject: "Reset your IQRA Assistant password",
+    subject: "Reset your IQRA password",
     html: renderPasswordResetEmailHtml(name, resetUrl),
   });
 }

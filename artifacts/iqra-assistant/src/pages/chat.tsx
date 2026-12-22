@@ -187,7 +187,7 @@ export default function Chat() {
   const handleShare = async (text: string) => {
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: "IQRA Assistant", text });
+        await navigator.share({ title: "IQRA", text });
       } else {
         await navigator.clipboard.writeText(text);
         setCopiedId("share-fallback");
@@ -395,7 +395,7 @@ export default function Chat() {
             
             {!chatId && (
               <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6 opacity-80">
-                <h2 className="font-serif text-3xl text-foreground">Seek knowledge from the cradle to the grave.</h2>
+                <h2 className="font-serif text-3xl text-foreground">Classical wisdom for principled decisions.</h2>
                 <p className="text-muted-foreground max-w-md">
                   Ask questions about Islamic ethics, seek guidance on dilemmas, or explore teachings from traditional scholarship.
                 </p>

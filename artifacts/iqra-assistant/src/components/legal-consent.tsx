@@ -40,7 +40,7 @@ export default function LegalConsent() {
     <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg">
         <div className="flex flex-col items-center mb-6">
-          <img src={logoPng} alt="IQRA Assistant" className="w-14 h-14 rounded-md mb-3 shadow-md" />
+          <img src={logoPng} alt="IQRA" className="w-14 h-14 rounded-md mb-3 shadow-md" />
           <h1 className="font-serif text-2xl font-bold text-foreground">Before you continue</h1>
         </div>
 
@@ -48,7 +48,7 @@ export default function LegalConsent() {
           <CardHeader>
             <CardTitle className="font-serif text-xl">Review our legal documents</CardTitle>
             <CardDescription>
-              To use IQRA Assistant, please review and accept the documents below.
+              To use IQRA, please review and accept the documents below.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">

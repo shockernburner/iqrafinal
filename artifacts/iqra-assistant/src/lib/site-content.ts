@@ -5,9 +5,9 @@ import { useGetSiteContent } from "@workspace/api-client-react";
 // prerendered (SSR, no-fetch) HTML and any pre-load render show real content;
 // admin edits saved to `site_content` are merged over these at runtime.
 export const DEFAULT_HERO: SiteHero = {
-  title: "Wisdom and guidance rooted in tradition",
+  title: "Classical wisdom for principled decisions",
   subtitle:
-    "IQRA Assistant is an Islamic ethics and leadership companion for reflection. Ask questions about character, conduct, and decision-making, and receive answers grounded in traditional texts — not generic chatbot advice.",
+    "IQRA is an Islamic ethics and leadership companion for reflection. Ask questions about character, conduct, and decision-making, and receive answers grounded in traditional texts — not generic chatbot advice.",
 };
 
 export const DEFAULT_PILLARS: SitePillar[] = [

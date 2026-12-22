@@ -10,9 +10,9 @@ import { PublicFooter } from "@/components/public-footer";
 
 export default function Donors() {
   useSeo({
-    title: "Our Donors — IQRA Assistant",
+    title: "Our Donors — IQRA",
     description:
-      "The generous donors whose support keeps IQRA Assistant free and growing for every seeker of Islamic guidance.",
+      "The generous donors whose support keeps IQRA free and growing for every seeker of Islamic guidance.",
     robots: "index, follow",
     canonicalPath: "/donors",
   });
@@ -24,8 +24,8 @@ export default function Donors() {
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between max-w-5xl mx-auto px-6 py-6">
         <Link href="/" className="flex items-center gap-3">
-          <img src={logoPng} alt="IQRA Assistant" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-bold text-foreground">IQRA Assistant</span>
+          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
+          <span className="font-serif text-xl font-bold text-foreground">IQRA</span>
         </Link>
         <nav className="flex items-center gap-3">
           <Link href="/donate">

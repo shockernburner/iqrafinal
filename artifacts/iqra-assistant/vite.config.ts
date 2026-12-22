@@ -38,12 +38,12 @@ export default defineConfig({
       injectRegister: "auto",
       includeAssets: ["favicon.png", "apple-touch-icon.png", "opengraph.jpg", "robots.txt"],
       manifest: {
-        name: "IQRA Assistant",
+        name: "IQRA",
         short_name: "IQRA",
         description:
           "Islamic ethics and leadership guidance rooted in traditional texts.",
-        theme_color: "#103D2B",
-        background_color: "#F7F4EC",
+        theme_color: "#A9472A",
+        background_color: "#F5EDE2",
         display: "standalone",
         orientation: "portrait-primary",
         categories: ["education", "lifestyle"],

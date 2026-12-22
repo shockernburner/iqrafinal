@@ -16,7 +16,7 @@ export default function ThankYou() {
           
           <div className="space-y-4 text-muted-foreground text-lg">
             <p>
-              Thank you for your generous support. Your contribution directly helps sustain and improve IQRA Assistant.
+              Thank you for your generous support. Your contribution directly helps sustain and improve IQRA.
             </p>
             <p>
               May your wealth be blessed and increased.
