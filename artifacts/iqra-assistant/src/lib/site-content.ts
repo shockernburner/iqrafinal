@@ -32,8 +32,8 @@ export const DEFAULT_VISION_HERO: SiteHero = {
 };
 
 export const DEFAULT_POPUP: DonationPopup = {
-  title: "Help keep IQRA free for every seeker",
-  body: "IQRA was built for people who seek answers the Islamic way. Our aim is to reach every believer in the world and keep growing our knowledge base — which means upgrading servers, GPUs, and infrastructure, and that carries real cost. If this work has value to you, please consider supporting it. Every small donation is sadaqah jāriyah that helps others learn.",
+  title: "Help more people ask IQRA",
+  body: "Everyone can ask IQRA some questions free. Each answer costs us money, so question packs cover the rest for now. Your donation helps pay for the free questions. With enough donors and sponsors, we hope to make IQRA free for everyone. Every small donation is sadaqah jāriyah that helps others learn.",
   supportLabel: "Support us",
   laterLabel: "OK, I'll do it later",
 };
