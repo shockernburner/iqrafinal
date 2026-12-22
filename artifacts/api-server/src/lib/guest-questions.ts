@@ -5,13 +5,20 @@ import { pool } from "@workspace/db";
  * Questions from visitors who haven't signed up: a few, on Haiku, before
  * they're asked to create an account (which brings the Sonnet free trial).
  *
- * A visitor is the random id in their `iqra_guest` cookie. Clearing the cookie
- * gives a new id, so each IP also has a daily cap, high enough for a shared
- * network (a mosque, a campus). Only a salted hash of the IP is stored.
- * Both limits are settings.
+ * The limit is a total per device, never refilled. A browser can't name a
+ * device for good, so a device is the random id kept twice: in the
+ * `iqra_guest` cookie and in the app's local storage (sent as the
+ * `X-Iqra-Guest` header). Questions under either id count, so clearing one of
+ * them gives nothing back. As a safety net against someone clearing both over
+ * and over, each IP also has a high daily cap, well above what a shared
+ * network (a mosque, a campus) uses. Only a salted hash of the IP is stored.
+ * All visitors together also have a daily spending limit (US$, UTC day), so
+ * a rush or abuse can't run up a surprise bill: once it is reached, visitors
+ * are asked to sign up or come back tomorrow. These limits are settings.
  */
 
 export const GUEST_COOKIE_NAME = "iqra_guest";
+export const GUEST_HEADER_NAME = "x-iqra-guest";
 export const GUEST_PROMPT_MAX_CHARS = 2000;
 
 function intSetting(name: string, fallback: number): number {
@@ -19,10 +26,19 @@ function intSetting(name: string, fallback: number): number {
   return Number.isInteger(value) && value >= 0 ? value : fallback;
 }
 
+function numberSetting(name: string, fallback: number): number {
+  const value = Number(process.env[name]);
+  return process.env[name] && Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
+/** What an answer still being written is counted as, until its real cost is recorded. */
+const IN_FLIGHT_ESTIMATE_USD = 0.002;
+
 export function guestLimits() {
   return {
     questions: intSetting("GUEST_QUESTIONS", 10),
-    perIpPerDay: intSetting("GUEST_QUESTIONS_PER_IP_PER_DAY", 40),
+    perIpPerDay: intSetting("GUEST_QUESTIONS_PER_IP_PER_DAY", 200),
+    dailyBudgetUsd: numberSetting("GUEST_DAILY_BUDGET_USD", 5),
   };
 }
 
@@ -34,31 +50,37 @@ export function hashIp(ip: string | null): string | null {
 }
 
 export type GuestGrant = { ok: true; usageId: string; left: number };
-export type GuestRefusal = { ok: false; status: 402 | 429; code: "guest_limit_reached" | "guest_ip_limit_reached"; error: string };
+export type GuestRefusal = { ok: false; status: 402 | 429; code: "guest_limit_reached" | "guest_ip_limit_reached" | "guest_budget_reached"; error: string };
 
-async function usedBy(query: (sql: string, values: unknown[]) => Promise<{ rows: { n: string }[] }>, guestId: string) {
-  const { rows } = await query("SELECT count(*) AS n FROM question_usage WHERE guest_id = $1", [guestId]);
+async function usedBy(query: (sql: string, values: unknown[]) => Promise<{ rows: { n: string }[] }>, guestIds: string[]) {
+  const { rows } = await query("SELECT count(*) AS n FROM question_usage WHERE guest_id = ANY($1::uuid[])", [guestIds]);
   return Number(rows[0]?.n ?? 0);
 }
 
-/** How many questions this visitor has left. */
-export async function guestQuestionsLeft(guestId: string | null): Promise<number> {
+/** How many questions this device has left, counting all of its ids. */
+export async function guestQuestionsLeft(guestIds: string[]): Promise<number> {
   const { questions } = guestLimits();
-  if (!guestId) return questions;
-  return Math.max(questions - (await usedBy((s, v) => pool.query(s, v), guestId)), 0);
+  if (guestIds.length === 0) return questions;
+  return Math.max(questions - (await usedBy((s, v) => pool.query(s, v), guestIds)), 0);
 }
 
-/** Uses up one of the visitor's questions, or refuses. */
-export async function takeGuestQuestion(guestId: string, ipHash: string | null): Promise<GuestGrant | GuestRefusal> {
+/**
+ * Uses up one of the device's questions, or refuses. The question is recorded
+ * under the first id; all of them are counted.
+ */
+export async function takeGuestQuestion(guestIds: string[], ipHash: string | null): Promise<GuestGrant | GuestRefusal> {
+  const guestId = guestIds[0]!;
   const limits = guestLimits();
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
     // Two questions sent at once take turns, so neither can go past a limit.
-    await client.query("SELECT pg_advisory_xact_lock(hashtext('guest:' || $1))", [guestId]);
+    for (const id of [...guestIds].sort()) {
+      await client.query("SELECT pg_advisory_xact_lock(hashtext('guest:' || $1))", [id]);
+    }
     if (ipHash) await client.query("SELECT pg_advisory_xact_lock(hashtext('guest-ip:' || $1))", [ipHash]);
 
-    const used = await usedBy((s, v) => client.query(s, v), guestId);
+    const used = await usedBy((s, v) => client.query(s, v), guestIds);
     if (used >= limits.questions) {
       await client.query("ROLLBACK");
       return {
@@ -82,6 +104,21 @@ export async function takeGuestQuestion(guestId: string, ipHash: string | null):
           error: "Many questions have been asked from your network today. Create a free account to keep asking.",
         };
       }
+    }
+
+    const { rows: spent } = await client.query<{ usd: string | null }>(
+      `SELECT sum(coalesce(cost_usd, $1)) AS usd FROM question_usage
+        WHERE source = 'guest' AND created_at >= date_trunc('day', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'`,
+      [IN_FLIGHT_ESTIMATE_USD],
+    );
+    if (Number(spent[0]?.usd ?? 0) >= limits.dailyBudgetUsd) {
+      await client.query("ROLLBACK");
+      return {
+        ok: false,
+        status: 429,
+        code: "guest_budget_reached",
+        error: "IQRA has answered a lot of visitors today. Create a free account to keep asking, or come back tomorrow.",
+      };
     }
 
     const { rows: usage } = await client.query<{ id: string }>(

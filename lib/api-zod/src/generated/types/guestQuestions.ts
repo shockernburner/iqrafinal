@@ -9,4 +9,6 @@
 export interface GuestQuestions {
   left: number;
   limit: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string | null;
 }

@@ -12,4 +12,5 @@ export type GuestQuotaErrorCode = typeof GuestQuotaErrorCode[keyof typeof GuestQ
 export const GuestQuotaErrorCode = {
   guest_limit_reached: 'guest_limit_reached',
   guest_ip_limit_reached: 'guest_ip_limit_reached',
+  guest_budget_reached: 'guest_budget_reached',
 } as const;

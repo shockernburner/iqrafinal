@@ -9,4 +9,6 @@ import type { ChatResponse } from './chatResponse';
 
 export type GuestChatResponse = ChatResponse & {
   guestQuestionsLeft: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string;
 };

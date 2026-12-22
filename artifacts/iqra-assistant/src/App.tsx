@@ -36,7 +36,7 @@ function ProtectedRoute({ component: Component, adminOnly = false }: { component
   }
 
   if (!user) {
-    return <Redirect to="/login" />;
+    return <Redirect to="/" />;
   }
 
   // Signed-in users must accept the current legal documents before doing anything else.

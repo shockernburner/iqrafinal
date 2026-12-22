@@ -320,7 +320,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/GuestQuotaError"
         "429":
-          description: Too many questions from this network today
+          description: Too many questions from this network today, or visitors' daily spending limit reached
           content:
             application/json:
               schema:
@@ -1836,20 +1836,27 @@ components:
           enum: [quota_exhausted, attachment_credits_exhausted, voice_minutes_exhausted]
     GuestQuestions:
       type: object
-      required: [left, limit]
+      required: [left, limit, guestId]
       properties:
         left:
           type: integer
         limit:
           type: integer
+        guestId:
+          type: string
+          nullable: true
+          description: The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest
     GuestChatResponse:
       allOf:
         - $ref: "#/components/schemas/ChatResponse"
         - type: object
-          required: [guestQuestionsLeft]
+          required: [guestQuestionsLeft, guestId]
           properties:
             guestQuestionsLeft:
               type: integer
+            guestId:
+              type: string
+              description: The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest
     GuestQuotaError:
       type: object
       required: [error, code]
@@ -1858,7 +1865,7 @@ components:
           type: string
         code:
           type: string
-          enum: [guest_limit_reached, guest_ip_limit_reached]
+          enum: [guest_limit_reached, guest_ip_limit_reached, guest_budget_reached]
     BillingStatus:
       type: object
       required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable]

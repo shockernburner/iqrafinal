@@ -8,6 +8,32 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { RTL_AWARE, forArabicFont } from "@/lib/answer-markdown";
 
+// The device's visitor id, kept here as well as in a cookie: questions under
+// either count, so clearing one gives no questions back.
+const GUEST_ID_KEY = "iqra-guest-id";
+
+function storedGuestId(): string | null {
+  try {
+    return localStorage.getItem(GUEST_ID_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function keepGuestId(id: string | null | undefined) {
+  if (!id) return;
+  try {
+    localStorage.setItem(GUEST_ID_KEY, id);
+  } catch {
+    // Private mode: the cookie still holds it.
+  }
+}
+
+function guestHeaders(): RequestInit {
+  const id = storedGuestId();
+  return id ? { headers: { "X-Iqra-Guest": id } } : {};
+}
+
 function errorText(error: unknown): string {
   const data = (error as { data?: { error?: unknown } } | null)?.data;
   return typeof data?.error === "string" ? data.error : "IQRA could not answer just now. Please try again.";
@@ -22,6 +48,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
   const { data: quota } = useGetGuestQuestions({
     // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
     query: { retry: false },
+    request: guestHeaders(),
   });
   const [input, setInput] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -32,6 +59,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
 
   useEffect(() => {
     if (quota && left === null) setLeft(quota.left);
+    keepGuestId(quota?.guestId);
   }, [quota, left]);
 
   const limit = quota?.limit ?? 10;
@@ -45,14 +73,15 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
     setAsked(prompt);
     setAnswer(null);
     try {
-      const response = await sendGuestChat({ prompt });
+      const response = await sendGuestChat({ prompt }, guestHeaders());
+      keepGuestId(response.guestId);
       setAnswer(response.directAnswer);
       setLeft(response.guestQuestionsLeft);
       setInput("");
     } catch (err) {
       setError(errorText(err));
       const code = (err as { data?: { code?: unknown } } | null)?.data?.code;
-      if (code === "guest_limit_reached" || code === "guest_ip_limit_reached") setLeft(0);
+      if (code === "guest_limit_reached") setLeft(0);
     } finally {
       setBusy(false);
       void queryClient.invalidateQueries({ queryKey: getGetGuestQuestionsQueryKey() });

@@ -54,10 +54,15 @@ describe.skipIf(!url)("POST /chat/guest", () => {
     await pool?.end();
   });
 
-  function ask(cookie?: string, prompt = "Is a Shariah card different?") {
+  function ask(cookie?: string, prompt = "Is a Shariah card different?", guestId?: string) {
     return fetch(`${base}/chat/guest`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-forwarded-for": ip, ...(cookie ? { cookie } : {}) },
+      headers: {
+        "content-type": "application/json",
+        "x-forwarded-for": ip,
+        ...(cookie ? { cookie } : {}),
+        ...(guestId ? { "x-iqra-guest": guestId } : {}),
+      },
       body: JSON.stringify({ prompt }),
     });
   }
@@ -75,7 +80,7 @@ describe.skipIf(!url)("POST /chat/guest", () => {
     expect(cookie).toMatch(/^iqra_guest=/);
 
     const left = await fetch(`${base}/chat/guest`, { headers: { cookie } });
-    expect(await left.json()).toEqual({ left: 2, limit: 3 });
+    expect(await left.json()).toEqual({ left: 2, limit: 3, guestId: cookie.split("=")[1] });
 
     expect((await ask(cookie)).status).toBe(200);
     expect((await ask(cookie)).status).toBe(200);
@@ -83,6 +88,23 @@ describe.skipIf(!url)("POST /chat/guest", () => {
     expect(refused.status).toBe(402);
     expect(((await refused.json()) as { code: string }).code).toBe("guest_limit_reached");
     expect(generate).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the device's total when the cookie or local storage is cleared", async () => {
+    const first = await ask();
+    const { guestId } = (await first.json()) as { guestId: string };
+    expect(cookieOf(first)).toBe(`iqra_guest=${guestId}`);
+
+    // Cookie cleared, local storage kept: the same id, and the cookie comes back.
+    const noCookie = await ask(undefined, undefined, guestId);
+    expect(((await noCookie.json()) as { guestQuestionsLeft: number }).guestQuestionsLeft).toBe(1);
+    expect(cookieOf(noCookie)).toBe(`iqra_guest=${guestId}`);
+
+    // Local storage cleared, cookie kept: the app is told the id again.
+    const noStorage = await ask(`iqra_guest=${guestId}`);
+    expect(await noStorage.json()).toMatchObject({ guestQuestionsLeft: 0, guestId });
+
+    expect((await ask(undefined, undefined, guestId)).status).toBe(402);
   });
 
   it("caps one network's questions a day, even with new cookies", async () => {
@@ -99,7 +121,23 @@ describe.skipIf(!url)("POST /chat/guest", () => {
     const cookie = cookieOf(failed);
     await new Promise((resolve) => setTimeout(resolve, 100)); // the refund runs after the reply
     const left = await fetch(`${base}/chat/guest`, { headers: { cookie } });
-    expect(await left.json()).toEqual({ left: 3, limit: 3 });
+    expect(await left.json()).toMatchObject({ left: 3, limit: 3 });
+  });
+
+  it("stops visitor questions for the day once their spending limit is reached", async () => {
+    process.env.GUEST_DAILY_BUDGET_USD = "0.5";
+    const { rows } = await pool.query<{ id: string }>(
+      "INSERT INTO question_usage (source, tier, guest_id, cost_usd) VALUES ('guest', 'haiku', gen_random_uuid(), 0.5) RETURNING id",
+    );
+    try {
+      const refused = await ask();
+      expect(refused.status).toBe(429);
+      expect(((await refused.json()) as { code: string }).code).toBe("guest_budget_reached");
+      expect(generate).not.toHaveBeenCalled();
+    } finally {
+      delete process.env.GUEST_DAILY_BUDGET_USD;
+      await pool.query("DELETE FROM question_usage WHERE id = $1", [rows[0]!.id]);
+    }
   });
 
   it("refuses an empty or overlong question without spending one", async () => {

@@ -34,6 +34,8 @@ export interface QuotaError {
 export interface GuestQuestions {
   left: number;
   limit: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string | null;
 }
 
 export interface SourceLink {
@@ -72,6 +74,8 @@ export interface ChatResponse {
 
 export type GuestChatResponse = ChatResponse & {
   guestQuestionsLeft: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string;
 };
 
 export type GuestQuotaErrorCode = typeof GuestQuotaErrorCode[keyof typeof GuestQuotaErrorCode];
@@ -80,6 +84,7 @@ export type GuestQuotaErrorCode = typeof GuestQuotaErrorCode[keyof typeof GuestQ
 export const GuestQuotaErrorCode = {
   guest_limit_reached: 'guest_limit_reached',
   guest_ip_limit_reached: 'guest_ip_limit_reached',
+  guest_budget_reached: 'guest_budget_reached',
 } as const;
 
 export interface GuestQuotaError {

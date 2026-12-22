@@ -178,7 +178,8 @@ export const SendChatResponse = zod.object({
  */
 export const GetGuestQuestionsResponse = zod.object({
   "left": zod.number(),
-  "limit": zod.number()
+  "limit": zod.number(),
+  "guestId": zod.string().nullable().describe('The device\'s visitor id, for the app to keep in local storage and send as X-Iqra-Guest')
 })
 
 
@@ -204,7 +205,8 @@ export const SendGuestChatResponse = zod.object({
   "responseHeld": zod.boolean().optional(),
   "structured": zod.record(zod.string(), zod.unknown()).nullish()
 }).and(zod.object({
-  "guestQuestionsLeft": zod.number()
+  "guestQuestionsLeft": zod.number(),
+  "guestId": zod.string().describe('The device\'s visitor id, for the app to keep in local storage and send as X-Iqra-Guest')
 }))
 
 

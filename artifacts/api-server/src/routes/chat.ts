@@ -24,6 +24,7 @@ import { trackCost } from "../lib/iqra-llm";
 import { getClientIp } from "../lib/geo";
 import {
   GUEST_COOKIE_NAME,
+  GUEST_HEADER_NAME,
   GUEST_PROMPT_MAX_CHARS,
   guestLimits,
   guestQuestionsLeft,
@@ -86,14 +87,26 @@ router.post("/chat", attachUser, requireUser, requireLegalAccepted, async (req, 
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The visitor's id from their cookie, or null if they have none yet. */
-function guestIdOf(req: Request): string | null {
-  const id = req.cookies?.[GUEST_COOKIE_NAME];
-  return typeof id === "string" && UUID.test(id) ? id : null;
+/**
+ * The device's ids: the one in local storage (sent as a header) first, then
+ * the cookie's, if they differ. Empty for a device that has none yet.
+ */
+function guestIdsOf(req: Request): string[] {
+  const ids = [req.get(GUEST_HEADER_NAME), req.cookies?.[GUEST_COOKIE_NAME]].filter(
+    (id): id is string => typeof id === "string" && UUID.test(id),
+  ).map((id) => id.toLowerCase());
+  return [...new Set(ids)];
 }
 
 router.get("/chat/guest", async (req, res) => {
-  res.json(GetGuestQuestionsResponse.parse({ left: await guestQuestionsLeft(guestIdOf(req)), limit: guestLimits().questions }));
+  const guestIds = guestIdsOf(req);
+  res.json(
+    GetGuestQuestionsResponse.parse({
+      left: await guestQuestionsLeft(guestIds),
+      limit: guestLimits().questions,
+      guestId: guestIds[0] ?? null,
+    }),
+  );
 });
 
 // Visitors who haven't signed up ask a few questions on Haiku.
@@ -108,10 +121,12 @@ router.post("/chat/guest", async (req, res) => {
     res.status(400).json({ error: `Questions can be up to ${GUEST_PROMPT_MAX_CHARS} characters.` });
     return;
   }
-  let guestId = guestIdOf(req);
-  if (!guestId) {
-    guestId = randomUUID();
-    res.cookie(GUEST_COOKIE_NAME, guestId, {
+  const guestIds = guestIdsOf(req);
+  if (guestIds.length === 0) guestIds.push(randomUUID());
+  // The device's id is kept in both the cookie and local storage (the app
+  // stores the guestId it gets back), so clearing one of them gives nothing back.
+  if (req.cookies?.[GUEST_COOKIE_NAME] !== guestIds[0]) {
+    res.cookie(GUEST_COOKIE_NAME, guestIds[0], {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
@@ -119,7 +134,7 @@ router.post("/chat/guest", async (req, res) => {
       path: "/",
     });
   }
-  const grant = await takeGuestQuestion(guestId, hashIp(getClientIp(req.headers) ?? req.socket.remoteAddress ?? null));
+  const grant = await takeGuestQuestion(guestIds, hashIp(getClientIp(req.headers) ?? req.socket.remoteAddress ?? null));
   if (!grant.ok) {
     res.status(grant.status).json({ error: grant.error, code: grant.code });
     return;
@@ -129,7 +144,7 @@ router.post("/chat/guest", async (req, res) => {
       withAbortDeadline((signal) => generateIqraChatResponse(prompt, signal, "haiku"), chatRequestTimeoutMs),
     );
     recordGuestQuestionCost(grant.usageId, usd).catch((err) => logger.error({ err }, "Could not record an answer's cost"));
-    res.json(SendGuestChatResponse.parse({ ...result, guestQuestionsLeft: grant.left }));
+    res.json(SendGuestChatResponse.parse({ ...result, guestQuestionsLeft: grant.left, guestId: guestIds[0] }));
   } catch (err) {
     refundGuestQuestion(grant.usageId).catch((e) => logger.error({ err: e }, "Could not give back a guest question"));
     logger.error({ err }, "Guest chat generation failed");
