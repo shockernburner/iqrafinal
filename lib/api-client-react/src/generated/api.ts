@@ -38,6 +38,7 @@ import type {
   AdminQuestionUsage,
   AdminTrainingList,
   AdminUserList,
+  AppleSignInInput,
   AuthConfig,
   AuthUser,
   BillingCheckoutInput,
@@ -779,6 +780,76 @@ export const useGoogleSignIn = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getGoogleSignInMutationOptions(options));
+    }
+
+export const getAppleSignInUrl = () => {
+
+
+
+
+  return `/api/auth/apple`
+}
+
+/**
+ * @summary Sign in or register with a Sign in with Apple identity token
+ */
+export const appleSignIn = async (appleSignInInput: AppleSignInInput, options?: RequestInit): Promise<AuthUser> => {
+
+  return customFetch<AuthUser>(getAppleSignInUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(appleSignInInput)
+  }
+);}
+
+
+
+
+export const getAppleSignInMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appleSignIn>>, TError,{data: BodyType<AppleSignInInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof appleSignIn>>, TError,{data: BodyType<AppleSignInInput>}, TContext> => {
+
+const mutationKey = ['appleSignIn'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof appleSignIn>>, {data: BodyType<AppleSignInInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  appleSignIn(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AppleSignInMutationResult = NonNullable<Awaited<ReturnType<typeof appleSignIn>>>
+    export type AppleSignInMutationBody = BodyType<AppleSignInInput>
+    export type AppleSignInMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Sign in or register with a Sign in with Apple identity token
+ */
+export const useAppleSignIn = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof appleSignIn>>, TError,{data: BodyType<AppleSignInInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof appleSignIn>>,
+        TError,
+        {data: BodyType<AppleSignInInput>},
+        TContext
+      > => {
+      return useMutation(getAppleSignInMutationOptions(options));
     }
 
 export const getForgotPasswordUrl = () => {

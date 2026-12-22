@@ -49,6 +49,7 @@ export default function Privacy() {
             <ul className="list-disc pl-6 mt-2 space-y-1">
               <li><span className="font-medium">Account information</span> — your name and email address. If you register with email and password, we also store a securely hashed password.</li>
               <li><span className="font-medium">Google sign-in information</span> — if you choose "Continue with Google", Google shares your name, email address, profile picture, and a unique Google account identifier with us. We use these only to create and sign in to your account. We do not receive your Google password, and no password is stored for accounts that sign in with Google.</li>
+              <li><span className="font-medium">Apple sign-in information</span> — if you choose "Continue with Apple", Apple shares a unique Apple account identifier and your email address with us, and your name the first time you sign in. If you choose Hide My Email, Apple gives us a private relay address that forwards to you. We use these only to create and sign in to your account. We do not receive your Apple password.</li>
               <li><span className="font-medium">Conversations</span> — the messages you send and the responses generated for you, stored so you can revisit your reflections.</li>
               <li><span className="font-medium">Donation information</span> — if you donate, our payment provider processes your payment; we receive confirmation details but not your full card number.</li>
               <li><span className="font-medium">Usage and technical data</span> — basic logs (such as timestamps and error information) needed to operate and secure the Service.</li>
@@ -58,7 +59,7 @@ export default function Privacy() {
           <section>
             <h2 className="font-serif text-xl font-semibold mb-2">3. How we use your data</h2>
             <ul className="list-disc pl-6 mt-2 space-y-1">
-              <li>To provide, maintain, and secure the Service, including signing you in with email and password or with Google;</li>
+              <li>To provide, maintain, and secure the Service, including signing you in with email and password, with Google or with Apple;</li>
               <li>To generate responses to your questions and keep your conversation history;</li>
               <li>To read a file you attach to a question. The file is held in memory only while the answer is made, then discarded: we never store it. Your history keeps only its name;</li>
               <li>To hear and answer you in a voice call. Your recording and the spoken answer are held in memory only while the answer is made, then discarded: we never store them. Your history keeps only the words IQRA heard and its answer;</li>
@@ -79,6 +80,8 @@ export default function Privacy() {
               <li><span className="font-medium">Stripe (payments):</span> processes donation payments. We do not store your full card details.</li>
               <li><span className="font-medium">Google (sign-in):</span> if you choose to sign in with Google, Google authenticates you and shares your basic profile information with us. Google's use of your data is governed by the{" "}
                 <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Google Privacy Policy</a>.</li>
+              <li><span className="font-medium">Apple (sign-in):</span> if you choose to sign in with Apple, Apple authenticates you and shares your account identifier and email address with us. Apple's use of your data is governed by the{" "}
+                <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Apple Privacy Policy</a>.</li>
               <li><span className="font-medium">Resend (email):</span> delivers transactional emails such as welcome, donation, and password-reset messages.</li>
             </ul>
           </section>
@@ -88,8 +91,8 @@ export default function Privacy() {
             <p>
               Data is transmitted over encrypted connections (HTTPS) and stored with access controls.
               Passwords are stored only as salted hashes and are never kept in plain text; password-reset
-              links are single-use and expire after one hour. If you sign in with Google, authentication
-              is handled by Google and we store no password for your account. No method of
+              links are single-use and expire after one hour. If you sign in with Google or Apple, authentication
+              is handled by them and we store no password for your account. No method of
               transmission or storage is completely secure, but we take reasonable measures to protect
               your information.
             </p>
@@ -105,7 +108,8 @@ export default function Privacy() {
                 contact@iqra.live
               </a>. You can also request deletion of your account and associated data. If you signed in
               with Google, you can additionally revoke IQRA's access at any time from your Google
-              Account settings (Security → Third-party apps &amp; services).
+              Account settings (Security → Third-party apps &amp; services). If you signed in with Apple,
+              you can stop using Sign in with Apple for IQRA from your Apple Account settings.
             </p>
           </section>
 

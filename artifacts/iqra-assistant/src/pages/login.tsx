@@ -7,7 +7,7 @@ import { useLocation, Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/password-input";
-import { GoogleSignIn } from "@/components/google-sign-in";
+import { SocialSignIn } from "@/components/social-sign-in";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import logoPng from "@/assets/logo.png";
@@ -74,10 +74,10 @@ export default function Login() {
         <Card className="border-border/50 shadow-lg shadow-primary/5">
           <CardHeader>
             <CardTitle className="font-serif text-2xl">Sign In</CardTitle>
-            <CardDescription>Continue with Google, or sign in with your email and password</CardDescription>
+            <CardDescription>Continue with Google or Apple, or sign in with your email and password</CardDescription>
           </CardHeader>
           <CardContent>
-            <GoogleSignIn mode="signin" />
+            <SocialSignIn mode="signin" />
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField

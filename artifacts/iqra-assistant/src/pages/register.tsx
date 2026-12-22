@@ -7,7 +7,7 @@ import { useLocation, Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/password-input";
-import { GoogleSignIn } from "@/components/google-sign-in";
+import { SocialSignIn } from "@/components/social-sign-in";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import logoPng from "@/assets/logo.png";
@@ -83,10 +83,10 @@ export default function Register() {
         <Card className="border-border/50 shadow-lg shadow-primary/5">
           <CardHeader>
             <CardTitle className="font-serif text-2xl">Create Account</CardTitle>
-            <CardDescription>Join to start your journey of reflection — sign up with Google, no password needed</CardDescription>
+            <CardDescription>Join to start your journey of reflection — sign up with Google or Apple, no password needed</CardDescription>
           </CardHeader>
           <CardContent>
-            <GoogleSignIn mode="signup" />
+            <SocialSignIn mode="signup" />
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField

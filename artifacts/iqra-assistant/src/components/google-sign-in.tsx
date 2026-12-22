@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { useGetAuthConfig, useGoogleSignIn, getGetSessionQueryKey } from "@workspace/api-client-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useGoogleSignIn } from "@workspace/api-client-react";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useSignedIn } from "@/hooks/use-signed-in";
 
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 
@@ -45,26 +44,17 @@ function loadGsiScript(): Promise<void> {
   return gsiScriptPromise;
 }
 
-// "Continue with Google" button plus an "or" divider. Renders nothing when the
-// server has no GOOGLE_CLIENT_ID configured.
-export function GoogleSignIn({ mode }: { mode: "signin" | "signup" }) {
-  const [, setLocation] = useLocation();
+// Google's own "Continue with Google" button. Hides itself if Google's script
+// fails to load.
+export function GoogleSignIn({ clientId, mode }: { clientId: string; mode: "signin" | "signup" }) {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
+  const signedIn = useSignedIn();
   const containerRef = useRef<HTMLDivElement>(null);
   const [scriptFailed, setScriptFailed] = useState(false);
 
-  // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
-  const { data: config } = useGetAuthConfig({ query: { staleTime: Infinity, retry: false } });
-  const clientId = config?.googleClientId ?? null;
-
   const googleMutation = useGoogleSignIn({
     mutation: {
-      onSuccess: (user) => {
-        queryClient.setQueryData(getGetSessionQueryKey(), { user });
-        toast({ title: "Welcome", description: "Signed in with Google." });
-        setLocation("/");
-      },
+      onSuccess: (user) => signedIn(user, "Google"),
       onError: (error: any) => {
         toast({
           title: "Google sign-in failed",
@@ -80,7 +70,6 @@ export function GoogleSignIn({ mode }: { mode: "signin" | "signup" }) {
   mutateRef.current = googleMutation.mutate;
 
   useEffect(() => {
-    if (!clientId) return;
     let cancelled = false;
     loadGsiScript()
       .then(() => {
@@ -116,25 +105,16 @@ export function GoogleSignIn({ mode }: { mode: "signin" | "signup" }) {
     };
   }, [clientId, mode]);
 
-  if (!clientId || scriptFailed) return null;
+  if (scriptFailed) return null;
 
   return (
-    <div className="space-y-6 mb-6">
-      <div className="relative flex justify-center min-h-[44px]">
-        <div ref={containerRef} className="w-full flex justify-center" />
-        {googleMutation.isPending && (
-          <div className="absolute inset-0 flex items-center justify-center bg-background/70 rounded-md">
-            <Loader2 className="h-5 w-5 animate-spin text-primary" />
-          </div>
-        )}
-      </div>
-      <div className="flex items-center gap-3">
-        <div className="h-px flex-1 bg-border" />
-        <span className="text-xs uppercase tracking-wide text-muted-foreground">
-          or {mode === "signup" ? "sign up" : "sign in"} with email
-        </span>
-        <div className="h-px flex-1 bg-border" />
-      </div>
+    <div className="relative flex justify-center min-h-[44px]">
+      <div ref={containerRef} className="w-full flex justify-center" />
+      {googleMutation.isPending && (
+        <div className="absolute inset-0 flex items-center justify-center bg-background/70 rounded-md">
+          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+        </div>
+      )}
     </div>
   );
 }

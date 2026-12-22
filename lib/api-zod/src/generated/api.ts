@@ -100,7 +100,8 @@ export const RegisterResponse = zod.object({
  * @summary Public auth configuration (which sign-in providers are enabled)
  */
 export const GetAuthConfigResponse = zod.object({
-  "googleClientId": zod.string().nullable().describe('Google OAuth web client ID, or null when Google sign-in is disabled.')
+  "googleClientId": zod.string().nullable().describe('Google OAuth web client ID, or null when Google sign-in is disabled.'),
+  "appleClientId": zod.string().nullable().describe('Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.')
 })
 
 
@@ -112,6 +113,23 @@ export const GoogleSignInBody = zod.object({
 })
 
 export const GoogleSignInResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "name": zod.string().nullable(),
+  "role": zod.enum(['user', 'admin']),
+  "legalAccepted": zod.boolean().describe('Whether the user has accepted the current version of the legal documents.')
+})
+
+
+/**
+ * @summary Sign in or register with a Sign in with Apple identity token
+ */
+export const AppleSignInBody = zod.object({
+  "idToken": zod.string().describe('The identity token (JWT) returned by Sign in with Apple.'),
+  "name": zod.string().optional().describe('The name Apple shares on the first sign-in only; used when the account is created.')
+})
+
+export const AppleSignInResponse = zod.object({
   "id": zod.string(),
   "email": zod.string(),
   "name": zod.string().nullable(),
