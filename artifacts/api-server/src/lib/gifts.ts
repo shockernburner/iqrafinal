@@ -17,7 +17,7 @@ export function normalizeEmail(email: string): string {
  * Records a paid gift once per Checkout session. A recipient who already has an
  * account gets the credits now; otherwise the gift waits for the one-time code
  * returned here, which goes only into the gift email (we keep its hash).
- * Returns null when this session was already fulfilled.
+ * Returns null when this session was already fulfilled and its gift email sent.
  */
 export async function fulfilGift(gift: {
   sessionId: string;
@@ -39,8 +39,21 @@ export async function fulfilGift(gift: {
       [gift.sessionId, gift.buyerUserId, gift.product, gift.amountUsdCents],
     );
     if ((inserted.rowCount ?? 0) === 0) {
-      await client.query("ROLLBACK");
-      return null;
+      // Already fulfilled. If the gift email wasn't sent, send it now with a fresh code:
+      // the old one only ever reached our database, as a hash.
+      const pending = await client.query<{ claimed_at: Date | null }>(
+        `SELECT claimed_at FROM pack_gifts WHERE session_id = $1 AND email_sent_at IS NULL FOR UPDATE`,
+        [gift.sessionId],
+      );
+      const row = pending.rows[0];
+      if (!row) {
+        await client.query("ROLLBACK");
+        return null;
+      }
+      const token = row.claimed_at ? null : randomBytes(32).toString("base64url");
+      if (token) await client.query(`UPDATE pack_gifts SET token_hash = $2 WHERE session_id = $1`, [gift.sessionId, hashToken(token)]);
+      await client.query("COMMIT");
+      return { recipientHasAccount: row.claimed_at !== null, token };
     }
     const recipient = await client.query<{ id: string }>(
       `SELECT id FROM users WHERE email = $1 AND is_active`,
@@ -73,6 +86,11 @@ export async function fulfilGift(gift: {
   } finally {
     client.release();
   }
+}
+
+/** The gift email went out: a later delivery of the same Stripe event does nothing. */
+export async function markGiftEmailSent(sessionId: string): Promise<void> {
+  await pool.query(`UPDATE pack_gifts SET email_sent_at = now() WHERE session_id = $1`, [sessionId]);
 }
 
 /**

@@ -10,21 +10,26 @@ function getClient(): Resend | null {
   return client;
 }
 
-async function sendEmail(options: { from: string; to: string; subject: string; html: string }) {
+/** "failed" means Resend refused or couldn't be reached; "not_configured" means email is turned off. */
+export type EmailResult = "sent" | "failed" | "not_configured";
+
+async function sendEmail(options: { from: string; to: string; subject: string; html: string }): Promise<EmailResult> {
   const resend = getClient();
   if (!resend) {
     logger.warn({ to: options.to, subject: options.subject }, "RESEND_API_KEY not set; skipping email send");
-    return;
+    return "not_configured";
   }
   try {
     const result = await resend.emails.send(options);
     if (result.error) {
       logger.error({ err: result.error, to: options.to, subject: options.subject }, "Failed to send email");
-    } else {
-      logger.info({ id: result.data?.id, to: options.to, subject: options.subject }, "Email sent");
+      return "failed";
     }
+    logger.info({ id: result.data?.id, to: options.to, subject: options.subject }, "Email sent");
+    return "sent";
   } catch (error) {
     logger.error({ err: error, to: options.to, subject: options.subject }, "Failed to send email");
+    return "failed";
   }
 }
 
@@ -255,13 +260,13 @@ export function renderGiftEmailHtml(gift: {
   });
 }
 
-export async function sendGiftEmail(to: string, gift: Parameters<typeof renderGiftEmailHtml>[0]) {
+export async function sendGiftEmail(to: string, gift: Parameters<typeof renderGiftEmailHtml>[0]): Promise<EmailResult> {
   const from = process.env.RESEND_FROM_DONATION_EMAIL;
   if (!from) {
-    logger.warn({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping gift email");
-    return;
+    logger.error({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping gift email");
+    return "not_configured";
   }
-  await sendEmail({
+  return sendEmail({
     from,
     to,
     subject: `${gift.fromName} sent you a gift on IQRA`,

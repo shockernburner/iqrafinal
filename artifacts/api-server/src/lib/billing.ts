@@ -2,7 +2,7 @@ import type Stripe from "stripe";
 import { addPackCredits } from "./entitlements";
 import { logger } from "./logger";
 import { giftClaimUrl, sendGiftEmail, sendPackReceiptEmail } from "./email";
-import { fulfilGift } from "./gifts";
+import { fulfilGift, markGiftEmailSent } from "./gifts";
 import { pool } from "@workspace/db";
 
 /**
@@ -97,18 +97,22 @@ async function fulfilGiftCheckout(
     recipientName,
   });
   logger.info({ userId: details.userId, product: details.product, gifted: result !== null, recipientHasAccount: result?.recipientHasAccount }, "Pack bought as a gift");
-  if (!result) return; // Stripe repeated the event: the gift and its emails were already sent.
+  if (!result) return; // Stripe repeated the event: the gift and its email were already sent.
   const buyer = await pool.query<{ name: string | null; email: string | null }>(
     `SELECT name, email FROM users WHERE id = $1`,
     [details.userId],
   );
   const fromName = displayName(buyer.rows[0]?.name) || displayName(buyer.rows[0]?.email ?? details.buyerEmail) || "Someone";
-  await sendGiftEmail(details.giftEmail, {
+  const sent = await sendGiftEmail(details.giftEmail, {
     fromName,
     recipientName,
     packTitle: packTitle(details.product),
     claimUrl: result.token ? giftClaimUrl(result.token) : null,
   });
+  // The recipient can't get a waiting gift without this email, so a failed send fails
+  // the webhook: Stripe delivers the event again (for up to 3 days) and we send a new link.
+  if (sent === "failed") throw new Error(`Gift email for checkout ${session.id} was not sent; Stripe will retry`);
+  if (sent === "sent") await markGiftEmailSent(session.id);
   if (details.buyerEmail) {
     await sendPackReceiptEmail(details.buyerEmail, {
       packName: pack.name,

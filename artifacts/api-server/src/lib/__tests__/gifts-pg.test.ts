@@ -54,7 +54,7 @@ describe.skipIf(!url)("Gifted packs (Postgres)", () => {
   });
 
   beforeEach(async () => {
-    mail.sendGiftEmail.mockReset();
+    mail.sendGiftEmail.mockReset().mockResolvedValue("sent");
     mail.sendPackReceiptEmail.mockReset();
     tag = crypto.randomUUID();
     buyerId = await newUser(`buyer-${tag}@example.com`, "Yusuf Ali");
@@ -122,6 +122,30 @@ describe.skipIf(!url)("Gifted packs (Postgres)", () => {
     expect(results.filter(Boolean)).toHaveLength(1);
     const total = (await status(a)).packCredits + (await status(b)).packCredits;
     expect(total).toBe(20);
+  });
+
+  it("sends a new link when the gift email failed, once Stripe retries", async () => {
+    mail.sendGiftEmail.mockResolvedValueOnce("failed");
+    const session = giftSession(`cs_g6_${tag}`, "pack20", `new4-${tag}@example.com`);
+    await expect(billing.fulfilCheckout(session)).rejects.toThrow(/Stripe will retry/u);
+    const lostToken = tokenFromEmail();
+    expect(mail.sendPackReceiptEmail).not.toHaveBeenCalled();
+
+    await billing.fulfilCheckout(session); // Stripe's retry
+    const token = tokenFromEmail();
+    expect(token).not.toBe(lostToken);
+    expect(mail.sendPackReceiptEmail).toHaveBeenCalledTimes(1);
+
+    await billing.fulfilCheckout(session); // a later repeat sends nothing more
+    expect(mail.sendGiftEmail).toHaveBeenCalledTimes(2);
+    expect(mail.sendPackReceiptEmail).toHaveBeenCalledTimes(1);
+
+    const someone = await newUser(`y-${tag}@example.com`);
+    expect(await gifts.claimGift(someone, lostToken)).toBeNull();
+    expect(await gifts.claimGift(someone, token)).not.toBeNull();
+    expect((await status(someone)).packCredits).toBe(20);
+    const { rows } = await pool.query(`SELECT count(*)::int AS n FROM purchases WHERE session_id = $1`, [session.id]);
+    expect(rows[0].n).toBe(1);
   });
 
   it("refuses a made-up code", async () => {
