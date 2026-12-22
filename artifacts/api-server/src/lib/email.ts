@@ -34,9 +34,13 @@ async function sendEmail(options: { from: string; to: string; subject: string; h
 }
 
 const APP_URL = "https://iqra.live";
-const BRAND_GREEN = "#103D2B";
-const BRAND_CREAM = "#F7F4EC";
-const BRAND_GOLD = "#C9A227";
+// Colours from brand/colors/tokens.json.
+const BRAND_TERRACOTTA = "#A9472A";
+const BRAND_SAND = "#F5EDE2";
+const BRAND_CARD = "#FFFAF4";
+const BRAND_INK = "#33241C";
+const BRAND_INK_MUTED = "#6B584B";
+const BRAND_LINE = "#E2D2C0";
 
 function emailLayout(options: { preheader: string; bodyHtml: string }) {
   return `<!DOCTYPE html>
@@ -45,28 +49,28 @@ function emailLayout(options: { preheader: string; bodyHtml: string }) {
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 </head>
-<body style="margin:0;padding:0;background-color:${BRAND_CREAM};font-family:Georgia,'Times New Roman',serif;">
+<body style="margin:0;padding:0;background-color:${BRAND_SAND};font-family:Georgia,'Times New Roman',serif;">
   <div style="display:none;max-height:0;overflow:hidden;">${escapeHtml(options.preheader)}</div>
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${BRAND_CREAM};padding:32px 16px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${BRAND_SAND};padding:32px 16px;">
     <tr>
       <td align="center">
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e0d5;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background-color:${BRAND_CARD};border-radius:14px;overflow:hidden;border:1px solid ${BRAND_LINE};">
           <tr>
-            <td style="background-color:${BRAND_GREEN};padding:28px 40px;text-align:center;">
-              <img src="${APP_URL}/favicon.png" width="48" height="48" alt="IQRA" style="display:inline-block;border-radius:8px;" />
-              <div style="color:#ffffff;font-size:22px;font-weight:bold;letter-spacing:1px;margin-top:12px;">IQRA</div>
-              <div style="color:${BRAND_GOLD};font-size:13px;margin-top:4px;font-style:italic;">Classical wisdom for principled decisions</div>
+            <td style="background-color:${BRAND_CARD};border-top:4px solid ${BRAND_TERRACOTTA};border-bottom:1px solid ${BRAND_LINE};padding:28px 40px;text-align:center;">
+              <img src="${APP_URL}/pwa-192.png" width="48" height="48" alt="IQRA" style="display:inline-block;border-radius:10px;" />
+              <div style="color:${BRAND_INK};font-size:22px;font-weight:bold;letter-spacing:1px;margin-top:12px;">IQRA</div>
+              <div style="color:${BRAND_INK_MUTED};font-size:13px;margin-top:4px;font-style:italic;">Classical wisdom for principled decisions</div>
             </td>
           </tr>
           <tr>
-            <td style="padding:36px 40px;color:#2b2b2b;font-size:16px;line-height:1.7;">
+            <td style="padding:36px 40px;color:${BRAND_INK};font-size:16px;line-height:1.7;">
               ${options.bodyHtml}
             </td>
           </tr>
           <tr>
-            <td style="padding:20px 40px;background-color:${BRAND_CREAM};border-top:1px solid #e5e0d5;text-align:center;">
-              <div style="color:#6b6b5f;font-size:12px;line-height:1.6;">
-                IQRA &middot; <a href="${APP_URL}" style="color:${BRAND_GREEN};text-decoration:none;">iqra.live</a><br />
+            <td style="padding:20px 40px;background-color:${BRAND_SAND};border-top:1px solid ${BRAND_LINE};text-align:center;">
+              <div style="color:${BRAND_INK_MUTED};font-size:12px;line-height:1.6;">
+                IQRA &middot; <a href="${APP_URL}" style="color:${BRAND_TERRACOTTA};text-decoration:none;">iqra.live</a><br />
                 This is an automated message; replies to this address are not monitored.
               </div>
             </td>
@@ -81,7 +85,7 @@ function emailLayout(options: { preheader: string; bodyHtml: string }) {
 
 function ctaButton(label: string, href: string) {
   return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:28px auto 8px;"><tr>
-    <td style="background-color:${BRAND_GREEN};border-radius:8px;">
+    <td style="background-color:${BRAND_TERRACOTTA};border-radius:8px;">
       <a href="${href}" style="display:inline-block;padding:13px 32px;color:#ffffff;font-size:15px;font-weight:bold;text-decoration:none;font-family:Arial,Helvetica,sans-serif;">${escapeHtml(label)}</a>
     </td>
   </tr></table>`;
@@ -95,7 +99,7 @@ export function renderWelcomeEmailHtml(name: string) {
         <p style="margin:0 0 16px;">Welcome to IQRA. Your account has been created, and your personal chat is ready whenever you are.</p>
         <p style="margin:0 0 16px;">Ask about ethics, leadership, and daily conduct — every answer is grounded in traditional Islamic texts and scholarship.</p>
         <div style="text-align:center;">${ctaButton("Start a Conversation", APP_URL)}</div>
-        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">May your journey of reflection be a source of benefit.</p>
+        <p style="margin:24px 0 0;color:${BRAND_INK_MUTED};font-size:14px;">May your journey of reflection be a source of benefit.</p>
       `.trim(),
   });
 }
@@ -123,14 +127,14 @@ export function renderDonationThankYouEmailHtml(amountCents: number) {
         <p style="margin:0 0 16px;">Jazakumullahu khairan for your generous donation.</p>
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;">
           <tr>
-            <td style="background-color:${BRAND_CREAM};border:1px solid #e5e0d5;border-radius:8px;padding:20px;text-align:center;">
-              <div style="color:#6b6b5f;font-size:13px;text-transform:uppercase;letter-spacing:1px;font-family:Arial,Helvetica,sans-serif;">Donation received</div>
-              <div style="color:${BRAND_GREEN};font-size:30px;font-weight:bold;margin-top:6px;">${escapeHtml(amount)}</div>
+            <td style="background-color:${BRAND_SAND};border:1px solid ${BRAND_LINE};border-radius:8px;padding:20px;text-align:center;">
+              <div style="color:${BRAND_INK_MUTED};font-size:13px;text-transform:uppercase;letter-spacing:1px;font-family:Arial,Helvetica,sans-serif;">Donation received</div>
+              <div style="color:${BRAND_TERRACOTTA};font-size:30px;font-weight:bold;margin-top:6px;">${escapeHtml(amount)}</div>
             </td>
           </tr>
         </table>
         <p style="margin:0 0 16px;">Your support keeps IQRA available and growing — helping more people find guidance rooted in traditional knowledge.</p>
-        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">"The believer's shade on the Day of Resurrection will be their charity." — Tirmidhi</p>
+        <p style="margin:24px 0 0;color:${BRAND_INK_MUTED};font-size:14px;">"The believer's shade on the Day of Resurrection will be their charity." — Tirmidhi</p>
       `.trim(),
   });
 }
@@ -156,7 +160,7 @@ export function renderPasswordResetEmailHtml(name: string, resetUrl: string) {
         <p style="margin:0 0 16px;">Assalamu alaikum ${escapeHtml(name)},</p>
         <p style="margin:0 0 16px;">We received a request to reset the password for your IQRA account. Choose a new password using the button below. For your security, this link expires in one hour.</p>
         <div style="text-align:center;">${ctaButton("Reset Password", resetUrl)}</div>
-        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">If you didn't request this, you can safely ignore this email — your password will not be changed.</p>
+        <p style="margin:24px 0 0;color:${BRAND_INK_MUTED};font-size:14px;">If you didn't request this, you can safely ignore this email — your password will not be changed.</p>
       `.trim(),
   });
 }
@@ -190,7 +194,7 @@ export function renderPackReceiptEmailHtml(receipt: {
   const date = receipt.paidAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
   const forWhom = receipt.giftFor ? `Gift for ${receipt.giftFor}` : "For you";
   const row = (label: string, value: string) => `<tr>
-            <td style="padding:6px 0;color:#6b6b5f;font-size:14px;">${escapeHtml(label)}</td>
+            <td style="padding:6px 0;color:${BRAND_INK_MUTED};font-size:14px;">${escapeHtml(label)}</td>
             <td style="padding:6px 0;text-align:right;font-size:14px;">${escapeHtml(value)}</td>
           </tr>`;
   return emailLayout({
@@ -198,7 +202,7 @@ export function renderPackReceiptEmailHtml(receipt: {
     bodyHtml: `
         <p style="margin:0 0 16px;">Assalamu alaikum,</p>
         <p style="margin:0 0 16px;">Thank you for your purchase. Here is your receipt.</p>
-        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;background-color:${BRAND_CREAM};border:1px solid #e5e0d5;border-radius:8px;padding:12px 20px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;background-color:${BRAND_SAND};border:1px solid ${BRAND_LINE};border-radius:8px;padding:12px 20px;">
           ${row("Pack", receipt.packName)}
           ${row("For", forWhom)}
           ${row("Date", date)}
@@ -252,7 +256,7 @@ export function renderGiftEmailHtml(gift: {
           gift.claimUrl
             ? `<p style="margin:0 0 16px;">Use the button below to create your free account, or sign in if you already have one. The gift is added to your account straight away.</p>
         <div style="text-align:center;">${ctaButton("Get your gift", gift.claimUrl)}</div>
-        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">This link works once and is meant only for you, so please don't share it.</p>`
+        <p style="margin:24px 0 0;color:${BRAND_INK_MUTED};font-size:14px;">This link works once and is meant only for you, so please don't share it.</p>`
             : `<p style="margin:0 0 16px;">It is already on your account. Sign in to use it.</p>
         <div style="text-align:center;">${ctaButton("Sign in to IQRA", `${APP_URL}/login`)}</div>`
         }
@@ -321,7 +325,7 @@ export async function sendAnswerReportEmail(report: {
         ${report.note ? `<p style="margin:0 0 16px;"><b>Their note:</b><br>${clip(report.note)}</p>` : ""}
         ${report.question ? `<p style="margin:0 0 16px;"><b>Question:</b><br>${clip(report.question)}</p>` : ""}
         <p style="margin:0 0 16px;"><b>Answer:</b><br>${clip(report.answer)}</p>
-        <p style="margin:0;color:#6b6b5f;font-size:14px;">Every report is kept in the answer_reports table.</p>
+        <p style="margin:0;color:${BRAND_INK_MUTED};font-size:14px;">Every report is kept in the answer_reports table.</p>
       `.trim(),
     }),
   });
