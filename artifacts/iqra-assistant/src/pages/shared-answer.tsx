@@ -5,7 +5,7 @@ import { useGetSharedAnswer } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { ConfidenceBadge } from "@/components/confidence-badge";
 import { PublicFooter } from "@/components/public-footer";
-import { useAuth } from "@/hooks/use-auth";
+import { PublicPage } from "@/components/public-page";
 import { useSeo } from "@/hooks/use-seo";
 import { RTL_AWARE, forArabicFont } from "@/lib/answer-markdown";
 import logoPng from "@/assets/logo.png";
@@ -16,7 +16,6 @@ import logoPng from "@/assets/logo.png";
  */
 export default function SharedAnswer() {
   const { shareId = "" } = useParams<{ shareId: string }>();
-  const { user } = useAuth();
   const { data, isLoading, isError } = useGetSharedAnswer(shareId, {
     // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
     query: { retry: false, staleTime: 5 * 60_000 },
@@ -31,31 +30,14 @@ export default function SharedAnswer() {
   });
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="flex items-center justify-between max-w-5xl w-full mx-auto px-4 sm:px-6 py-5">
-        <Link href="/" className="flex items-center gap-3" data-testid="link-shared-home">
-          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-bold text-foreground">IQRA</span>
+    <PublicPage
+      actions={
+        <Link href="/register">
+          <Button data-testid="link-shared-register">Create account</Button>
         </Link>
-        <nav className="flex items-center gap-2">
-          {user ? (
-            <Link href="/">
-              <Button data-testid="link-shared-open-chat">Open chat</Button>
-            </Link>
-          ) : (
-            <>
-              <Link href="/login">
-                <Button variant="ghost" data-testid="link-shared-login">Sign in</Button>
-              </Link>
-              <Link href="/register">
-                <Button data-testid="link-shared-register">Create account</Button>
-              </Link>
-            </>
-          )}
-        </nav>
-      </header>
-
-      <main className="flex-1 w-full max-w-3xl mx-auto px-3 sm:px-6 pt-4 pb-16">
+      }
+    >
+      <main className="w-full max-w-3xl mx-auto px-3 sm:px-6 pt-4 pb-16">
         {isLoading ? (
           <div className="py-24 flex justify-center">
             <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
@@ -107,6 +89,6 @@ export default function SharedAnswer() {
       </main>
 
       <PublicFooter />
-    </div>
+    </PublicPage>
   );
 }
