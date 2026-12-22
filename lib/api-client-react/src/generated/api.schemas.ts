@@ -233,11 +233,23 @@ export interface AuthConfig {
      * @nullable
      */
   googleClientId: string | null;
+  /**
+     * Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.
+     * @nullable
+     */
+  appleClientId: string | null;
 }
 
 export interface GoogleSignInInput {
   /** The ID token (JWT) returned by Google Identity Services. */
   credential: string;
+}
+
+export interface AppleSignInInput {
+  /** The identity token (JWT) returned by Sign in with Apple. */
+  idToken: string;
+  /** The name Apple shares on the first sign-in only; used when the account is created. */
+  name?: string;
 }
 
 export interface ForgotPasswordInput {
@@ -402,6 +414,31 @@ export interface ChatMessage {
   /** @nullable */
   responsePayload: ChatMessageResponsePayload;
   createdAt: string;
+}
+
+export interface ShareAnswerResponse {
+  shareId: string;
+}
+
+/**
+ * @nullable
+ */
+export type SharedAnswerConfidence = typeof SharedAnswerConfidence[keyof typeof SharedAnswerConfidence] | null;
+
+
+export const SharedAnswerConfidence = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+export interface SharedAnswer {
+  question: string;
+  /** The answer as markdown, as the chat shows it */
+  answer: string;
+  /** @nullable */
+  confidence: SharedAnswerConfidence;
+  sharedAt: string;
 }
 
 export interface ChatThreadDetail {

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import logoPng from "@/assets/logo.png";
 import { Eye, Users, Heart, Building2, Mail } from "lucide-react";
 import { useSeo } from "@/hooks/use-seo";
 import { HomeStructuredData } from "@/components/structured-data";
@@ -17,6 +16,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
+import { PublicHeader } from "@/components/public-header";
 import { GuestAsk } from "@/components/guest-ask";
 import {
   CORPORATE_SPONSORSHIP_MAILTO,
@@ -110,7 +110,7 @@ function CorporateSponsorsSection() {
           Our Corporate Sponsors
         </h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Organisations helping us keep authentic, source-grounded guidance free for everyone.
+          Organisations paying for free questions, as we work towards free, source-grounded guidance for everyone. A sponsor never influences an answer.
         </p>
       </div>
       {sponsors.length > 0 ? <CorporateSponsorsMarquee sponsors={sponsors} /> : <CorporateSponsorsEmpty />}
@@ -147,7 +147,7 @@ function DonorsPreview() {
         </div>
         <h2 id="donors-heading" className="font-serif text-3xl font-bold text-foreground">Our Donors</h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Generous supporters whose sadaqah jāriyah keeps IQRA free for every seeker.
+          Generous supporters whose sadaqah jāriyah pays for free questions, as we work towards making IQRA free for every seeker.
         </p>
       </div>
       <DonorList donors={donors.slice(0, DONOR_PREVIEW_COUNT)} testId="list-donors-preview" />
@@ -291,25 +291,17 @@ export default function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <HomeStructuredData />
-      <header className="flex flex-wrap items-center justify-between gap-3 max-w-6xl mx-auto px-6 py-6">
-        <Link href="/" className="flex items-center gap-3" data-testid="link-logo-home">
-          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-semibold text-foreground">
-            IQRA<span className="text-primary">.</span>
-          </span>
+      <PublicHeader width="max-w-6xl">
+        <Link href="/donors">
+          <Button variant="ghost" data-testid="link-nav-donors">Our Donors</Button>
         </Link>
-        <nav className="flex flex-wrap items-center gap-2 sm:gap-3">
-          <Link href="/donors">
-            <Button variant="ghost" data-testid="link-nav-donors">Our Donors</Button>
-          </Link>
-          <Link href="/login">
-            <Button variant="ghost" data-testid="link-nav-login">Sign in</Button>
-          </Link>
-          <Link href="/register">
-            <Button className="bg-foreground text-background hover:bg-foreground/90" data-testid="link-nav-register">Create account</Button>
-          </Link>
-        </nav>
-      </header>
+        <Link href="/login">
+          <Button variant="ghost" data-testid="link-nav-login">Sign in</Button>
+        </Link>
+        <Link href="/register">
+          <Button className="bg-foreground text-background hover:bg-foreground/90" data-testid="link-nav-register">Create account</Button>
+        </Link>
+      </PublicHeader>
 
       <main>
         <section className="max-w-6xl mx-auto px-6 pt-8 pb-20 grid gap-12 lg:grid-cols-2 lg:items-start">
@@ -341,7 +333,7 @@ export default function Landing() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href="/register">
                 <Button size="lg" className="font-semibold" data-testid="link-hero-register">
-                  Start reflecting — it's free
+                  Start with free questions
                 </Button>
               </Link>
               <Link href="/login">

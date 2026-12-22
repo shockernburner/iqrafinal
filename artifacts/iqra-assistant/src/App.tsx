@@ -20,6 +20,7 @@ import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
 import GiftPage from "@/pages/gift";
 import { GiftClaimer } from "@/components/gift-claimer";
+import SharedAnswer from "@/pages/shared-answer";
 import LegalConsent from "@/components/legal-consent";
 import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
@@ -94,6 +95,7 @@ function Router() {
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/gift" component={GiftPage} />
+      <Route path="/share/:shareId" component={SharedAnswer} />
       
       <Route path="/" component={Home} />
       <Route path="/donate">

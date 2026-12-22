@@ -7,10 +7,11 @@ import { useLocation, Link } from "wouter";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { PasswordInput } from "@/components/password-input";
-import { GoogleSignIn } from "@/components/google-sign-in";
+import { SocialSignIn } from "@/components/social-sign-in";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import logoPng from "@/assets/logo.png";
+import { PublicHeader } from "@/components/public-header";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useSeo } from "@/hooks/use-seo";
@@ -70,7 +71,9 @@ export default function Register() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader width="max-w-6xl" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
           <Link href="/" aria-label="IQRA home" data-testid="link-logo-home">
@@ -83,10 +86,10 @@ export default function Register() {
         <Card className="border-border/50 shadow-lg shadow-primary/5">
           <CardHeader>
             <CardTitle className="font-serif text-2xl">Create Account</CardTitle>
-            <CardDescription>Join to start your journey of reflection — sign up with Google, no password needed</CardDescription>
+            <CardDescription>Join to start your journey of reflection — sign up with Google or Apple, no password needed</CardDescription>
           </CardHeader>
           <CardContent>
-            <GoogleSignIn mode="signup" />
+            <SocialSignIn mode="signup" />
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <FormField
@@ -157,6 +160,7 @@ export default function Register() {
             </p>
           </CardFooter>
         </Card>
+      </div>
       </div>
     </div>
   );

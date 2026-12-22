@@ -1,18 +1,18 @@
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import logoPng from "@/assets/logo.png";
 import { Heart, Loader2 } from "lucide-react";
 import { useSeo } from "@/hooks/use-seo";
 import { useGetDonors } from "@workspace/api-client-react";
 import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
+import { PublicPage } from "@/components/public-page";
 
 export default function Donors() {
   useSeo({
     title: "Our Donors — IQRA",
     description:
-      "The generous donors whose support keeps IQRA free and growing for every seeker of Islamic guidance.",
+      "The generous donors whose support pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/donors",
   });
@@ -21,20 +21,15 @@ export default function Donors() {
   const donors = data?.donors ?? [];
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between max-w-5xl mx-auto px-6 py-6">
-        <Link href="/" className="flex items-center gap-3">
-          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-bold text-foreground">IQRA</span>
+    <PublicPage
+      actions={
+        <Link href="/donate">
+          <Button data-testid="link-nav-donate">
+            <Heart className="w-4 h-4 mr-2" /> Donate
+          </Button>
         </Link>
-        <nav className="flex items-center gap-3">
-          <Link href="/donate">
-            <Button data-testid="link-nav-donate">
-              <Heart className="w-4 h-4 mr-2" /> Donate
-            </Button>
-          </Link>
-        </nav>
-      </header>
+      }
+    >
 
       <main className="max-w-4xl mx-auto px-6 pt-8 pb-24">
         <section className="text-center mb-12">
@@ -79,6 +74,6 @@ export default function Donors() {
       </main>
 
       <PublicFooter />
-    </div>
+    </PublicPage>
   );
 }

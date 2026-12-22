@@ -11,10 +11,13 @@ import {
   GetOlderChatMessagesParams,
   GetOlderChatMessagesResponse,
   ListChatsResponse,
+  ShareChatAnswerParams,
+  ShareChatAnswerResponse,
 } from "@workspace/api-zod";
 import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
 import { loadMessagePage } from "../lib/chat-history";
 import { saveChatTurn } from "../lib/chat-turn";
+import { shareAnswer } from "../lib/shared-answers";
 
 const router: IRouter = Router();
 
@@ -110,6 +113,16 @@ router.get("/:id/messages/:before", async (req, res) => {
     ...(await loadMessagePage(params.id, params.before)),
   });
   res.json(data);
+});
+
+router.post("/:id/messages/:messageId/share", async (req, res) => {
+  const params = ShareChatAnswerParams.parse(req.params);
+  const shareId = await shareAnswer(req.user!.id, params.id, params.messageId);
+  if (!shareId) {
+    res.status(404).json({ error: "Answer not found." });
+    return;
+  }
+  res.json(ShareChatAnswerResponse.parse({ shareId }));
 });
 
 router.post("/:id/turn", async (req, res) => {

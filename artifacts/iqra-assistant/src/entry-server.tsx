@@ -63,7 +63,7 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
     outFile: "donors/index.html",
     title: "Our Donors — IQRA",
     description:
-      "The generous donors whose support keeps IQRA free and growing for every seeker of Islamic guidance.",
+      "The generous donors whose support pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/donors",
     Component: Donors,
@@ -73,7 +73,7 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
     outFile: "corporate-sponsors/index.html",
     title: "Our Corporate Sponsors — IQRA",
     description:
-      "The organisations whose sponsorship helps keep IQRA free for every seeker of Islamic guidance.",
+      "The organisations whose sponsorship pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/corporate-sponsors",
     Component: CorporateSponsors,

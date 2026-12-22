@@ -46,3 +46,9 @@ export function useAuth() {
   }
   return context;
 }
+
+// For pages that are also prerendered at build time, where there is no
+// AuthProvider: returns undefined there instead of throwing.
+export function useOptionalAuth() {
+  return useContext(AuthContext);
+}

@@ -199,6 +199,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /auth/apple:
+    post:
+      operationId: appleSignIn
+      tags: [auth]
+      summary: Sign in or register with a Sign in with Apple identity token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppleSignInInput"
+      responses:
+        "200":
+          description: Signed in (account created on first sign-in)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthUser"
+        "401":
+          description: Invalid Apple credential
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "501":
+          description: Sign in with Apple is not configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /auth/forgot-password:
     post:
       operationId: forgotPassword
@@ -578,6 +608,69 @@ paths:
                 $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: Chat or cursor not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /chats/{id}/messages/{messageId}/share:
+    post:
+      operationId: shareChatAnswer
+      tags: [chats]
+      summary: Make one of the user's answers viewable by anyone with its link
+      description: >-
+        Returns the same share id each time the same answer is shared. The link
+        shows only this answer and the question it answers, never the rest of the chat.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          description: The assistant message to share
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The answer's share id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareAnswerResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Chat or answer not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /shared/{shareId}:
+    get:
+      operationId: getSharedAnswer
+      tags: [chats]
+      summary: A shared question and answer, open to anyone with the link
+      parameters:
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The shared question and answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAnswer"
+        "404":
+          description: No answer is shared under this id
           content:
             application/json:
               schema:
@@ -2050,11 +2143,14 @@ components:
           type: string
     AuthConfig:
       type: object
-      required: [googleClientId]
+      required: [googleClientId, appleClientId]
       properties:
         googleClientId:
           type: ["string", "null"]
           description: Google OAuth web client ID, or null when Google sign-in is disabled.
+        appleClientId:
+          type: ["string", "null"]
+          description: Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.
     GoogleSignInInput:
       type: object
       required: [credential]
@@ -2062,6 +2158,16 @@ components:
         credential:
           type: string
           description: The ID token (JWT) returned by Google Identity Services.
+    AppleSignInInput:
+      type: object
+      required: [idToken]
+      properties:
+        idToken:
+          type: string
+          description: The identity token (JWT) returned by Sign in with Apple.
+        name:
+          type: string
+          description: The name Apple shares on the first sign-in only; used when the account is created.
     ForgotPasswordInput:
       type: object
       required: [email]
@@ -2276,6 +2382,26 @@ components:
           type: ["object", "null"]
           additionalProperties: true
         createdAt:
+          type: string
+    ShareAnswerResponse:
+      type: object
+      required: [shareId]
+      properties:
+        shareId:
+          type: string
+    SharedAnswer:
+      type: object
+      required: [question, answer, confidence, sharedAt]
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+          description: The answer as markdown, as the chat shows it
+        confidence:
+          type: ["string", "null"]
+          enum: [high, medium, low, null]
+        sharedAt:
           type: string
     ChatThreadDetail:
       type: object

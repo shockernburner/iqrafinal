@@ -1,6 +1,4 @@
-import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import logoPng from "@/assets/logo.png";
 import { Building2, Loader2, Mail } from "lucide-react";
 import { useSeo } from "@/hooks/use-seo";
 import {
@@ -10,12 +8,13 @@ import {
   useCorporateSponsors,
 } from "@/components/corporate-sponsors";
 import { PublicFooter } from "@/components/public-footer";
+import { PublicPage } from "@/components/public-page";
 
 export default function CorporateSponsors() {
   useSeo({
     title: "Our Corporate Sponsors — IQRA",
     description:
-      "The organisations whose sponsorship helps keep IQRA free for every seeker of Islamic guidance.",
+      "The organisations whose sponsorship pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
     robots: "index, follow",
     canonicalPath: "/corporate-sponsors",
   });
@@ -23,20 +22,15 @@ export default function CorporateSponsors() {
   const { sponsors, isLoading } = useCorporateSponsors();
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="flex items-center justify-between max-w-5xl mx-auto px-6 py-6">
-        <Link href="/" className="flex items-center gap-3">
-          <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
-          <span className="font-serif text-xl font-bold text-foreground">IQRA</span>
-        </Link>
-        <nav className="flex items-center gap-3">
-          <a href={CORPORATE_SPONSORSHIP_MAILTO}>
-            <Button data-testid="link-nav-corporate-contact">
-              <Mail className="w-4 h-4 mr-2" /> Become a sponsor
-            </Button>
-          </a>
-        </nav>
-      </header>
+    <PublicPage
+      actions={
+        <a href={CORPORATE_SPONSORSHIP_MAILTO}>
+          <Button data-testid="link-nav-corporate-contact">
+            <Mail className="w-4 h-4 mr-2" /> Become a sponsor
+          </Button>
+        </a>
+      }
+    >
 
       <main className="max-w-5xl mx-auto px-6 pt-8 pb-24">
         <section className="text-center mb-12">
@@ -47,7 +41,8 @@ export default function CorporateSponsors() {
             Our Corporate Sponsors
           </h1>
           <p className="mt-6 text-lg text-muted-foreground max-w-2xl mx-auto">
-            Organisations that stand behind free, source-grounded Islamic guidance. Listed in the order
+            Organisations that pay for IQRA's free questions, as we work towards making source-grounded
+            Islamic guidance free for everyone. A sponsor never influences an answer. Listed in the order
             they joined us — thank you for your trust and support.
           </p>
         </section>
@@ -76,6 +71,6 @@ export default function CorporateSponsors() {
       </main>
 
       <PublicFooter />
-    </div>
+    </PublicPage>
   );
 }
