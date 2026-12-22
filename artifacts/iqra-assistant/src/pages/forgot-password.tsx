@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import logoPng from "@/assets/logo.png";
+import { PublicHeader } from "@/components/public-header";
 import { Loader2, MailCheck } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useSeo } from "@/hooks/use-seo";
@@ -42,7 +43,9 @@ export default function ForgotPassword() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader width="max-w-6xl" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
           <Link href="/" aria-label="IQRA home" data-testid="link-logo-home">
@@ -115,6 +118,7 @@ export default function ForgotPassword() {
             </>
           )}
         </Card>
+      </div>
       </div>
     </div>
   );

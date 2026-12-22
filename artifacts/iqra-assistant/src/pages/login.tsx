@@ -11,6 +11,7 @@ import { GoogleSignIn } from "@/components/google-sign-in";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import logoPng from "@/assets/logo.png";
+import { PublicHeader } from "@/components/public-header";
 import { Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { useSeo } from "@/hooks/use-seo";
@@ -61,7 +62,9 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader width="max-w-6xl" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
           <Link href="/" aria-label="IQRA home" data-testid="link-logo-home">
@@ -127,6 +130,7 @@ export default function Login() {
             </p>
           </CardFooter>
         </Card>
+      </div>
       </div>
     </div>
   );

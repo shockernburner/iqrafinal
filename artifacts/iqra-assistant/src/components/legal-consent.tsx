@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import logoPng from "@/assets/logo.png";
+import { PublicHeader } from "@/components/public-header";
 import { ExternalLink, Loader2, Mail } from "lucide-react";
 
 export default function LegalConsent() {
@@ -37,7 +38,9 @@ export default function LegalConsent() {
   const canContinue = hasRead && agrees && !acceptMutation.isPending;
 
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex flex-col">
+      <PublicHeader width="max-w-6xl" />
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg">
         <div className="flex flex-col items-center mb-6">
           <img src={logoPng} alt="IQRA" className="w-14 h-14 rounded-md mb-3 shadow-md" />
@@ -122,6 +125,7 @@ export default function LegalConsent() {
             </div>
           </CardContent>
         </Card>
+      </div>
       </div>
     </div>
   );

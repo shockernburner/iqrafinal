@@ -1,7 +1,6 @@
-import { Link } from "wouter";
-import logoPng from "@/assets/logo.png";
 import { useSeo } from "@/hooks/use-seo";
 import { LegalDisclaimerBanner, LegalFooter, LEGAL_LAST_UPDATED } from "@/components/legal-shared";
+import { PublicPage } from "@/components/public-page";
 
 export default function Privacy() {
   useSeo({
@@ -12,18 +11,7 @@ export default function Privacy() {
   });
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      <header className="border-b border-border/50">
-        <div className="max-w-3xl mx-auto flex items-center gap-3 px-4 py-4">
-          <Link href="/" className="flex items-center gap-3">
-            <img src={logoPng} alt="IQRA" className="w-8 h-8 rounded-sm object-contain" />
-            <span className="font-serif font-semibold text-xl tracking-wide">IQRA</span>
-          </Link>
-          <Link href="/" className="ml-auto text-sm text-primary hover:underline">
-            Back to home
-          </Link>
-        </div>
-      </header>
+    <PublicPage width="max-w-3xl">
 
       <main className="max-w-3xl mx-auto px-4 py-10">
         <h1 className="font-serif text-3xl font-bold mb-2">Privacy Policy</h1>
@@ -157,6 +145,6 @@ export default function Privacy() {
 
         <LegalFooter />
       </main>
-    </div>
+    </PublicPage>
   );
 }
