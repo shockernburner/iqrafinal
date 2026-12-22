@@ -226,6 +226,53 @@ export async function sendPackReceiptEmail(
   });
 }
 
+/**
+ * Tells a recipient about a gifted pack. `claimUrl` carries the one-time code when
+ * they have no account yet; otherwise the pack is already on their account.
+ */
+export function renderGiftEmailHtml(gift: {
+  fromName: string;
+  recipientName?: string | null;
+  packTitle: string;
+  claimUrl: string | null;
+}) {
+  const greeting = gift.recipientName ? `Assalamu alaikum ${escapeHtml(gift.recipientName)},` : "Assalamu alaikum,";
+  return emailLayout({
+    preheader: `${gift.fromName} has given you ${gift.packTitle} on IQRA.`,
+    bodyHtml: `
+        <p style="margin:0 0 16px;">${greeting}</p>
+        <p style="margin:0 0 16px;"><b>${escapeHtml(gift.fromName)}</b> has given you a gift on IQRA: <b>${escapeHtml(gift.packTitle)}</b>.</p>
+        <p style="margin:0 0 16px;">IQRA answers questions on ethics, leadership and daily conduct, grounded in traditional Islamic texts and scholarship.</p>
+        ${
+          gift.claimUrl
+            ? `<p style="margin:0 0 16px;">Use the button below to create your free account, or sign in if you already have one. The gift is added to your account straight away.</p>
+        <div style="text-align:center;">${ctaButton("Get your gift", gift.claimUrl)}</div>
+        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">This link works once and is meant only for you, so please don't share it.</p>`
+            : `<p style="margin:0 0 16px;">It is already on your account. Sign in to use it.</p>
+        <div style="text-align:center;">${ctaButton("Sign in to IQRA", `${APP_URL}/login`)}</div>`
+        }
+      `.trim(),
+  });
+}
+
+export async function sendGiftEmail(to: string, gift: Parameters<typeof renderGiftEmailHtml>[0]) {
+  const from = process.env.RESEND_FROM_DONATION_EMAIL;
+  if (!from) {
+    logger.warn({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping gift email");
+    return;
+  }
+  await sendEmail({
+    from,
+    to,
+    subject: `${gift.fromName} sent you a gift on IQRA`,
+    html: renderGiftEmailHtml(gift),
+  });
+}
+
+export function giftClaimUrl(token: string): string {
+  return `${APP_URL}/gift?token=${encodeURIComponent(token)}`;
+}
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/gu, (char) => {
     switch (char) {

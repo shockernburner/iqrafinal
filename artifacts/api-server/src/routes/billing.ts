@@ -1,7 +1,14 @@
 import { Router, type IRouter, type Request } from "express";
-import { CreateBillingCheckoutBody, CreateBillingCheckoutResponse, GetBillingStatusResponse } from "@workspace/api-zod";
+import {
+  ClaimGiftBody,
+  ClaimGiftResponse,
+  CreateBillingCheckoutBody,
+  CreateBillingCheckoutResponse,
+  GetBillingStatusResponse,
+} from "@workspace/api-zod";
 import { attachUser, requireUser, requireLegalAccepted } from "../lib/auth";
-import { PRODUCTS } from "../lib/billing";
+import { PRODUCTS, displayName, isProductId, packTitle } from "../lib/billing";
+import { claimGift, normalizeEmail } from "../lib/gifts";
 import { questionStatus } from "../lib/entitlements";
 import { getStripe } from "../lib/stripe-client";
 import { speechConfigured } from "../lib/google-speech";
@@ -17,7 +24,12 @@ router.get("/billing/status", attachUser, requireUser, async (req, res) => {
 });
 
 router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, async (req, res) => {
-  const { product: productId } = CreateBillingCheckoutBody.parse(req.body);
+  const parsed = CreateBillingCheckoutBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: "Please check the recipient's email address." });
+    return;
+  }
+  const { product: productId, gift } = parsed.data;
   const stripe = getStripe();
   if (!stripe) {
     res.json(CreateBillingCheckoutResponse.parse({ url: null }));
@@ -30,7 +42,15 @@ router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, 
     res.status(400).json({ error: "Voice calls are not available yet." });
     return;
   }
-  const metadata = { kind: "pack", product: productId, userId: user.id };
+  // A gift to the buyer's own email is simply a pack for themselves.
+  const giftEmail = gift ? normalizeEmail(gift.email) : null;
+  const isGift = giftEmail !== null && giftEmail !== normalizeEmail(user.email ?? "");
+  const metadata: Record<string, string> = { kind: "pack", product: productId, userId: user.id };
+  if (isGift) {
+    metadata["giftEmail"] = giftEmail;
+    const giftName = displayName(gift?.name);
+    if (giftName) metadata["giftName"] = giftName;
+  }
   const origin = originOf(req);
   // Flat US-dollar prices everywhere (see lib/billing.ts).
   const session = await stripe.checkout.sessions.create({
@@ -42,10 +62,20 @@ router.post("/billing/checkout", attachUser, requireUser, requireLegalAccepted, 
     client_reference_id: user.id,
     metadata,
     payment_intent_data: { metadata },
-    success_url: `${origin}/plans?purchase=success`,
+    success_url: `${origin}/plans?purchase=${isGift ? "gift" : "success"}`,
     cancel_url: `${origin}/plans`,
   });
   res.json(CreateBillingCheckoutResponse.parse({ url: session.url }));
+});
+
+router.post("/gifts/claim", attachUser, requireUser, async (req, res) => {
+  const parsed = ClaimGiftBody.safeParse(req.body);
+  const claimed = parsed.success ? await claimGift(req.user!.id, parsed.data.token) : null;
+  if (!claimed) {
+    res.status(404).json({ error: "This gift link has already been used or is not valid." });
+    return;
+  }
+  res.json(ClaimGiftResponse.parse({ packName: isProductId(claimed.product) ? packTitle(claimed.product) : claimed.product, fromName: claimed.fromName }));
 });
 
 export default router;

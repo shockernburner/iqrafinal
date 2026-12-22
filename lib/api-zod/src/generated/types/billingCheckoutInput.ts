@@ -5,8 +5,11 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+import type { BillingCheckoutInputGift } from './billingCheckoutInputGift';
 import type { BillingCheckoutInputProduct } from './billingCheckoutInputProduct';
 
 export interface BillingCheckoutInput {
   product: BillingCheckoutInputProduct;
+  /** Buy the pack for someone else. Left out, the pack is for the buyer. */
+  gift?: BillingCheckoutInputGift;
 }

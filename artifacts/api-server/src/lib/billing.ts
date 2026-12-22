@@ -1,7 +1,9 @@
 import type Stripe from "stripe";
 import { addPackCredits } from "./entitlements";
 import { logger } from "./logger";
-import { sendPackReceiptEmail } from "./email";
+import { giftClaimUrl, sendGiftEmail, sendPackReceiptEmail } from "./email";
+import { fulfilGift } from "./gifts";
+import { pool } from "@workspace/db";
 
 /**
  * What can be bought: question packs, attachment-credit and voice-minute packs, one-time, at one flat US-dollar price
@@ -45,6 +47,14 @@ export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<
   }
   if (session.payment_status !== "paid") return;
   const pack = PRODUCTS[product];
+  const buyerEmail = session.customer_details?.email ?? session.customer_email;
+  const amountCents = session.amount_total ?? pack.cents;
+  const paidAt = session.created ? new Date(session.created * 1000) : new Date();
+  const giftEmail = session.metadata?.["giftEmail"];
+  if (giftEmail) {
+    await fulfilGiftCheckout(session, { userId, product, giftEmail, buyerEmail, amountCents, paidAt });
+    return;
+  }
   const added = await addPackCredits({
     sessionId: session.id,
     userId,
@@ -55,12 +65,56 @@ export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<
   });
   logger.info({ userId, product, added }, "Question pack bought");
   // Only the delivery that added the credits sends the receipt, so a repeated webhook never sends two.
-  const buyerEmail = session.customer_details?.email ?? session.customer_email;
   if (added && buyerEmail) {
-    await sendPackReceiptEmail(buyerEmail, {
+    await sendPackReceiptEmail(buyerEmail, { packName: pack.name, amountCents, paidAt });
+  }
+}
+
+/** "IQRA: 20 questions" -> "20 questions", for the gift email. */
+export function packTitle(product: ProductId): string {
+  return PRODUCTS[product].name.replace(/^IQRA:\s*/u, "");
+}
+
+/** A name shown in an email: one line, at most 60 characters. */
+export function displayName(value: string | null | undefined): string {
+  return (value ?? "").replace(/[\p{Cc}\p{Cf}]+/gu, " ").replace(/\s+/gu, " ").trim().slice(0, 60);
+}
+
+async function fulfilGiftCheckout(
+  session: Stripe.Checkout.Session,
+  details: { userId: string; product: ProductId; giftEmail: string; buyerEmail: string | null; amountCents: number; paidAt: Date },
+): Promise<void> {
+  const pack = PRODUCTS[details.product];
+  const recipientName = displayName(session.metadata?.["giftName"]) || null;
+  const result = await fulfilGift({
+    sessionId: session.id,
+    buyerUserId: details.userId,
+    product: details.product,
+    credits: pack.credits,
+    amountUsdCents: pack.cents,
+    balance: pack.balance,
+    recipientEmail: details.giftEmail,
+    recipientName,
+  });
+  logger.info({ userId: details.userId, product: details.product, gifted: result !== null, recipientHasAccount: result?.recipientHasAccount }, "Pack bought as a gift");
+  if (!result) return; // Stripe repeated the event: the gift and its emails were already sent.
+  const buyer = await pool.query<{ name: string | null; email: string | null }>(
+    `SELECT name, email FROM users WHERE id = $1`,
+    [details.userId],
+  );
+  const fromName = displayName(buyer.rows[0]?.name) || displayName(buyer.rows[0]?.email ?? details.buyerEmail) || "Someone";
+  await sendGiftEmail(details.giftEmail, {
+    fromName,
+    recipientName,
+    packTitle: packTitle(details.product),
+    claimUrl: result.token ? giftClaimUrl(result.token) : null,
+  });
+  if (details.buyerEmail) {
+    await sendPackReceiptEmail(details.buyerEmail, {
       packName: pack.name,
-      amountCents: session.amount_total ?? pack.cents,
-      paidAt: session.created ? new Date(session.created * 1000) : new Date(),
+      amountCents: details.amountCents,
+      paidAt: details.paidAt,
+      giftFor: recipientName ? `${recipientName} (${details.giftEmail})` : details.giftEmail,
     });
   }
 }

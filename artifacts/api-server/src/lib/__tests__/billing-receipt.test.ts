@@ -5,6 +5,8 @@ const mocks = vi.hoisted(() => ({ addPackCredits: vi.fn(), sendPackReceiptEmail:
 vi.mock("../entitlements", () => ({ addPackCredits: mocks.addPackCredits }));
 vi.mock("../email", () => ({ sendPackReceiptEmail: mocks.sendPackReceiptEmail }));
 vi.mock("../logger", () => ({ logger: { warn: vi.fn(), info: vi.fn(), error: vi.fn() } }));
+vi.mock("@workspace/db", () => ({ pool: {} }));
+vi.mock("../gifts", () => ({ fulfilGift: vi.fn() }));
 
 const { fulfilCheckout } = await import("../billing");
 const { renderPackReceiptEmailHtml } = await vi.importActual<typeof import("../email")>("../email");
