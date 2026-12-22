@@ -2,6 +2,8 @@ import { Link } from "wouter";
 
 // Kept in sync with the server's CURRENT_LEGAL_VERSION (artifacts/api-server/src/lib/legal.ts).
 export const LEGAL_LAST_UPDATED = "July 4, 2026";
+// The privacy policy alone can change without a new legal version (no re-acceptance).
+export const PRIVACY_LAST_UPDATED = "December 22, 2026";
 
 export function LegalDisclaimerBanner() {
   return (
