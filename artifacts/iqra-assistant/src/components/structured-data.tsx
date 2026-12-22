@@ -9,6 +9,9 @@ const SITE_ORIGIN = "https://iqra.live";
 
 const ORG_ID = `${SITE_ORIGIN}/#organization`;
 const WEBSITE_ID = `${SITE_ORIGIN}/#website`;
+const APP_ID = `${SITE_ORIGIN}/#app`;
+
+export const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=live.iqra.app";
 
 const ORG_DESCRIPTION =
   "IQRA is an Islamic ethics and leadership chat assistant that provides guidance rooted in traditional texts. It is not a general-purpose chatbot and does not issue religious rulings (fatawa).";
@@ -22,6 +25,7 @@ const organizationNode = {
   image: `${SITE_ORIGIN}/opengraph.jpg`,
   description: ORG_DESCRIPTION,
   email: "contact@iqra.live",
+  sameAs: [PLAY_STORE_URL],
 };
 
 const websiteNode = {
@@ -33,6 +37,21 @@ const websiteNode = {
     "Classical wisdom for principled decisions — an Islamic ethics and leadership companion for reflection, grounded in classical texts.",
   publisher: { "@id": ORG_ID },
   inLanguage: "en",
+};
+
+// The assistant itself, on the web and as the Android app.
+const appNode = {
+  "@type": "SoftwareApplication",
+  "@id": APP_ID,
+  name: "IQRA",
+  url: `${SITE_ORIGIN}/`,
+  description:
+    "An AI assistant for Islamic questions on ethics, leadership, halal finance and zakat, with answers grounded in traditional Islamic texts.",
+  applicationCategory: "EducationalApplication",
+  operatingSystem: "Web, Android",
+  installUrl: PLAY_STORE_URL,
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@id": ORG_ID },
 };
 
 function JsonLd({ data }: { data: Record<string, unknown> }) {
@@ -50,7 +69,24 @@ export function HomeStructuredData() {
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@graph": [organizationNode, websiteNode],
+        "@graph": [organizationNode, websiteNode, appNode],
+      }}
+    />
+  );
+}
+
+/** FAQPage schema for questions that are also shown on the page. */
+export function FaqStructuredData({ faqs }: { faqs: { q: string; a: string }[] }) {
+  return (
+    <JsonLd
+      data={{
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map(({ q, a }) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
       }}
     />
   );

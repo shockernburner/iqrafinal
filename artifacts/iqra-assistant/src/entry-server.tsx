@@ -31,9 +31,9 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
   {
     path: "/",
     outFile: "index.html",
-    title: "IQRA — Islamic Ethics & Leadership Guidance",
+    title: "IQRA — Islamic Q&A on Halal Finance, Zakat & Ethics",
     description:
-      "IQRA offers wisdom and guidance rooted in traditional Islamic texts on ethics and leadership. Sign in or create a free account to start reflecting.",
+      "Ask Islamic questions on halal finance, zakat, work and ethics, and get answers grounded in traditional Islamic texts, in your own language. Try it free.",
     robots: "index, follow",
     canonicalPath: "/",
     Component: Landing,

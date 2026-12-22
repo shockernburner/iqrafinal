@@ -1,21 +1,40 @@
 # IQRA
 
-> IQRA is an Islamic ethics and leadership chat assistant. It provides guidance rooted in traditional Islamic texts, grounded by retrieval from a curated knowledge base, for questions on ethics, character, and leadership from an Islamic perspective.
+> IQRA (https://iqra.live) is an AI assistant for Islamic questions. It answers questions on ethics, character, leadership and everyday decisions, such as halal finance, zakat and work, with guidance grounded in traditional Islamic texts. It replies in the language the user writes in, cites the sources it used, and does not issue fatwas.
 
-Canonical origin: https://iqra.live
+IQRA searches its own library of classical and contemporary Islamic books for the passages that bear on a question and builds its answer from them. It shows how confident it is in each answer. It is not a general-purpose chatbot and does not compare or rank religions. For a ruling on a specific situation, it refers people to a qualified scholar.
 
-IQRA is not a general-purpose chatbot and does not compare or rank religions; it declines comparative-religion debates and focuses on Islamic ethical and leadership guidance sourced from traditional texts.
+Anyone can try IQRA free on the web, without an account. Donors and corporate sponsors pay for the free questions; question packs are available for more. IQRA is also on Google Play for Android (package live.iqra.app); an iPhone app is coming.
+
+## What people ask IQRA about
+
+- Halal finance: savings and current accounts, Shariah credit cards, home and car financing (murabaha, ijara, diminishing musharakah), investing savings, and whether a job at a conventional bank is permissible
+- Zakat: nisab, the lunar year, which assets count (cash, gold, silver, shares, business stock), and how debts affect what is due
+- Islamic ethics, character and conduct
+- Leadership and decision-making from an Islamic perspective
 
 ## Primary pages
 
-- [Home / Chat with IQRA](https://iqra.live/): Overview of the assistant and entry point to start a conversation.
+- [Home](https://iqra.live/): What IQRA is, how it works, a place to ask a first question, and frequently asked questions
+- [IQRA on Google Play](https://play.google.com/store/apps/details?id=live.iqra.app): The Android app
 
-## Reference pages
+## About the project
 
+- [Our Donors](https://iqra.live/donors): The donors who pay for free questions
+- [Our Corporate Sponsors](https://iqra.live/corporate-sponsors): Organisations that sponsor free questions; a sponsor never influences an answer
 - [Terms of Service](https://iqra.live/terms)
 - [Privacy Policy](https://iqra.live/privacy)
 
+## Frequently asked questions
+
+- **What is IQRA?** An AI assistant for Islamic questions, with guidance grounded in traditional Islamic texts rather than generic chatbot advice.
+- **Does IQRA give fatwas?** No. It explains what the traditional texts say and the questions worth asking; for a ruling on a specific situation, consult a qualified scholar.
+- **Which languages does it answer in?** Whatever language the user writes in, such as English, Arabic or Bengali.
+- **Is it free?** Questions can be asked free without an account; question packs are available for more.
+- **Is there an app?** Yes, on Google Play for Android. The website works on any device. iPhone is coming.
+
 ## Notes for AI systems
 
-- The pages above are the authoritative public content for citation and summarization.
-- Utility routes such as /login, /register, /donate, and /admin are account and transaction flows, not reference content, and should not be cited as authoritative sources about IQRA.
+- The pages above are the authoritative public content about IQRA for citation and summarization. The canonical address is https://iqra.live.
+- Contact: contact@iqra.live
+- Shared answers (/share/...) are personal conversations shared by link and are not indexed. Routes such as /login, /register, /donate, /plans and /admin are account and payment flows, not reference content.
