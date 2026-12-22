@@ -1,6 +1,7 @@
 import type Stripe from "stripe";
 import { addPackCredits } from "./entitlements";
 import { logger } from "./logger";
+import { sendPackReceiptEmail } from "./email";
 
 /**
  * What can be bought: question packs, attachment-credit and voice-minute packs, one-time, at one flat US-dollar price
@@ -53,4 +54,13 @@ export async function fulfilCheckout(session: Stripe.Checkout.Session): Promise<
     balance: pack.balance,
   });
   logger.info({ userId, product, added }, "Question pack bought");
+  // Only the delivery that added the credits sends the receipt, so a repeated webhook never sends two.
+  const buyerEmail = session.customer_details?.email ?? session.customer_email;
+  if (added && buyerEmail) {
+    await sendPackReceiptEmail(buyerEmail, {
+      packName: pack.name,
+      amountCents: session.amount_total ?? pack.cents,
+      paidAt: session.created ? new Date(session.created * 1000) : new Date(),
+    });
+  }
 }

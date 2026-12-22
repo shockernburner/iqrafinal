@@ -174,6 +174,58 @@ export async function sendPasswordResetEmail(to: string, name: string, token: st
   });
 }
 
+/** A pack's receipt for the buyer. `giftFor` names the recipient when the pack was a gift. */
+export function renderPackReceiptEmailHtml(receipt: {
+  packName: string;
+  amountCents: number;
+  paidAt: Date;
+  giftFor?: string | null;
+}) {
+  const amount = (receipt.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const date = receipt.paidAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const forWhom = receipt.giftFor ? `Gift for ${receipt.giftFor}` : "For you";
+  const row = (label: string, value: string) => `<tr>
+            <td style="padding:6px 0;color:#6b6b5f;font-size:14px;">${escapeHtml(label)}</td>
+            <td style="padding:6px 0;text-align:right;font-size:14px;">${escapeHtml(value)}</td>
+          </tr>`;
+  return emailLayout({
+    preheader: `Your receipt for ${receipt.packName} (${amount}).`,
+    bodyHtml: `
+        <p style="margin:0 0 16px;">Assalamu alaikum,</p>
+        <p style="margin:0 0 16px;">Thank you for your purchase. Here is your receipt.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;background-color:${BRAND_CREAM};border:1px solid #e5e0d5;border-radius:8px;padding:12px 20px;">
+          ${row("Pack", receipt.packName)}
+          ${row("For", forWhom)}
+          ${row("Date", date)}
+          ${row("Amount paid", amount)}
+        </table>
+        ${
+          receipt.giftFor
+            ? `<p style="margin:0 0 16px;">We've emailed ${escapeHtml(receipt.giftFor)} to let them know about your gift.</p>`
+            : `<p style="margin:0 0 16px;">The pack is already on your account.</p>`
+        }
+        <div style="text-align:center;">${ctaButton("Open IQRA", APP_URL)}</div>
+      `.trim(),
+  });
+}
+
+export async function sendPackReceiptEmail(
+  to: string,
+  receipt: Parameters<typeof renderPackReceiptEmailHtml>[0],
+) {
+  const from = process.env.RESEND_FROM_DONATION_EMAIL;
+  if (!from) {
+    logger.warn({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping pack receipt email");
+    return;
+  }
+  await sendEmail({
+    from,
+    to,
+    subject: receipt.giftFor ? "Your IQRA gift receipt" : "Your IQRA receipt",
+    html: renderPackReceiptEmailHtml(receipt),
+  });
+}
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/gu, (char) => {
     switch (char) {
