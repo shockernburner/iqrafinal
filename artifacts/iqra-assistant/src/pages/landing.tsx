@@ -17,6 +17,7 @@ import {
 import { useQueryClient } from "@tanstack/react-query";
 import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
+import { GuestAsk } from "@/components/guest-ask";
 import {
   CORPORATE_SPONSORSHIP_MAILTO,
   CorporateSponsorsEmpty,
@@ -271,11 +272,7 @@ function DecisionPicker() {
       <p className="mt-5 text-sm text-muted-foreground">
         You might ask IQRA: <span className="italic text-foreground">"{picked.example}"</span>
       </p>
-      <Link href="/register">
-        <Button size="lg" className="mt-4 w-full font-semibold" data-testid="link-decision-register">
-          Ask IQRA about this
-        </Button>
-      </Link>
+      <GuestAsk placeholder={`Ask your own question, e.g. "${picked.example}"`} suggestion={picked.example} />
     </div>
   );
 }
@@ -295,12 +292,12 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       <HomeStructuredData />
       <header className="flex flex-wrap items-center justify-between gap-3 max-w-6xl mx-auto px-6 py-6">
-        <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-3" data-testid="link-logo-home">
           <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
           <span className="font-serif text-xl font-semibold text-foreground">
             IQRA<span className="text-primary">.</span>
           </span>
-        </div>
+        </Link>
         <nav className="flex flex-wrap items-center gap-2 sm:gap-3">
           <Link href="/donors">
             <Button variant="ghost" data-testid="link-nav-donors">Our Donors</Button>
@@ -384,11 +381,11 @@ export default function Landing() {
             <p className="flex-[1_1_420px] font-serif text-2xl sm:text-3xl leading-snug">
               Made for the student with one account and for the family business with twenty. The same care, the same sources.
             </p>
-            <Link href="/register">
-              <Button size="lg" className="bg-background text-secondary hover:bg-background/90 font-semibold" data-testid="link-band-register">
+            <a href="#ask">
+              <Button size="lg" className="bg-background text-secondary hover:bg-background/90 font-semibold" data-testid="link-band-ask">
                 Bring my question
               </Button>
-            </Link>
+            </a>
           </div>
         </section>
 

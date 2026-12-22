@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const SOURCE_LABELS: Record<string, string> = {
   trial: "Free trial",
   daily: "Free daily",
+  guest: "Visitors (no account)",
   pack: "Question packs",
   donor: "Past donors",
   admin: "Admins",

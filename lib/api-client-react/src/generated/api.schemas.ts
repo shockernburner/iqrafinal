@@ -31,6 +31,67 @@ export interface QuotaError {
   code: QuotaErrorCode;
 }
 
+export interface GuestQuestions {
+  left: number;
+  limit: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string | null;
+}
+
+export interface SourceLink {
+  label: string;
+  href: string;
+}
+
+export type ChatResponseConfidence = typeof ChatResponseConfidence[keyof typeof ChatResponseConfidence];
+
+
+export const ChatResponseConfidence = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+/**
+ * @nullable
+ */
+export type ChatResponseStructured = { [key: string]: unknown } | null;
+
+export interface ChatResponse {
+  basmala?: string;
+  directAnswer: string;
+  framework: string[];
+  source: string;
+  sourceLinks?: SourceLink[];
+  requiresScholarReferral?: boolean;
+  /** @nullable */
+  clarifyingQuestion?: string | null;
+  confidence?: ChatResponseConfidence;
+  responseHeld?: boolean;
+  /** @nullable */
+  structured?: ChatResponseStructured;
+}
+
+export type GuestChatResponse = ChatResponse & {
+  guestQuestionsLeft: number;
+  /** The device's visitor id, for the app to keep in local storage and send as X-Iqra-Guest */
+  guestId: string;
+};
+
+export type GuestQuotaErrorCode = typeof GuestQuotaErrorCode[keyof typeof GuestQuotaErrorCode];
+
+
+export const GuestQuotaErrorCode = {
+  guest_limit_reached: 'guest_limit_reached',
+  guest_ip_limit_reached: 'guest_ip_limit_reached',
+  guest_budget_reached: 'guest_budget_reached',
+} as const;
+
+export interface GuestQuotaError {
+  error: string;
+  code: GuestQuotaErrorCode;
+}
+
 export type BillingStatusDailyFreeModel = typeof BillingStatusDailyFreeModel[keyof typeof BillingStatusDailyFreeModel];
 
 
@@ -166,11 +227,6 @@ export interface ResetPasswordInput {
   password: string;
 }
 
-export interface SourceLink {
-  label: string;
-  href: string;
-}
-
 export interface ChatPromptInput {
   prompt: string;
 }
@@ -184,35 +240,6 @@ export interface VoiceTurnInput {
   callId?: string;
   /** Speech-to-Text language code, e.g. en-US, ar-SA, bn-BD */
   language?: string;
-}
-
-export type ChatResponseConfidence = typeof ChatResponseConfidence[keyof typeof ChatResponseConfidence];
-
-
-export const ChatResponseConfidence = {
-  high: 'high',
-  medium: 'medium',
-  low: 'low',
-} as const;
-
-/**
- * @nullable
- */
-export type ChatResponseStructured = { [key: string]: unknown } | null;
-
-export interface ChatResponse {
-  basmala?: string;
-  directAnswer: string;
-  framework: string[];
-  source: string;
-  sourceLinks?: SourceLink[];
-  requiresScholarReferral?: boolean;
-  /** @nullable */
-  clarifyingQuestion?: string | null;
-  confidence?: ChatResponseConfidence;
-  responseHeld?: boolean;
-  /** @nullable */
-  structured?: ChatResponseStructured;
 }
 
 export interface VoiceTurn {

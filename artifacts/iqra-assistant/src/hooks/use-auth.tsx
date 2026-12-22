@@ -21,7 +21,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     mutation: {
       onSuccess: () => {
         queryClient.clear();
-        setLocation("/login");
+        setLocation("/");
       }
     }
   });
