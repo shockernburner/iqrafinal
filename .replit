@@ -58,7 +58,7 @@ channel = "stable-25_05"
 
 [userenv.shared]
 RESEND_FROM_WELCOME_EMAIL = "welcome@iqra.live"
-RESEND_FROM_DONATION_EMAIL = "thanks@iqra.live"
+RESEND_FROM_DONATION_EMAIL = "IQRA <thanks@iqra.live>"
 RESEND_FROM_PASSWORD_RESET = "Password Reset <reset-password@iqra.live>"
 ADMIN_EMAILS = "contact@iqra.live,firdous.mahmood26@gmail.com"
 
