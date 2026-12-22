@@ -11,6 +11,7 @@ import {
   getOlderChatMessages,
   sendChat,
   sendChatWithFile,
+  shareChatAnswer,
   useGetBillingStatus,
   type ChatResponse,
   type ChatThreadDetail,
@@ -26,11 +27,22 @@ import { RTL_AWARE, forArabicFont } from "@/lib/answer-markdown";
 import { ATTACHMENT_PACKS, PlanOptions, VOICE_PACKS, outOfQuestions, quotaSummary } from "@/components/plan-options";
 import { VoiceCall, type VoiceAnswer } from "@/components/voice-call";
 import { PaidFeatureDialog, fileLock, voiceLock, type PaidFeatureLock } from "@/components/paid-feature-dialog";
+import { ConfidenceBadge } from "@/components/confidence-badge";
+import { toast } from "@/hooks/use-toast";
+import { SITE_ORIGIN } from "@/hooks/use-seo";
 
 const CHAT_GENERATION_TIMEOUT_MS = 95_000;
 const CHAT_SAVE_TIMEOUT_MS = 15_000;
 
 class ClientRequestTimeoutError extends Error {}
+
+// Saved messages have database ids; an answer still being saved has a temporary one.
+const SAVED_MESSAGE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A saved question without the name of a file attached to it. */
+function questionText(content: string): string {
+  return content.replace(/\n\nAttached: [^\n]*$/, "");
+}
 
 type QuotaError = { code: "quota_exhausted" | "attachment_credits_exhausted" | "voice_minutes_exhausted"; error: string };
 
@@ -173,20 +185,54 @@ export default function Chat() {
     }
   };
 
-  const handleShare = async (text: string) => {
+  // Share links already made in this visit, so a second tap opens the share sheet at once.
+  const [shareLinks, setShareLinks] = useState<Record<string, string>>({});
+  const [sharingId, setSharingId] = useState<string | null>(null);
+
+  /**
+   * Shares a link to one saved answer: it opens just this question and answer
+   * on iqra.live, also for people who aren't signed in.
+   */
+  const handleShare = async (messageId: string, question: string) => {
+    if (!chatId || sharingId) return;
+    let url = shareLinks[messageId];
+    if (!url) {
+      setSharingId(messageId);
+      try {
+        const { shareId } = await shareChatAnswer(chatId, messageId);
+        url = `${SITE_ORIGIN}/share/${shareId}`;
+        const made = url;
+        setShareLinks((links) => ({ ...links, [messageId]: made }));
+      } catch {
+        toast({ title: "Could not make a share link", description: "Please try again.", variant: "destructive" });
+        return;
+      } finally {
+        setSharingId(null);
+      }
+    }
+    const copyLink = async () => {
+      await navigator.clipboard.writeText(url);
+      setCopiedId(`share-${messageId}`);
+      setTimeout(() => setCopiedId((c) => (c === `share-${messageId}` ? null : c)), 2000);
+    };
     try {
       if (typeof navigator !== "undefined" && navigator.share) {
-        await navigator.share({ title: "IQRA", text });
+        await navigator.share({ title: "IQRA", text: question || undefined, url });
       } else {
-        await navigator.clipboard.writeText(text);
-        setCopiedId("share-fallback");
-        setTimeout(() => setCopiedId((c) => (c === "share-fallback" ? null : c)), 2000);
+        await copyLink();
       }
-    } catch {
-      // User cancelled the share sheet or sharing is unavailable; ignore.
+    } catch (error) {
+      if ((error as { name?: unknown } | null)?.name === "AbortError") return; // share sheet closed
+      // Safari can refuse the share sheet when making the link took a moment;
+      // the link is kept, so the next tap opens it straight away.
+      try {
+        await copyLink();
+      } catch {
+        toast({ title: "Your link is ready", description: "Tap Share again to send it." });
+      }
     }
   };
-  
+
   const chatQuery = useInfiniteQuery({
     queryKey: chatThreadQueryKey(chatId ?? ""),
     queryFn: ({ pageParam, signal }) =>
@@ -325,6 +371,8 @@ export default function Chat() {
         withUnsavedTurn(current, id, turnId, userText, answer),
       );
       await appendChatTurn(id, { turnId, userText, assistantPayload: answer as unknown as Record<string, unknown> });
+      // Load the saved copy, so the answer can be shared.
+      void queryClient.invalidateQueries({ queryKey: chatThreadQueryKey(id) });
       await queryClient.invalidateQueries({ queryKey: getListChatsQueryKey() });
     } catch (error) {
       setSendError(`The answer was given but could not be saved to this chat. ${errorMessage(error)}`);
@@ -451,40 +499,7 @@ export default function Chat() {
                     ) : (
                       <div className="markdown-content">
                         <ReactMarkdown components={RTL_AWARE}>{forArabicFont(msg.content)}</ReactMarkdown>
-                        {(() => {
-                          const confidence = (msg.responsePayload as Record<string, unknown> | null)?.confidence;
-                          if (confidence === "high" || confidence === "medium" || confidence === "low") {
-                            return (
-                              <div className="mt-3 pt-3 border-t border-border/40 flex items-center gap-2 not-prose">
-                                <span
-                                  className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-medium ${
-                                    confidence === "low"
-                                      ? "bg-destructive/10 text-destructive"
-                                      : confidence === "medium"
-                                        ? "bg-amber-500/10 text-amber-700 dark:text-amber-400"
-                                        : "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
-                                  }`}
-                                  data-testid="badge-confidence"
-                                >
-                                  <span className="w-1.5 h-1.5 rounded-full bg-current" />
-                                  {confidence === "low"
-                                    ? "Low confidence"
-                                    : confidence === "medium"
-                                      ? "Moderate confidence"
-                                      : "High confidence"}
-                                </span>
-                                <span className="text-xs text-muted-foreground">
-                                  {confidence === "low"
-                                    ? "Verify with a qualified scholar."
-                                    : confidence === "medium"
-                                      ? "Not yet fully grounded in the IQRA library."
-                                      : "Grounded in the IQRA library."}
-                                </span>
-                              </div>
-                            );
-                          }
-                          return null;
-                        })()}
+                        <ConfidenceBadge confidence={(msg.responsePayload as Record<string, unknown> | null)?.confidence} />
                       </div>
                     )}
 
@@ -512,11 +527,22 @@ export default function Chat() {
                           variant="ghost"
                           size="sm"
                           className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground gap-1.5"
-                          onClick={() => handleShare(msg.content)}
+                          onClick={() =>
+                            void handleShare(msg.id, messages[i - 1]?.role === "user" ? questionText(messages[i - 1]!.content) : "")
+                          }
+                          // An answer can be shared once it is saved (a second or so after it appears).
+                          disabled={!chatId || !SAVED_MESSAGE_ID.test(msg.id) || sharingId === msg.id}
                           aria-label="Share response"
                           data-testid="button-share-response"
                         >
-                          <Share2 className="w-3.5 h-3.5" /> Share
+                          {sharingId === msg.id ? (
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          ) : copiedId === `share-${msg.id}` ? (
+                            <Check className="w-3.5 h-3.5" />
+                          ) : (
+                            <Share2 className="w-3.5 h-3.5" />
+                          )}
+                          {copiedId === `share-${msg.id}` ? "Link copied" : "Share"}
                         </Button>
                       </div>
                     )}

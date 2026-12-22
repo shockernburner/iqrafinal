@@ -8,6 +8,7 @@ import donateRouter from "./donate";
 import billingRouter from "./billing";
 import contentRouter from "./content";
 import voiceRouter from "./voice";
+import sharedRouter from "./shared";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(donateRouter);
 router.use(billingRouter);
 router.use(contentRouter);
 router.use(voiceRouter);
+router.use(sharedRouter);
 
 export default router;

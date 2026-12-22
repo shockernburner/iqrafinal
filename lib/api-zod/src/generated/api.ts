@@ -385,6 +385,35 @@ export const GetOlderChatMessagesResponse = zod.object({
 
 
 /**
+ * Returns the same share id each time the same answer is shared. The link shows only this answer and the question it answers, never the rest of the chat.
+ * @summary Make one of the user's answers viewable by anyone with its link
+ */
+export const ShareChatAnswerParams = zod.object({
+  "id": zod.coerce.string(),
+  "messageId": zod.coerce.string().describe('The assistant message to share')
+})
+
+export const ShareChatAnswerResponse = zod.object({
+  "shareId": zod.string()
+})
+
+
+/**
+ * @summary A shared question and answer, open to anyone with the link
+ */
+export const GetSharedAnswerParams = zod.object({
+  "shareId": zod.coerce.string()
+})
+
+export const GetSharedAnswerResponse = zod.object({
+  "question": zod.string(),
+  "answer": zod.string().describe('The answer as markdown, as the chat shows it'),
+  "confidence": zod.union([zod.literal('high'),zod.literal('medium'),zod.literal('low'),zod.literal(null)]).nullable(),
+  "sharedAt": zod.string()
+})
+
+
+/**
  * @summary Append a user/assistant turn to a chat thread
  */
 export const AppendChatTurnParams = zod.object({

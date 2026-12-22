@@ -18,6 +18,7 @@ import Donors from "@/pages/donors";
 import CorporateSponsors from "@/pages/corporate-sponsors";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
+import SharedAnswer from "@/pages/shared-answer";
 import LegalConsent from "@/components/legal-consent";
 import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
@@ -91,6 +92,7 @@ function Router() {
       <Route path="/sponsors">{() => <Redirect to="/donors" replace />}</Route>
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/share/:shareId" component={SharedAnswer} />
       
       <Route path="/" component={Home} />
       <Route path="/donate">

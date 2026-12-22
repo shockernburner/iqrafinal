@@ -382,6 +382,31 @@ export interface ChatMessage {
   createdAt: string;
 }
 
+export interface ShareAnswerResponse {
+  shareId: string;
+}
+
+/**
+ * @nullable
+ */
+export type SharedAnswerConfidence = typeof SharedAnswerConfidence[keyof typeof SharedAnswerConfidence] | null;
+
+
+export const SharedAnswerConfidence = {
+  high: 'high',
+  medium: 'medium',
+  low: 'low',
+} as const;
+
+export interface SharedAnswer {
+  question: string;
+  /** The answer as markdown, as the chat shows it */
+  answer: string;
+  /** @nullable */
+  confidence: SharedAnswerConfidence;
+  sharedAt: string;
+}
+
 export interface ChatThreadDetail {
   id: string;
   messages: ChatMessage[];
