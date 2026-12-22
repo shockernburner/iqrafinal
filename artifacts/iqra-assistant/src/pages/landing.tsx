@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Eye, Users, Heart, Building2, Mail } from "lucide-react";
 import { useSeo } from "@/hooks/use-seo";
-import { HomeStructuredData, PLAY_STORE_URL } from "@/components/structured-data";
+import { HomeStructuredData } from "@/components/structured-data";
 import { LandingFaq } from "@/components/landing-faq";
 import { usePitchVideo, useSiteContent } from "@/lib/site-content";
 import { PitchVideoPlayer, safeVideoSrc } from "@/components/pitch-video";
@@ -346,15 +346,6 @@ export default function Landing() {
                 </Button>
               </Link>
             </div>
-            {!isAndroidApp() && (
-              <a
-                href={PLAY_STORE_URL}
-                className="mt-4 inline-block text-sm font-semibold text-primary hover:underline"
-                data-testid="link-play-store"
-              >
-                Get the Android app on Google Play
-              </a>
-            )}
             <StatsBar />
           </div>
           <DecisionPicker />
