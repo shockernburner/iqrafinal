@@ -152,7 +152,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
           )}
           {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
           {answer && (
-            <div className="markdown-content prose prose-sm mt-2 max-h-96 max-w-none overflow-y-auto text-foreground">
+            <div className="markdown-content prose prose-sm mt-2 max-w-none text-foreground">
               <ReactMarkdown components={RTL_AWARE}>{forArabicFont(answer)}</ReactMarkdown>
             </div>
           )}
