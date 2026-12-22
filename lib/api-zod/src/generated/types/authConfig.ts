@@ -12,4 +12,9 @@ export interface AuthConfig {
      * @nullable
      */
   googleClientId: string | null;
+  /**
+     * Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.
+     * @nullable
+     */
+  appleClientId: string | null;
 }
