@@ -582,6 +582,69 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /chats/{id}/messages/{messageId}/share:
+    post:
+      operationId: shareChatAnswer
+      tags: [chats]
+      summary: Make one of the user's answers viewable by anyone with its link
+      description: >-
+        Returns the same share id each time the same answer is shared. The link
+        shows only this answer and the question it answers, never the rest of the chat.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          description: The assistant message to share
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The answer's share id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShareAnswerResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Chat or answer not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+  /shared/{shareId}:
+    get:
+      operationId: getSharedAnswer
+      tags: [chats]
+      summary: A shared question and answer, open to anyone with the link
+      parameters:
+        - name: shareId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: The shared question and answer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SharedAnswer"
+        "404":
+          description: No answer is shared under this id
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /chats/{id}/turn:
     post:
       operationId: appendChatTurn
@@ -2219,6 +2282,26 @@ components:
           type: ["object", "null"]
           additionalProperties: true
         createdAt:
+          type: string
+    ShareAnswerResponse:
+      type: object
+      required: [shareId]
+      properties:
+        shareId:
+          type: string
+    SharedAnswer:
+      type: object
+      required: [question, answer, confidence, sharedAt]
+      properties:
+        question:
+          type: string
+        answer:
+          type: string
+          description: The answer as markdown, as the chat shows it
+        confidence:
+          type: ["string", "null"]
+          enum: [high, medium, low, null]
+        sharedAt:
           type: string
     ChatThreadDetail:
       type: object

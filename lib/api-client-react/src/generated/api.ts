@@ -84,6 +84,8 @@ import type {
   ResetPasswordInput,
   RetryFailedDocumentsResult,
   Session,
+  ShareAnswerResponse,
+  SharedAnswer,
   SiteContent,
   SiteStats,
   TrainingDatasetUploadInput,
@@ -1733,6 +1735,156 @@ export function useGetOlderChatMessages<TData = Awaited<ReturnType<typeof getOld
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
 
   const queryOptions = getGetOlderChatMessagesQueryOptions(id,before,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getShareChatAnswerUrl = (id: string,
+    messageId: string,) => {
+
+
+
+
+  return `/api/chats/${id}/messages/${messageId}/share`
+}
+
+/**
+ * Returns the same share id each time the same answer is shared. The link shows only this answer and the question it answers, never the rest of the chat.
+ * @summary Make one of the user's answers viewable by anyone with its link
+ */
+export const shareChatAnswer = async (id: string,
+    messageId: string, options?: RequestInit): Promise<ShareAnswerResponse> => {
+
+  return customFetch<ShareAnswerResponse>(getShareChatAnswerUrl(id,messageId),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+export const getShareChatAnswerMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareChatAnswer>>, TError,{id: string;messageId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof shareChatAnswer>>, TError,{id: string;messageId: string}, TContext> => {
+
+const mutationKey = ['shareChatAnswer'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shareChatAnswer>>, {id: string;messageId: string}> = (props) => {
+          const {id,messageId} = props ?? {};
+
+          return  shareChatAnswer(id,messageId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShareChatAnswerMutationResult = NonNullable<Awaited<ReturnType<typeof shareChatAnswer>>>
+
+    export type ShareChatAnswerMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Make one of the user's answers viewable by anyone with its link
+ */
+export const useShareChatAnswer = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shareChatAnswer>>, TError,{id: string;messageId: string}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof shareChatAnswer>>,
+        TError,
+        {id: string;messageId: string},
+        TContext
+      > => {
+      return useMutation(getShareChatAnswerMutationOptions(options));
+    }
+
+export const getGetSharedAnswerUrl = (shareId: string,) => {
+
+
+
+
+  return `/api/shared/${shareId}`
+}
+
+/**
+ * @summary A shared question and answer, open to anyone with the link
+ */
+export const getSharedAnswer = async (shareId: string, options?: RequestInit): Promise<SharedAnswer> => {
+
+  return customFetch<SharedAnswer>(getGetSharedAnswerUrl(shareId),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetSharedAnswerQueryKey = (shareId: string,) => {
+    return [
+    `/api/shared/${shareId}`
+    ] as const;
+    }
+
+
+export const getGetSharedAnswerQueryOptions = <TData = Awaited<ReturnType<typeof getSharedAnswer>>, TError = ErrorType<ErrorResponse>>(shareId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSharedAnswer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetSharedAnswerQueryKey(shareId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getSharedAnswer>>> = ({ signal }) => getSharedAnswer(shareId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: shareId !== null && shareId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSharedAnswer>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetSharedAnswerQueryResult = NonNullable<Awaited<ReturnType<typeof getSharedAnswer>>>
+export type GetSharedAnswerQueryError = ErrorType<ErrorResponse>
+
+
+/**
+ * @summary A shared question and answer, open to anyone with the link
+ */
+
+export function useGetSharedAnswer<TData = Awaited<ReturnType<typeof getSharedAnswer>>, TError = ErrorType<ErrorResponse>>(
+ shareId: string, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSharedAnswer>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetSharedAnswerQueryOptions(shareId,options)
 
   const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
 

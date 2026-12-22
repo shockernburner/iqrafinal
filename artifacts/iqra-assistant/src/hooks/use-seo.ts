@@ -7,7 +7,7 @@ export interface SeoOptions {
   canonicalPath?: string;
 }
 
-const SITE_ORIGIN = "https://iqra.live";
+export const SITE_ORIGIN = "https://iqra.live";
 
 function setMetaByName(name: string, content: string) {
   let el = document.head.querySelector<HTMLMetaElement>(`meta[name="${name}"]`);
