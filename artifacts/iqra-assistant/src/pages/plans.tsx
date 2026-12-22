@@ -1,14 +1,26 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useSearch } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { getGetBillingStatusQueryKey, useGetBillingStatus } from "@workspace/api-client-react";
 import { Loader2 } from "lucide-react";
 import { AppLayout } from "@/components/layout";
-import { ATTACHMENT_PACKS, PlanOptions, QUESTION_PACKS, VOICE_PACKS, quotaSummary } from "@/components/plan-options";
+import {
+  ATTACHMENT_PACKS,
+  BuyForChooser,
+  FOR_YOU,
+  PlanOptions,
+  QUESTION_PACKS,
+  VOICE_PACKS,
+  quotaSummary,
+  type BuyFor,
+} from "@/components/plan-options";
 
 export default function Plans() {
   const search = useSearch();
-  const purchased = new URLSearchParams(search).get("purchase") === "success";
+  const purchase = new URLSearchParams(search).get("purchase");
+  const purchased = purchase === "success";
+  const gifted = purchase === "gift";
+  const [buyFor, setBuyFor] = useState<BuyFor>(FOR_YOU);
   const queryClient = useQueryClient();
   const status = useGetBillingStatus();
 
@@ -31,6 +43,11 @@ export default function Plans() {
           <div className="space-y-2">
             <h1 className="text-3xl font-serif font-bold">Prices</h1>
             {purchased && <p className="text-primary">Jazakallah Khair — your purchase is being added.</p>}
+            {gifted && (
+              <p className="text-primary" data-testid="plans-gift-sent">
+                Jazakallah Khair — your gift is on its way. We're emailing them now, and your receipt is on its way to you.
+              </p>
+            )}
             {status.isPending ? (
               <Loader2 className="w-5 h-5 animate-spin text-muted-foreground" />
             ) : data ? (
@@ -43,6 +60,10 @@ export default function Plans() {
             </p>
           </div>
 
+          <div className="rounded-lg border border-border bg-card p-4">
+            <BuyForChooser value={buyFor} onChange={setBuyFor} />
+          </div>
+
           <section className="space-y-3" data-testid="plans-questions">
             <h2 className="text-xl font-serif font-bold">Questions</h2>
             <p className="text-sm"><b>1 question = 1 answer from IQRA.</b></p>
@@ -53,7 +74,7 @@ export default function Plans() {
                   : `Every account gets ${data.trialQuestions} free questions to use within ${Math.round(data.trialDays / 30)} months, then ${data.dailyFreeQuestions} free question each day${data.dailyFreeModel === "haiku" ? " on a lighter model" : ""}. Bought questions are used after the free ones.`}
               </p>
             )}
-            <PlanOptions packs={QUESTION_PACKS} />
+            <PlanOptions packs={QUESTION_PACKS} buyFor={buyFor} />
           </section>
 
           <section className="space-y-3" data-testid="plans-files">
@@ -84,7 +105,7 @@ export default function Plans() {
                 You have {data.attachmentCredits} file credit{data.attachmentCredits === 1 ? "" : "s"}.
               </p>
             )}
-            <PlanOptions packs={ATTACHMENT_PACKS} />
+            <PlanOptions packs={ATTACHMENT_PACKS} buyFor={buyFor} />
           </section>
 
           <section className="space-y-3" data-testid="plans-voice">
@@ -102,7 +123,7 @@ export default function Plans() {
                 You have {data.voiceMinutes} voice minute{data.voiceMinutes === 1 ? "" : "s"}.
               </p>
             )}
-            <PlanOptions packs={VOICE_PACKS} disabled={!data?.voiceAvailable} />
+            <PlanOptions packs={VOICE_PACKS} disabled={!data?.voiceAvailable} buyFor={buyFor} />
           </section>
 
           <p className="text-sm text-muted-foreground">Payments are handled by Stripe.</p>

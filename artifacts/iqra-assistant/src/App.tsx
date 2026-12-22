@@ -18,6 +18,8 @@ import Donors from "@/pages/donors";
 import CorporateSponsors from "@/pages/corporate-sponsors";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
+import GiftPage from "@/pages/gift";
+import { GiftClaimer } from "@/components/gift-claimer";
 import LegalConsent from "@/components/legal-consent";
 import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
@@ -91,6 +93,7 @@ function Router() {
       <Route path="/sponsors">{() => <Redirect to="/donors" replace />}</Route>
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
+      <Route path="/gift" component={GiftPage} />
       
       <Route path="/" component={Home} />
       <Route path="/donate">
@@ -118,6 +121,7 @@ function App() {
         <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
           <AuthProvider>
             <Router />
+            <GiftClaimer />
           </AuthProvider>
           <InstallPrompt />
         </WouterRouter>
