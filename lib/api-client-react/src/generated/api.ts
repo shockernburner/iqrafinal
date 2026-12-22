@@ -66,6 +66,8 @@ import type {
   DriveImportStatus,
   ErrorResponse,
   ForgotPasswordInput,
+  GiftClaimInput,
+  GiftClaimResult,
   GoogleSignInInput,
   GuestChatResponse,
   GuestQuestions,
@@ -3662,6 +3664,76 @@ export const useCreateBillingCheckout = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getCreateBillingCheckoutMutationOptions(options));
+    }
+
+export const getClaimGiftUrl = () => {
+
+
+
+
+  return `/api/gifts/claim`
+}
+
+/**
+ * @summary Add a gifted pack to the signed-in account, with the code from the gift email
+ */
+export const claimGift = async (giftClaimInput: GiftClaimInput, options?: RequestInit): Promise<GiftClaimResult> => {
+
+  return customFetch<GiftClaimResult>(getClaimGiftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(giftClaimInput)
+  }
+);}
+
+
+
+
+export const getClaimGiftMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimGift>>, TError,{data: BodyType<GiftClaimInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof claimGift>>, TError,{data: BodyType<GiftClaimInput>}, TContext> => {
+
+const mutationKey = ['claimGift'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof claimGift>>, {data: BodyType<GiftClaimInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  claimGift(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ClaimGiftMutationResult = NonNullable<Awaited<ReturnType<typeof claimGift>>>
+    export type ClaimGiftMutationBody = BodyType<GiftClaimInput>
+    export type ClaimGiftMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a gifted pack to the signed-in account, with the code from the gift email
+ */
+export const useClaimGift = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof claimGift>>, TError,{data: BodyType<GiftClaimInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof claimGift>>,
+        TError,
+        {data: BodyType<GiftClaimInput>},
+        TContext
+      > => {
+      return useMutation(getClaimGiftMutationOptions(options));
     }
 
 export const getGetAdminQuestionUsageUrl = () => {

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Loader2 } from "lucide-react";
 import {
   useCreateBillingCheckout,
@@ -5,6 +6,8 @@ import {
   type BillingStatus,
 } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 
 // Flat US-dollar prices in every country (the server sets the real amount; see docs/PRICING.md).
@@ -33,9 +36,89 @@ export const VOICE_PACKS: Pack[] = [
 
 const COLUMNS: Record<number, string> = { 2: "sm:grid-cols-2", 3: "sm:grid-cols-3", 4: "sm:grid-cols-2 lg:grid-cols-4" };
 
-/** Question packs (or the given packs), each opening Stripe Checkout. Disabled packs show "Coming soon". */
-export function PlanOptions({ packs = QUESTION_PACKS, disabled = false }: { packs?: Pack[]; disabled?: boolean } = {}) {
+/** Who a purchase is for: the buyer (the default), or someone else by email. */
+export type BuyFor = { gift: boolean; email: string; confirm: string; name: string };
+export const FOR_YOU: BuyFor = { gift: false, email: "", confirm: "", name: "" };
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+
+/** Why a gift can't be bought yet, or null when it can (or the pack is for the buyer). */
+export function giftProblem(buyFor: BuyFor): string | null {
+  if (!buyFor.gift) return null;
+  const email = buyFor.email.trim();
+  if (!EMAIL.test(email)) return "Enter the email address of the person you're buying for.";
+  if (email.toLowerCase() !== buyFor.confirm.trim().toLowerCase()) return "The two email addresses don't match.";
+  return null;
+}
+
+/** Asks whether the pack is for the buyer or a gift, and for the recipient's details. */
+export function BuyForChooser({ value, onChange }: { value: BuyFor; onChange: (value: BuyFor) => void }) {
+  const set = (patch: Partial<BuyFor>) => onChange({ ...value, ...patch });
+  const option = (gift: boolean, label: string) => (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={value.gift === gift}
+      onClick={() => set({ gift })}
+      className={`px-4 py-2 text-sm rounded-md border ${value.gift === gift ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card"}`}
+      data-testid={gift ? "buy-for-gift" : "buy-for-you"}
+    >
+      {label}
+    </button>
+  );
+  return (
+    <div className="space-y-3" data-testid="buy-for">
+      <p className="text-sm font-medium">Who is this for?</p>
+      <div role="radiogroup" aria-label="Who is this for?" className="flex gap-2">
+        {option(false, "For you")}
+        {option(true, "A gift for someone")}
+      </div>
+      {value.gift && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl">
+          <div className="space-y-1">
+            <Label htmlFor="gift-email">Their email</Label>
+            <Input id="gift-email" type="email" autoComplete="off" value={value.email} onChange={(e) => set({ email: e.target.value })} data-testid="gift-email" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="gift-confirm">Their email again</Label>
+            <Input id="gift-confirm" type="email" autoComplete="off" value={value.confirm} onChange={(e) => set({ confirm: e.target.value })} onPaste={(e) => e.preventDefault()} data-testid="gift-confirm" />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="gift-name">Their first name (optional)</Label>
+            <Input id="gift-name" maxLength={60} value={value.name} onChange={(e) => set({ name: e.target.value })} data-testid="gift-name" />
+          </div>
+          <p className="text-xs text-muted-foreground sm:col-span-3">
+            We'll email them that the gift is from you, with a link to sign up or sign in. You'll get the receipt.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Question packs (or the given packs), each opening Stripe Checkout. Disabled packs show "Coming soon".
+ * Pass `buyFor` when the page asks "for you or a gift" once for several lists; otherwise the list asks itself.
+ */
+export function PlanOptions({
+  packs = QUESTION_PACKS,
+  disabled = false,
+  buyFor: sharedBuyFor,
+}: { packs?: Pack[]; disabled?: boolean; buyFor?: BuyFor } = {}) {
   const { toast } = useToast();
+  const [ownBuyFor, setOwnBuyFor] = useState<BuyFor>(FOR_YOU);
+  const buyFor = sharedBuyFor ?? ownBuyFor;
+  function buy(product: BillingCheckoutInputProduct) {
+    const problem = giftProblem(buyFor);
+    if (problem) {
+      toast({ title: "Who is the gift for?", description: problem, variant: "destructive" });
+      return;
+    }
+    const name = buyFor.name.trim();
+    checkout.mutate({
+      data: buyFor.gift ? { product, gift: { email: buyFor.email.trim(), ...(name ? { name } : {}) } } : { product },
+    });
+  }
   const checkout = useCreateBillingCheckout({
     mutation: {
       onSuccess: (data) => {
@@ -50,6 +133,8 @@ export function PlanOptions({ packs = QUESTION_PACKS, disabled = false }: { pack
   });
 
   return (
+    <div className="space-y-4">
+    {!sharedBuyFor && !disabled && <BuyForChooser value={ownBuyFor} onChange={setOwnBuyFor} />}
     <div className={`grid grid-cols-1 ${COLUMNS[packs.length] ?? "sm:grid-cols-2"} gap-3`} data-testid="plan-options">
       {packs.map((option) => {
         const busy = checkout.isPending && checkout.variables?.data.product === option.product;
@@ -65,15 +150,16 @@ export function PlanOptions({ packs = QUESTION_PACKS, disabled = false }: { pack
               size="sm"
               variant="outline"
               disabled={disabled || checkout.isPending}
-              onClick={() => checkout.mutate({ data: { product: option.product } })}
+              onClick={() => buy(option.product)}
               data-testid={`buy-${option.product}`}
             >
               {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-              {disabled ? "Coming soon" : "Buy"}
+              {disabled ? "Coming soon" : buyFor.gift ? "Buy as a gift" : "Buy"}
             </Button>
           </div>
         );
       })}
+    </div>
     </div>
   );
 }

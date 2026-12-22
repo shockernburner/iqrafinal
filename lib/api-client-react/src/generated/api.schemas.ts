@@ -141,8 +141,30 @@ export const BillingCheckoutInputProduct = {
   voice300: 'voice300',
 } as const;
 
+/**
+ * Buy the pack for someone else. Left out, the pack is for the buyer.
+ */
+export type BillingCheckoutInputGift = {
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 60 */
+  name?: string;
+};
+
 export interface BillingCheckoutInput {
   product: BillingCheckoutInputProduct;
+  /** Buy the pack for someone else. Left out, the pack is for the buyer. */
+  gift?: BillingCheckoutInputGift;
+}
+
+export interface GiftClaimInput {
+  /** @maxLength 200 */
+  token: string;
+}
+
+export interface GiftClaimResult {
+  packName: string;
+  fromName: string;
 }
 
 export interface BillingUrl {

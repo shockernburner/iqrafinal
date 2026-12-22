@@ -894,12 +894,39 @@ export const GetBillingStatusResponse = zod.object({
 /**
  * @summary Create a Stripe Checkout session for a question pack
  */
+export const createBillingCheckoutBodyGiftEmailMax = 254;
+
+export const createBillingCheckoutBodyGiftNameMax = 60;
+
+
+
 export const CreateBillingCheckoutBody = zod.object({
-  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100', 'voice30', 'voice120', 'voice300'])
+  "product": zod.enum(['pack20', 'pack100', 'pack200', 'pack1000', 'attach20', 'attach100', 'voice30', 'voice120', 'voice300']),
+  "gift": zod.object({
+  "email": zod.string().email().max(createBillingCheckoutBodyGiftEmailMax),
+  "name": zod.string().max(createBillingCheckoutBodyGiftNameMax).optional()
+}).optional().describe('Buy the pack for someone else. Left out, the pack is for the buyer.')
 })
 
 export const CreateBillingCheckoutResponse = zod.object({
   "url": zod.string().nullish()
+})
+
+
+/**
+ * @summary Add a gifted pack to the signed-in account, with the code from the gift email
+ */
+export const claimGiftBodyTokenMax = 200;
+
+
+
+export const ClaimGiftBody = zod.object({
+  "token": zod.string().max(claimGiftBodyTokenMax)
+})
+
+export const ClaimGiftResponse = zod.object({
+  "packName": zod.string(),
+  "fromName": zod.string()
 })
 
 

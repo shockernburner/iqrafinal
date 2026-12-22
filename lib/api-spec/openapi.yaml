@@ -1371,6 +1371,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /gifts/claim:
+    post:
+      operationId: claimGift
+      tags: [billing]
+      summary: Add a gifted pack to the signed-in account, with the code from the gift email
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GiftClaimInput"
+      responses:
+        "200":
+          description: The gift is on this account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GiftClaimResult"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: No unclaimed gift has this code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /admin/question-usage:
     get:
       operationId: getAdminQuestionUsage
@@ -2003,6 +2033,33 @@ components:
         product:
           type: string
           enum: [pack20, pack100, pack200, pack1000, attach20, attach100, voice30, voice120, voice300]
+        gift:
+          description: Buy the pack for someone else. Left out, the pack is for the buyer.
+          type: object
+          required: [email]
+          properties:
+            email:
+              type: string
+              format: email
+              maxLength: 254
+            name:
+              type: string
+              maxLength: 60
+    GiftClaimInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+          maxLength: 200
+    GiftClaimResult:
+      type: object
+      required: [packName, fromName]
+      properties:
+        packName:
+          type: string
+        fromName:
+          type: string
     BillingUrl:
       type: object
       properties:

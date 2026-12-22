@@ -10,21 +10,26 @@ function getClient(): Resend | null {
   return client;
 }
 
-async function sendEmail(options: { from: string; to: string; subject: string; html: string }) {
+/** "failed" means Resend refused or couldn't be reached; "not_configured" means email is turned off. */
+export type EmailResult = "sent" | "failed" | "not_configured";
+
+async function sendEmail(options: { from: string; to: string; subject: string; html: string }): Promise<EmailResult> {
   const resend = getClient();
   if (!resend) {
     logger.warn({ to: options.to, subject: options.subject }, "RESEND_API_KEY not set; skipping email send");
-    return;
+    return "not_configured";
   }
   try {
     const result = await resend.emails.send(options);
     if (result.error) {
       logger.error({ err: result.error, to: options.to, subject: options.subject }, "Failed to send email");
-    } else {
-      logger.info({ id: result.data?.id, to: options.to, subject: options.subject }, "Email sent");
+      return "failed";
     }
+    logger.info({ id: result.data?.id, to: options.to, subject: options.subject }, "Email sent");
+    return "sent";
   } catch (error) {
     logger.error({ err: error, to: options.to, subject: options.subject }, "Failed to send email");
+    return "failed";
   }
 }
 
@@ -172,6 +177,105 @@ export async function sendPasswordResetEmail(to: string, name: string, token: st
     subject: "Reset your IQRA password",
     html: renderPasswordResetEmailHtml(name, resetUrl),
   });
+}
+
+/** A pack's receipt for the buyer. `giftFor` names the recipient when the pack was a gift. */
+export function renderPackReceiptEmailHtml(receipt: {
+  packName: string;
+  amountCents: number;
+  paidAt: Date;
+  giftFor?: string | null;
+}) {
+  const amount = (receipt.amountCents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+  const date = receipt.paidAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const forWhom = receipt.giftFor ? `Gift for ${receipt.giftFor}` : "For you";
+  const row = (label: string, value: string) => `<tr>
+            <td style="padding:6px 0;color:#6b6b5f;font-size:14px;">${escapeHtml(label)}</td>
+            <td style="padding:6px 0;text-align:right;font-size:14px;">${escapeHtml(value)}</td>
+          </tr>`;
+  return emailLayout({
+    preheader: `Your receipt for ${receipt.packName} (${amount}).`,
+    bodyHtml: `
+        <p style="margin:0 0 16px;">Assalamu alaikum,</p>
+        <p style="margin:0 0 16px;">Thank you for your purchase. Here is your receipt.</p>
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:20px 0;background-color:${BRAND_CREAM};border:1px solid #e5e0d5;border-radius:8px;padding:12px 20px;">
+          ${row("Pack", receipt.packName)}
+          ${row("For", forWhom)}
+          ${row("Date", date)}
+          ${row("Amount paid", amount)}
+        </table>
+        ${
+          receipt.giftFor
+            ? `<p style="margin:0 0 16px;">We've emailed ${escapeHtml(receipt.giftFor)} to let them know about your gift.</p>`
+            : `<p style="margin:0 0 16px;">The pack is already on your account.</p>`
+        }
+        <div style="text-align:center;">${ctaButton("Open IQRA", APP_URL)}</div>
+      `.trim(),
+  });
+}
+
+export async function sendPackReceiptEmail(
+  to: string,
+  receipt: Parameters<typeof renderPackReceiptEmailHtml>[0],
+) {
+  const from = process.env.RESEND_FROM_DONATION_EMAIL;
+  if (!from) {
+    logger.warn({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping pack receipt email");
+    return;
+  }
+  await sendEmail({
+    from,
+    to,
+    subject: receipt.giftFor ? "Your IQRA gift receipt" : "Your IQRA receipt",
+    html: renderPackReceiptEmailHtml(receipt),
+  });
+}
+
+/**
+ * Tells a recipient about a gifted pack. `claimUrl` carries the one-time code when
+ * they have no account yet; otherwise the pack is already on their account.
+ */
+export function renderGiftEmailHtml(gift: {
+  fromName: string;
+  recipientName?: string | null;
+  packTitle: string;
+  claimUrl: string | null;
+}) {
+  const greeting = gift.recipientName ? `Assalamu alaikum ${escapeHtml(gift.recipientName)},` : "Assalamu alaikum,";
+  return emailLayout({
+    preheader: `${gift.fromName} has given you ${gift.packTitle} on IQRA.`,
+    bodyHtml: `
+        <p style="margin:0 0 16px;">${greeting}</p>
+        <p style="margin:0 0 16px;"><b>${escapeHtml(gift.fromName)}</b> has given you a gift on IQRA: <b>${escapeHtml(gift.packTitle)}</b>.</p>
+        <p style="margin:0 0 16px;">IQRA answers questions on ethics, leadership and daily conduct, grounded in traditional Islamic texts and scholarship.</p>
+        ${
+          gift.claimUrl
+            ? `<p style="margin:0 0 16px;">Use the button below to create your free account, or sign in if you already have one. The gift is added to your account straight away.</p>
+        <div style="text-align:center;">${ctaButton("Get your gift", gift.claimUrl)}</div>
+        <p style="margin:24px 0 0;color:#6b6b5f;font-size:14px;">This link works once and is meant only for you, so please don't share it.</p>`
+            : `<p style="margin:0 0 16px;">It is already on your account. Sign in to use it.</p>
+        <div style="text-align:center;">${ctaButton("Sign in to IQRA", `${APP_URL}/login`)}</div>`
+        }
+      `.trim(),
+  });
+}
+
+export async function sendGiftEmail(to: string, gift: Parameters<typeof renderGiftEmailHtml>[0]): Promise<EmailResult> {
+  const from = process.env.RESEND_FROM_DONATION_EMAIL;
+  if (!from) {
+    logger.error({ to }, "RESEND_FROM_DONATION_EMAIL not set; skipping gift email");
+    return "not_configured";
+  }
+  return sendEmail({
+    from,
+    to,
+    subject: `${gift.fromName} sent you a gift on IQRA`,
+    html: renderGiftEmailHtml(gift),
+  });
+}
+
+export function giftClaimUrl(token: string): string {
+  return `${APP_URL}/gift?token=${encodeURIComponent(token)}`;
 }
 
 function escapeHtml(value: string) {

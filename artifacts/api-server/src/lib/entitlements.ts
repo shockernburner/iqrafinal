@@ -1,6 +1,9 @@
 import { pool } from "@workspace/db";
 import type { ModelTier } from "./iqra-llm";
 
+/** A checked-out connection, inside a transaction. */
+type PoolClient = { query: (text: string, values?: unknown[]) => Promise<unknown> };
+
 /**
  * Who may ask a question, and on which model.
  *
@@ -316,6 +319,21 @@ export async function questionStatus(user: { id: string; role: string }): Promis
 }
 
 /** Adds a bought pack's questions once per Checkout session. Returns false if already added. */
+/** Adds a pack's credits to a user's balance, inside the caller's transaction. */
+export async function creditBalance(
+  client: PoolClient,
+  userId: string,
+  balance: "questions" | "attachments" | "voice",
+  credits: number,
+): Promise<void> {
+  const column = balance === "attachments" ? "attachment_credits" : balance === "voice" ? "voice_minutes" : "pack_credits";
+  await client.query(
+    `INSERT INTO user_entitlements (user_id, ${column}) VALUES ($1, $2)
+     ON CONFLICT (user_id) DO UPDATE SET ${column} = user_entitlements.${column} + EXCLUDED.${column}, updated_at = now()`,
+    [userId, credits],
+  );
+}
+
 export async function addPackCredits(purchase: {
   sessionId: string;
   userId: string;
@@ -325,8 +343,6 @@ export async function addPackCredits(purchase: {
   /** What the pack adds: questions (the default) or attachment credits. */
   balance?: "questions" | "attachments" | "voice";
 }): Promise<boolean> {
-  const column =
-    purchase.balance === "attachments" ? "attachment_credits" : purchase.balance === "voice" ? "voice_minutes" : "pack_credits";
   const client = await pool.connect();
   try {
     await client.query("BEGIN");
@@ -339,11 +355,7 @@ export async function addPackCredits(purchase: {
       await client.query("ROLLBACK");
       return false;
     }
-    await client.query(
-      `INSERT INTO user_entitlements (user_id, ${column}) VALUES ($1, $2)
-       ON CONFLICT (user_id) DO UPDATE SET ${column} = user_entitlements.${column} + EXCLUDED.${column}, updated_at = now()`,
-      [purchase.userId, purchase.credits],
-    );
+    await creditBalance(client, purchase.userId, purchase.balance ?? "questions", purchase.credits);
     await client.query("COMMIT");
     return true;
   } catch (error) {
