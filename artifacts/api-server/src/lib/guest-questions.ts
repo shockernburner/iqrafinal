@@ -36,8 +36,8 @@ const IN_FLIGHT_ESTIMATE_USD = 0.002;
 
 export function guestLimits() {
   return {
-    questions: intSetting("GUEST_QUESTIONS", 10),
-    perIpPerDay: intSetting("GUEST_QUESTIONS_PER_IP_PER_DAY", 200),
+    questions: intSetting("GUEST_QUESTIONS", 5),
+    perIpPerDay: intSetting("GUEST_QUESTIONS_PER_IP_PER_DAY", 100),
     dailyBudgetUsd: numberSetting("GUEST_DAILY_BUDGET_USD", 5),
   };
 }
