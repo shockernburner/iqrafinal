@@ -63,7 +63,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
     keepGuestId(quota?.guestId);
   }, [quota, left]);
 
-  const limit = quota?.limit ?? 10;
+  const limit = quota?.limit ?? 5;
   const outOfQuestions = left === 0;
 
   async function ask(question: string) {
