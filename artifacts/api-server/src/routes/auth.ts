@@ -35,6 +35,7 @@ import { CURRENT_LEGAL_VERSION } from "../lib/legal";
 import { sendWelcomeEmail, sendPasswordResetEmail } from "../lib/email";
 import { findOrCreateOAuthUser } from "../lib/oauth-account";
 import { verifyAppleIdToken } from "../lib/apple-id-token";
+import { IOS_BUNDLE_ID } from "../lib/app-store";
 
 const router: IRouter = Router();
 
@@ -105,15 +106,26 @@ router.post("/auth/login", async (req, res) => {
 });
 
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID?.trim() || null;
-const googleClient = GOOGLE_CLIENT_ID ? new OAuth2Client(GOOGLE_CLIENT_ID) : null;
+// The iOS app signs in with Google natively, with its own iOS OAuth client, so its
+// ID tokens carry that client ID as their audience.
+const GOOGLE_IOS_CLIENT_ID = process.env.GOOGLE_IOS_CLIENT_ID?.trim() || null;
+const GOOGLE_AUDIENCES = [GOOGLE_CLIENT_ID, GOOGLE_IOS_CLIENT_ID].filter((id): id is string => !!id);
+const googleClient = GOOGLE_AUDIENCES.length > 0 ? new OAuth2Client() : null;
 // The Sign in with Apple Services ID (for example live.iqra.signin).
 const APPLE_CLIENT_ID = process.env.APPLE_CLIENT_ID?.trim() || null;
+// Native Sign in with Apple in the iOS app issues tokens for the app's bundle ID,
+// so that is always accepted too.
+const APPLE_AUDIENCES = [APPLE_CLIENT_ID, IOS_BUNDLE_ID].filter((id): id is string => !!id);
 
 // Public: lets the frontend know whether (and with which client IDs) to render
 // the Google and Apple buttons, so enabling either needs only a server env var.
 router.get("/auth/config", (_req, res) => {
   res.json(
-    GetAuthConfigResponse.parse({ googleClientId: GOOGLE_CLIENT_ID, appleClientId: APPLE_CLIENT_ID }),
+    GetAuthConfigResponse.parse({
+      googleClientId: GOOGLE_CLIENT_ID,
+      appleClientId: APPLE_CLIENT_ID,
+      googleIosClientId: GOOGLE_IOS_CLIENT_ID,
+    }),
   );
 });
 
@@ -150,7 +162,7 @@ async function completeOAuthSignIn(
 
 // Sign in or register with a Google Identity Services ID token.
 router.post("/auth/google", async (req, res) => {
-  if (!googleClient || !GOOGLE_CLIENT_ID) {
+  if (!googleClient) {
     res.status(501).json({ error: "Google sign-in is not configured." });
     return;
   }
@@ -160,7 +172,7 @@ router.post("/auth/google", async (req, res) => {
   try {
     const ticket = await googleClient.verifyIdToken({
       idToken: body.credential,
-      audience: GOOGLE_CLIENT_ID,
+      audience: GOOGLE_AUDIENCES,
     });
     payload = ticket.getPayload();
   } catch (error) {
@@ -185,15 +197,11 @@ router.post("/auth/google", async (req, res) => {
 // the person's name only on their first sign-in, so the browser passes it along.
 // The email may be an Apple private relay address (…@privaterelay.appleid.com).
 router.post("/auth/apple", async (req, res) => {
-  if (!APPLE_CLIENT_ID) {
-    res.status(501).json({ error: "Sign in with Apple is not configured." });
-    return;
-  }
   const body = AppleSignInBody.parse(req.body);
 
   let identity;
   try {
-    identity = await verifyAppleIdToken(body.idToken, APPLE_CLIENT_ID);
+    identity = await verifyAppleIdToken(body.idToken, APPLE_AUDIENCES);
   } catch (error) {
     req.log?.warn?.({ err: error }, "Apple identity token verification failed");
   }

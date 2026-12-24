@@ -39,6 +39,8 @@ import type {
   AdminTrainingList,
   AdminUserList,
   AnswerReportInput,
+  AppStorePurchaseInput,
+  AppStorePurchaseResult,
   AppleSignInInput,
   AuthConfig,
   AuthUser,
@@ -3808,6 +3810,76 @@ export const useConfirmPlayPurchase = <TError = ErrorType<ErrorResponse>,
         TContext
       > => {
       return useMutation(getConfirmPlayPurchaseMutationOptions(options));
+    }
+
+export const getConfirmAppStorePurchaseUrl = () => {
+
+
+
+
+  return `/api/billing/apple/purchase`
+}
+
+/**
+ * @summary Add a pack bought with Apple In-App Purchase in the iOS app, after checking Apple's signature
+ */
+export const confirmAppStorePurchase = async (appStorePurchaseInput: AppStorePurchaseInput, options?: RequestInit): Promise<AppStorePurchaseResult> => {
+
+  return customFetch<AppStorePurchaseResult>(getConfirmAppStorePurchaseUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(appStorePurchaseInput)
+  }
+);}
+
+
+
+
+export const getConfirmAppStorePurchaseMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAppStorePurchase>>, TError,{data: BodyType<AppStorePurchaseInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof confirmAppStorePurchase>>, TError,{data: BodyType<AppStorePurchaseInput>}, TContext> => {
+
+const mutationKey = ['confirmAppStorePurchase'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof confirmAppStorePurchase>>, {data: BodyType<AppStorePurchaseInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  confirmAppStorePurchase(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ConfirmAppStorePurchaseMutationResult = NonNullable<Awaited<ReturnType<typeof confirmAppStorePurchase>>>
+    export type ConfirmAppStorePurchaseMutationBody = BodyType<AppStorePurchaseInput>
+    export type ConfirmAppStorePurchaseMutationError = ErrorType<ErrorResponse>
+
+    /**
+ * @summary Add a pack bought with Apple In-App Purchase in the iOS app, after checking Apple's signature
+ */
+export const useConfirmAppStorePurchase = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof confirmAppStorePurchase>>, TError,{data: BodyType<AppStorePurchaseInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof confirmAppStorePurchase>>,
+        TError,
+        {data: BodyType<AppStorePurchaseInput>},
+        TContext
+      > => {
+      return useMutation(getConfirmAppStorePurchaseMutationOptions(options));
     }
 
 export const getReportAnswerUrl = () => {

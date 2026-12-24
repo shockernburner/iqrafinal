@@ -1449,6 +1449,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /billing/apple/purchase:
+    post:
+      operationId: confirmAppStorePurchase
+      tags: [billing]
+      summary: Add a pack bought with Apple In-App Purchase in the iOS app, after checking Apple's signature
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppStorePurchaseInput"
+      responses:
+        "200":
+          description: The purchase is checked and its credits are on the account; the app may now finish the transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppStorePurchaseResult"
+        "400":
+          description: The transaction is not a valid, paid IQRA pack
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "501":
+          description: App Store purchases are not set up on this server
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "502":
+          description: Apple could not be reached; send the transaction again later
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /answers/report:
     post:
       operationId: reportAnswer
@@ -2099,7 +2141,7 @@ components:
           enum: [guest_limit_reached, guest_ip_limit_reached, guest_budget_reached]
     BillingStatus:
       type: object
-      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable, playBillingAvailable]
+      required: [unlimited, trialLeft, trialEndsAt, trialQuestions, trialDays, packCredits, dailyFreeLeft, dailyFreeQuestions, dailyFreeModel, attachmentCredits, voiceMinutes, voiceAvailable, playBillingAvailable, appStoreBillingAvailable]
       properties:
         unlimited:
           type: boolean
@@ -2137,6 +2179,9 @@ components:
         playBillingAvailable:
           type: boolean
           description: Whether this server can check Google Play purchases (packs are sold in the Android app only then)
+        appStoreBillingAvailable:
+          type: boolean
+          description: Whether this server can check App Store purchases (packs are sold in the iOS app only then)
     BillingCheckoutInput:
       type: object
       required: [product]
@@ -2174,6 +2219,24 @@ components:
         status:
           type: string
           enum: [added, already_added, pending]
+    AppStorePurchaseInput:
+      type: object
+      required: [signedTransaction]
+      properties:
+        signedTransaction:
+          type: string
+          minLength: 1
+          maxLength: 20000
+          description: The StoreKit 2 transaction's jwsRepresentation, signed by Apple
+    AppStorePurchaseResult:
+      type: object
+      required: [status, transactionId]
+      properties:
+        status:
+          type: string
+          enum: [added, already_added]
+        transactionId:
+          type: string
     DeleteAccountInput:
       type: object
       required: [confirm]
@@ -2302,11 +2365,14 @@ components:
           type: string
     AuthConfig:
       type: object
-      required: [googleClientId, appleClientId]
+      required: [googleClientId, appleClientId, googleIosClientId]
       properties:
         googleClientId:
           type: ["string", "null"]
           description: Google OAuth web client ID, or null when Google sign-in is disabled.
+        googleIosClientId:
+          type: ["string", "null"]
+          description: Google OAuth iOS client ID for native Google sign-in in the iOS app, or null when it is disabled there.
         appleClientId:
           type: ["string", "null"]
           description: Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.

@@ -1,12 +1,12 @@
 import { Link } from "wouter";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 
 const GOOGLE_PLAY_URL = "https://play.google.com/store/apps/details?id=live.iqra.app";
 
-// Hidden inside the Android app, which already came from Google Play.
+// Hidden inside the Android app, which already came from Google Play, and the iOS app, which may not point to another store.
 function GetOnGooglePlay() {
-  if (isAndroidApp()) return null;
+  if (isStoreApp()) return null;
   return (
     <div className="flex flex-wrap items-center justify-center gap-5 px-4 mb-6" data-testid="section-google-play">
       <a href={GOOGLE_PLAY_URL} target="_blank" rel="noopener noreferrer" className="hidden sm:block" aria-hidden="true" tabIndex={-1}>

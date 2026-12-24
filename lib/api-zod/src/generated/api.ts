@@ -117,6 +117,7 @@ export const RegisterResponse = zod.object({
  */
 export const GetAuthConfigResponse = zod.object({
   "googleClientId": zod.string().nullable().describe('Google OAuth web client ID, or null when Google sign-in is disabled.'),
+  "googleIosClientId": zod.string().nullable().describe('Google OAuth iOS client ID for native Google sign-in in the iOS app, or null when it is disabled there.'),
   "appleClientId": zod.string().nullable().describe('Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.')
 })
 
@@ -904,7 +905,8 @@ export const GetBillingStatusResponse = zod.object({
   "attachmentCredits": zod.number().describe('Bought attachment credits left; a file uses 1, 3 or 5'),
   "voiceMinutes": zod.number().describe('Bought voice call minutes left'),
   "voiceAvailable": zod.boolean().describe('Whether voice calls are set up on this server (voice packs are sold only then)'),
-  "playBillingAvailable": zod.boolean().describe('Whether this server can check Google Play purchases (packs are sold in the Android app only then)')
+  "playBillingAvailable": zod.boolean().describe('Whether this server can check Google Play purchases (packs are sold in the Android app only then)'),
+  "appStoreBillingAvailable": zod.boolean().describe('Whether this server can check App Store purchases (packs are sold in the iOS app only then)')
 })
 
 
@@ -944,6 +946,23 @@ export const ConfirmPlayPurchaseBody = zod.object({
 
 export const ConfirmPlayPurchaseResponse = zod.object({
   "status": zod.enum(['added', 'already_added', 'pending'])
+})
+
+
+/**
+ * @summary Add a pack bought with Apple In-App Purchase in the iOS app, after checking Apple's signature
+ */
+export const confirmAppStorePurchaseBodySignedTransactionMax = 20000;
+
+
+
+export const ConfirmAppStorePurchaseBody = zod.object({
+  "signedTransaction": zod.string().min(1).max(confirmAppStorePurchaseBodySignedTransactionMax).describe('The StoreKit 2 transaction\'s jwsRepresentation, signed by Apple')
+})
+
+export const ConfirmAppStorePurchaseResponse = zod.object({
+  "status": zod.enum(['added', 'already_added']),
+  "transactionId": zod.string()
 })
 
 

@@ -13,6 +13,7 @@
     "backfill-costs": "tsx src/scripts/backfill-answer-costs.ts"
   },
   "dependencies": {
+    "@apple/app-store-server-library": "4.0.0",
     "@google-cloud/storage": "^7.21.0",
     "@napi-rs/canvas": "^1.0.2",
     "@workspace/api-zod": "workspace:*",

@@ -6,11 +6,11 @@ const appleKeys = createRemoteJWKSet(new URL("https://appleid.apple.com/auth/key
 export type AppleIdentity = { sub: string; email: string | null };
 
 // Verifies a Sign in with Apple identity token: Apple's signature, issuer,
-// audience (our Services ID) and expiry. Returns the email only when Apple
+// audience (our Services ID, or the iOS app's bundle ID) and expiry. Returns the email only when Apple
 // says it is verified. Throws when the token is not valid.
 export async function verifyAppleIdToken(
   idToken: string,
-  audience: string,
+  audience: string | string[],
   keys: JWTVerifyGetKey = appleKeys,
 ): Promise<AppleIdentity> {
   const { payload } = await jwtVerify(idToken, keys, {

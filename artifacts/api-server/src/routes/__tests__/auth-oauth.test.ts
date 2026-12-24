@@ -39,6 +39,7 @@ describe.skipIf(!url)("Google and Apple sign-in", () => {
     process.env.SESSION_SECRET ??= "test-secret";
     process.env.GOOGLE_CLIENT_ID = "google-web-client";
     process.env.APPLE_CLIENT_ID = "live.iqra.signin";
+    process.env.GOOGLE_IOS_CLIENT_ID = "google-ios-client";
     ({ pool } = await import("@workspace/db"));
     const { runMigrations } = await import("../../db/migrate.js");
     await runMigrations();
@@ -73,9 +74,13 @@ describe.skipIf(!url)("Google and Apple sign-in", () => {
   const userCount = async (email: string) =>
     Number((await pool.query("SELECT count(*) FROM users WHERE email = $1", [email])).rows[0].count);
 
-  it("reports both client IDs to the browser", async () => {
+  it("reports the client IDs to the browser and the iOS app", async () => {
     const res = await fetch(`${base}/auth/config`);
-    expect(await res.json()).toEqual({ googleClientId: "google-web-client", appleClientId: "live.iqra.signin" });
+    expect(await res.json()).toEqual({
+      googleClientId: "google-web-client",
+      appleClientId: "live.iqra.signin",
+      googleIosClientId: "google-ios-client",
+    });
   });
 
   it("creates an Apple account with the name Apple shared, then signs the same person in again", async () => {
@@ -85,7 +90,8 @@ describe.skipIf(!url)("Google and Apple sign-in", () => {
     expect(first.status).toBe(200);
     expect(first.headers.get("set-cookie")).toMatch(/^iqra_session=/);
     expect(await first.json()).toMatchObject({ email, name: "Aisha Rahman", role: "user", legalAccepted: false });
-    expect(appleVerify).toHaveBeenCalledWith("tok", "live.iqra.signin");
+    // The web's Services ID, and the iOS app's bundle ID for native Sign in with Apple.
+    expect(appleVerify).toHaveBeenCalledWith("tok", ["live.iqra.signin", "live.iqra.app"]);
     expect(sendWelcomeEmail).toHaveBeenCalledTimes(1);
 
     // Later sign-ins carry no name, and Apple can leave out the email.
@@ -130,7 +136,7 @@ describe.skipIf(!url)("Google and Apple sign-in", () => {
     const g = await post("/auth/google", { credential: "gtok" });
     expect(g.status).toBe(200);
     expect(await g.json()).toMatchObject({ email, name: "Yusuf" });
-    expect(googleVerify).toHaveBeenCalledWith({ idToken: "gtok", audience: "google-web-client" });
+    expect(googleVerify).toHaveBeenCalledWith({ idToken: "gtok", audience: ["google-web-client", "google-ios-client"] });
 
     appleVerify.mockResolvedValue({ sub: `apple-sub-${id}`, email });
     const a = await post("/auth/apple", { idToken: "tok" });

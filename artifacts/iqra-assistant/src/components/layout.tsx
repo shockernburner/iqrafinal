@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useListChats, useCreateChat } from "@workspace/api-client-react";
 import logoPng from "@/assets/logo.png";
 import { Skeleton } from "@/components/ui/skeleton";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 
 const SIDEBAR_HIDDEN_KEY = "iqra-sidebar-hidden";
@@ -188,8 +188,8 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <CreditCard className="w-4 h-4 mr-2" />
             Prices and packs
           </Button>
-          {/* Google Play allows payments in the Android app only through Google Play. */}
-          {SHOW_DONATIONS && !isAndroidApp() && (
+          {/* Google Play and the App Store allow payments in their apps only through their own billing. */}
+          {SHOW_DONATIONS && !isStoreApp() && (
             <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
               <Heart className="w-4 h-4 mr-2" />
               Support IQRA

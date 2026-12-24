@@ -9,7 +9,10 @@ import {
   type BillingStatus,
 } from "@workspace/api-client-react";
 import { isAndroidApp } from "@/lib/android-app";
+import { isIosApp } from "@/lib/ios-app";
 import { buyOnPlay, playPrices, playService } from "@/lib/play-billing";
+import { appStorePrices, buyOnAppStore } from "@/lib/app-store-billing";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -103,12 +106,15 @@ export function BuyForChooser({ value, onChange }: { value: BuyFor; onChange: (v
 
 const ALL_PRODUCTS = [...QUESTION_PACKS, ...ATTACHMENT_PACKS, ...VOICE_PACKS].map((pack) => pack.product);
 let playPricesOnce: Promise<Record<string, string>> | null = null;
+let appStorePricesOnce: Promise<Record<string, string>> | null = null;
+
+type StoreState = { ready: boolean; loading: boolean; prices: Record<string, string> };
 
 /**
  * In the Android app: whether Google Play purchases work here, and each pack's
  * price as Google Play shows it (in the user's currency). Prices load once per visit.
  */
-export function usePlayStore(): { ready: boolean; loading: boolean; prices: Record<string, string> } {
+export function usePlayStore(): StoreState {
   const status = useGetBillingStatus();
   const [state, setState] = useState<{ available: boolean | null; prices: Record<string, string> }>({ available: null, prices: {} });
   useEffect(() => {
@@ -126,22 +132,58 @@ export function usePlayStore(): { ready: boolean; loading: boolean; prices: Reco
   return { ready: !loading && !!state.available && !!status.data?.playBillingAvailable, loading, prices: state.prices };
 }
 
-/** The packs inside the Android app, bought through Google Play. */
-function PlayPlanOptions({ packs, disabled }: { packs: Pack[]; disabled: boolean }) {
+/**
+ * In the iOS app: whether App Store purchases work here, and each pack's price as
+ * the App Store shows it (in the user's currency). Prices load once per visit; if
+ * the App Store couldn't be reached, they are asked for again next time.
+ */
+export function useAppStore(): StoreState {
+  const status = useGetBillingStatus();
+  const [prices, setPrices] = useState<Record<string, string> | null>(null);
+  useEffect(() => {
+    let live = true;
+    appStorePricesOnce ??= appStorePrices(ALL_PRODUCTS);
+    void appStorePricesOnce.then((found) => {
+      if (Object.keys(found).length === 0) appStorePricesOnce = null;
+      if (live) setPrices(found);
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+  const loading = prices === null || status.isPending;
+  return { ready: !loading && !!status.data?.appStoreBillingAvailable, loading, prices: prices ?? {} };
+}
+
+type InAppStore = {
+  /** As it reads inside a sentence: "Google Play", "the App Store". */
+  name: string;
+  useStore: () => StoreState;
+  buy: (product: string, accountId: string) => Promise<"added" | "pending" | "cancelled">;
+};
+
+const GOOGLE_PLAY: InAppStore = { name: "Google Play", useStore: usePlayStore, buy: (product) => buyOnPlay(product) };
+const APP_STORE: InAppStore = { name: "the App Store", useStore: useAppStore, buy: buyOnAppStore };
+
+/** The packs inside the Android or iOS app, bought through that app's store. */
+function StorePlanOptions({ store: shop, packs, disabled }: { store: InAppStore; packs: Pack[]; disabled: boolean }) {
   const { toast } = useToast();
+  const { user } = useAuth();
   const queryClient = useQueryClient();
-  const store = usePlayStore();
+  const store = shop.useStore();
   const [busy, setBusy] = useState<string | null>(null);
 
   async function buy(product: string) {
+    if (!user) return;
     setBusy(product);
     try {
-      const result = await buyOnPlay(product);
+      const result = await shop.buy(product, user.id);
       if (result === "added") toast({ title: "Jazakallah Khair", description: "Your purchase has been added." });
-      if (result === "pending") toast({ title: "Payment pending", description: "We'll add your purchase as soon as Google Play confirms the payment." });
+      if (result === "pending") toast({ title: "Payment pending", description: `We'll add your purchase as soon as ${shop.name} confirms the payment.` });
     } catch (error) {
       const message = (error as { data?: { error?: string } | null }).data?.error;
-      toast({ title: "Purchase not completed", description: message ?? "Google Play could not complete the purchase.", variant: "destructive" });
+      const storeName = shop.name.charAt(0).toUpperCase() + shop.name.slice(1);
+      toast({ title: "Purchase not completed", description: message ?? `${storeName} could not complete the purchase.`, variant: "destructive" });
     } finally {
       setBusy(null);
       void queryClient.invalidateQueries({ queryKey: getGetBillingStatusQueryKey() });
@@ -179,7 +221,7 @@ function PlayPlanOptions({ packs, disabled }: { packs: Pack[]; disabled: boolean
 }
 
 /**
- * Question packs (or the given packs), each opening Stripe Checkout (Google Play in the Android app). Disabled packs show "Coming soon".
+ * Question packs (or the given packs), each opening Stripe Checkout (Google Play in the Android app, the App Store in the iOS app). Disabled packs show "Coming soon".
  * Pass `buyFor` when the page asks "for you or a gift" once for several lists; otherwise the list asks itself.
  */
 export function PlanOptions({
@@ -187,7 +229,8 @@ export function PlanOptions({
   disabled = false,
   buyFor: sharedBuyFor,
 }: { packs?: Pack[]; disabled?: boolean; buyFor?: BuyFor } = {}) {
-  if (isAndroidApp()) return <PlayPlanOptions packs={packs} disabled={disabled} />;
+  if (isAndroidApp()) return <StorePlanOptions store={GOOGLE_PLAY} packs={packs} disabled={disabled} />;
+  if (isIosApp()) return <StorePlanOptions store={APP_STORE} packs={packs} disabled={disabled} />;
   return <StripePlanOptions packs={packs} disabled={disabled} buyFor={sharedBuyFor} />;
 }
 

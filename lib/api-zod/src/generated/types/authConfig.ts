@@ -13,6 +13,11 @@ export interface AuthConfig {
      */
   googleClientId: string | null;
   /**
+     * Google OAuth iOS client ID for native Google sign-in in the iOS app, or null when it is disabled there.
+     * @nullable
+     */
+  googleIosClientId: string | null;
+  /**
      * Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.
      * @nullable
      */

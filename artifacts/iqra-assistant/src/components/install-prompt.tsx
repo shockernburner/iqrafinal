@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Download, Share, X, Plus } from "lucide-react";
 import logoPng from "@/assets/logo.png";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -40,7 +40,7 @@ export default function InstallPrompt() {
   const [showBanner, setShowBanner] = useState(false);
 
   useEffect(() => {
-    if (isStandalone() || isAndroidApp()) return;
+    if (isStandalone() || isStoreApp()) return;
     if (localStorage.getItem(DISMISS_KEY) === "1") return;
 
     const onBeforeInstall = (event: Event) => {
