@@ -11,6 +11,7 @@ import Terms from "@/pages/terms";
 import Privacy from "@/pages/privacy";
 import ForgotPassword from "@/pages/forgot-password";
 import ResetPassword from "@/pages/reset-password";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import "./index.css";
 
 export interface PrerenderedRoute {
@@ -58,26 +59,31 @@ export const PRERENDER_ROUTES: PrerenderedRoute[] = [
     canonicalPath: "/register",
     Component: Register,
   },
-  {
-    path: "/donors",
-    outFile: "donors/index.html",
-    title: "Our Donors — IQRA",
-    description:
-      "The generous donors whose support pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
-    robots: "index, follow",
-    canonicalPath: "/donors",
-    Component: Donors,
-  },
-  {
-    path: "/corporate-sponsors",
-    outFile: "corporate-sponsors/index.html",
-    title: "Our Corporate Sponsors — IQRA",
-    description:
-      "The organisations whose sponsorship pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
-    robots: "index, follow",
-    canonicalPath: "/corporate-sponsors",
-    Component: CorporateSponsors,
-  },
+  // Hidden from the public site for now (see lib/donations-visibility.ts).
+  ...(SHOW_DONATIONS
+    ? [
+      {
+        path: "/donors",
+        outFile: "donors/index.html",
+        title: "Our Donors — IQRA",
+        description:
+          "The generous donors whose support pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
+        robots: "index, follow",
+        canonicalPath: "/donors",
+        Component: Donors,
+      },
+      {
+        path: "/corporate-sponsors",
+        outFile: "corporate-sponsors/index.html",
+        title: "Our Corporate Sponsors — IQRA",
+        description:
+          "The organisations whose sponsorship pays for IQRA's free questions, as we work towards making IQRA free for every seeker.",
+        robots: "index, follow",
+        canonicalPath: "/corporate-sponsors",
+        Component: CorporateSponsors,
+      },
+    ]
+    : []),
   {
     path: "/terms",
     outFile: "terms/index.html",

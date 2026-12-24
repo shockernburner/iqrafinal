@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useOptionalAuth } from "@/hooks/use-auth";
 import logoPng from "@/assets/logo.png";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 
 // Header for pages outside the signed-in app: the logo at top left leads
 // home ("/" shows the landing page signed out, the chat signed in), and a
@@ -49,12 +50,16 @@ export function PublicHeader({ children, width = "max-w-5xl" }: { children?: Rea
                 </Link>
               </>
             )}
-            <Link href="/donors" className={item} onClick={close}>
-              <HandHeart className="w-4 h-4" /> Our Donors
-            </Link>
-            <Link href="/corporate-sponsors" className={item} onClick={close}>
-              <Building2 className="w-4 h-4" /> Corporate Sponsors
-            </Link>
+            {SHOW_DONATIONS && (
+              <>
+                <Link href="/donors" className={item} onClick={close}>
+                  <HandHeart className="w-4 h-4" /> Our Donors
+                </Link>
+                <Link href="/corporate-sponsors" className={item} onClick={close}>
+                  <Building2 className="w-4 h-4" /> Corporate Sponsors
+                </Link>
+              </>
+            )}
             <Link href="/terms" className={item} onClick={close}>
               <FileText className="w-4 h-4" /> Terms of Service
             </Link>

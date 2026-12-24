@@ -24,6 +24,7 @@ import SharedAnswer from "@/pages/shared-answer";
 import LegalConsent from "@/components/legal-consent";
 import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import DeleteAccount from "@/pages/delete-account";
 import { isAndroidApp } from "@/lib/android-app";
 
@@ -79,7 +80,7 @@ function Home() {
   return (
     <>
       {user ? <Chat /> : <Landing />}
-      <DonationPopup />
+      {SHOW_DONATIONS && <DonationPopup />}
     </>
   );
 }
@@ -91,9 +92,11 @@ function Router() {
       <Route path="/register" component={Register} />
       <Route path="/terms" component={Terms} />
       <Route path="/privacy" component={Privacy} />
-      <Route path="/donors" component={Donors} />
-      <Route path="/corporate-sponsors" component={CorporateSponsors} />
-      <Route path="/sponsors">{() => <Redirect to="/donors" replace />}</Route>
+      <Route path="/donors">{() => (SHOW_DONATIONS ? <Donors /> : <Redirect to="/" replace />)}</Route>
+      <Route path="/corporate-sponsors">
+        {() => (SHOW_DONATIONS ? <CorporateSponsors /> : <Redirect to="/" replace />)}
+      </Route>
+      <Route path="/sponsors">{() => <Redirect to={SHOW_DONATIONS ? "/donors" : "/"} replace />}</Route>
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/gift" component={GiftPage} />
@@ -103,10 +106,10 @@ function Router() {
       <Route path="/delete-account" component={DeleteAccount} />
       <Route path="/donate">
         {/* Google Play allows payments in the Android app only through Google Play. */}
-        {() => (isAndroidApp() ? <Redirect to="/" replace /> : <ProtectedRoute component={Donate} />)}
+        {() => (isAndroidApp() || !SHOW_DONATIONS ? <Redirect to="/" replace /> : <ProtectedRoute component={Donate} />)}
       </Route>
       <Route path="/donate/thank-you">
-        {() => <ProtectedRoute component={ThankYou} />}
+        {() => (SHOW_DONATIONS ? <ProtectedRoute component={ThankYou} /> : <Redirect to="/" replace />)}
       </Route>
       <Route path="/plans">
         {() => <ProtectedRoute component={Plans} />}

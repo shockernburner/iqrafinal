@@ -1,4 +1,5 @@
 import { FaqStructuredData } from "@/components/structured-data";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 
 // Plain questions and answers about IQRA itself, shown on the landing page.
 // They are in the prerendered HTML, so search engines and AI answer engines
@@ -31,7 +32,9 @@ export const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "Is IQRA free?",
-    a: "You can ask IQRA questions free, without creating an account. Donors and sponsors pay for the free questions, and question packs are available if you need more.",
+    a: SHOW_DONATIONS
+      ? "You can ask IQRA questions free, without creating an account. Donors and sponsors pay for the free questions, and question packs are available if you need more."
+      : "You can ask IQRA questions free, without creating an account. Question packs are available if you need more.",
   },
   {
     q: "Is there an IQRA app?",

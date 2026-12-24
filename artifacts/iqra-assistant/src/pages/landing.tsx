@@ -20,6 +20,7 @@ import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { GuestAsk } from "@/components/guest-ask";
 import { isAndroidApp } from "@/lib/android-app";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import {
   CORPORATE_SPONSORSHIP_MAILTO,
   CorporateSponsorsEmpty,
@@ -296,9 +297,11 @@ export default function Landing() {
     <div className="min-h-screen bg-background">
       <HomeStructuredData />
       <PublicHeader width="max-w-6xl">
-        <Link href="/donors">
-          <Button variant="ghost" data-testid="link-nav-donors">Our Donors</Button>
-        </Link>
+        {SHOW_DONATIONS && (
+          <Link href="/donors">
+            <Button variant="ghost" data-testid="link-nav-donors">Our Donors</Button>
+          </Link>
+        )}
         <Link href="/login">
           <Button variant="ghost" data-testid="link-nav-login">Sign in</Button>
         </Link>
@@ -387,8 +390,8 @@ export default function Landing() {
 
         <LandingFaq />
 
-        <CorporateSponsorsSection />
-        <DonorsPreview />
+        {SHOW_DONATIONS && <CorporateSponsorsSection />}
+        {SHOW_DONATIONS && <DonorsPreview />}
       </main>
 
       <PublicFooter />
