@@ -68,7 +68,7 @@
       "internalID": "6700000104",
       "localizations": [
         {
-          "description": "Ask about 20 photos or short PDFs.",
+          "description": "Up to 20 photos or short PDFs to ask about.",
           "displayName": "20 file credits",
           "locale": "en_US"
         }
@@ -83,7 +83,7 @@
       "internalID": "6700000105",
       "localizations": [
         {
-          "description": "Ask about 100 photos or short PDFs.",
+          "description": "Up to 100 photos or short PDFs to ask about.",
           "displayName": "100 file credits",
           "locale": "en_US"
         }
