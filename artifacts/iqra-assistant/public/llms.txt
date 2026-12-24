@@ -4,7 +4,7 @@
 
 IQRA searches its own library of classical and contemporary Islamic books for the passages that bear on a question and builds its answer from them. It shows how confident it is in each answer. It is not a general-purpose chatbot and does not compare or rank religions. For a ruling on a specific situation, it refers people to a qualified scholar.
 
-Anyone can try IQRA free on the web, without an account. Donors and corporate sponsors pay for the free questions; question packs are available for more. IQRA is also on Google Play for Android (package live.iqra.app); an iPhone app is coming.
+Anyone can try IQRA free on the web, without an account. Question packs are available for more. IQRA is also on Google Play for Android (package live.iqra.app); an iPhone app is coming.
 
 ## What people ask IQRA about
 
@@ -20,8 +20,6 @@ Anyone can try IQRA free on the web, without an account. Donors and corporate sp
 
 ## About the project
 
-- [Our Donors](https://iqra.live/donors): The donors who pay for free questions
-- [Our Corporate Sponsors](https://iqra.live/corporate-sponsors): Organisations that sponsor free questions; a sponsor never influences an answer
 - [Terms of Service](https://iqra.live/terms)
 - [Privacy Policy](https://iqra.live/privacy)
 
@@ -37,4 +35,4 @@ Anyone can try IQRA free on the web, without an account. Donors and corporate sp
 
 - The pages above are the authoritative public content about IQRA for citation and summarization. The canonical address is https://iqra.live.
 - Contact: contact@iqra.live
-- Shared answers (/share/...) are personal conversations shared by link and are not indexed. Routes such as /login, /register, /donate, /plans and /admin are account and payment flows, not reference content.
+- Shared answers (/share/...) are personal conversations shared by link and are not indexed. Routes such as /login, /register, /plans and /admin are account and payment flows, not reference content.

@@ -7,6 +7,7 @@ import { useListChats, useCreateChat } from "@workspace/api-client-react";
 import logoPng from "@/assets/logo.png";
 import { Skeleton } from "@/components/ui/skeleton";
 import { isAndroidApp } from "@/lib/android-app";
+import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 
 const SIDEBAR_HIDDEN_KEY = "iqra-sidebar-hidden";
 
@@ -188,20 +189,24 @@ export function AppLayout({ children }: { children: ReactNode }) {
             Prices and packs
           </Button>
           {/* Google Play allows payments in the Android app only through Google Play. */}
-          {!isAndroidApp() && (
+          {SHOW_DONATIONS && !isAndroidApp() && (
             <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donate")}>
               <Heart className="w-4 h-4 mr-2" />
               Support IQRA
             </Button>
           )}
-          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donors")}>
-            <HandHeart className="w-4 h-4 mr-2" />
-            Our Donors
-          </Button>
-          <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/corporate-sponsors")}>
-            <Building2 className="w-4 h-4 mr-2" />
-            Corporate Sponsors
-          </Button>
+          {SHOW_DONATIONS && (
+            <>
+              <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/donors")}>
+                <HandHeart className="w-4 h-4 mr-2" />
+                Our Donors
+              </Button>
+              <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/corporate-sponsors")}>
+                <Building2 className="w-4 h-4 mr-2" />
+                Corporate Sponsors
+              </Button>
+            </>
+          )}
           <Button variant="ghost" className="w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" onClick={() => navigate("/terms")}>
             <FileText className="w-4 h-4 mr-2" />
             Terms of Service
