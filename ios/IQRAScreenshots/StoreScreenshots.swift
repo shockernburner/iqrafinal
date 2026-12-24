@@ -33,7 +33,7 @@ final class StoreScreenshots: XCTestCase {
         snap("02-ask")
 
         ask.tap()
-        let report = web.buttons["Report"]
+        let report = web.buttons["Report this answer"]
         XCTAssertTrue(report.waitForExistence(timeout: 240), "No answer arrived")
         settle(4)
         let question = text(containing: "My bank offers a Shariah Visa card", in: web, last: true)
