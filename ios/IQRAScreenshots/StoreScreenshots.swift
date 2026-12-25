@@ -26,7 +26,8 @@ final class StoreScreenshots: XCTestCase {
         settle()
         snap("01-home")
 
-        let topic = web.buttons["Halal wealth & zakat"]
+        // The tiles have aria-pressed, so iOS sees them as switches.
+        let topic = web.switches["Halal wealth & zakat"]
         XCTAssertTrue(topic.waitForExistence(timeout: 30), "The topic tiles did not appear")
         scroll(text(containing: "on your heart today", in: web), toY: 90)
         topic.tap()
