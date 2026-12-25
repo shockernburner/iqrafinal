@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { AYAH_COUNTS, arabicLetters, formatScripture, parseScripture, quranArabic, verifyScripture } from "../scripture.js";
+import {
+  AYAH_COUNTS,
+  arabicLetters,
+  formatScripture,
+  hadithWords,
+  parseScripture,
+  quranArabic,
+  verifyScripture,
+} from "../scripture.js";
 
 const chunk = (text: string) => ({ documentTitle: "Book", sectionHeading: null, pageNumber: 1, text, rank: 1 });
 
@@ -80,6 +88,36 @@ describe("parseScripture", () => {
       { kind: "hadith", narrator: "Umar", collection: "Sahih Muslim", number: "1100", arabic: "", translation: "t" },
     ]);
     expect(parseScripture("none")).toEqual([]);
+  });
+});
+
+describe("hadith quotes", () => {
+  const words = "Charity does not decrease wealth.";
+  const abuHurairah = (translation: string) =>
+    ({ kind: "hadith", narrator: "Abu Hurairah", collection: "Sahih Muslim", number: "2588", arabic: "", translation }) as const;
+
+  it("takes the narrator line off the translation, so the quote doesn't repeat it", () => {
+    const [item] = verifyScripture([abuHurairah(`Abu Hurairah reported that the Prophet (ﷺ) said: "${words}"`)], []);
+    expect(formatScripture(item!)).toBe(
+      `> **Abu Hurairah reported that the Prophet (ﷺ) said:** *"${words}"* (**Sahih Muslim 2588**)`,
+    );
+  });
+
+  it("takes off other forms of the narrator line too", () => {
+    expect(hadithWords(`Narrated Abu Hurayrah: The Messenger of Allah (ﷺ) said: ${words}`, "Abu Hurairah")).toBe(words);
+    expect(hadithWords(`Abu Hurayrah (RA) reported that the Messenger of Allah said: ${words}`, "Abu Hurairah")).toBe(words);
+    expect(hadithWords(`The Prophet (ﷺ) said: ${words}`, "Abu Hurairah")).toBe(words);
+    expect(hadithWords(words, "Abu Hurairah")).toBe(words);
+  });
+
+  it("leaves out a Hadith whose wording the model says should be checked", () => {
+    const doubted = [
+      `${words} (should be checked against the original text)`,
+      `${words} [wording to be verified]`,
+      `Paraphrased: ${words}`,
+    ];
+    expect(verifyScripture(doubted.map(abuHurairah), [])).toEqual([]);
+    expect(verifyScripture([abuHurairah(words)], [])).toHaveLength(1);
   });
 });
 

@@ -88,13 +88,40 @@ export function quranArabic(surah: number, from: number, to: number): string {
     .join(" ");
 }
 
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The model's own doubts about a quote's wording, such as "(should be checked
+ * against the original text)". A quote it isn't sure of isn't shown at all.
+ */
+const WORDING_DOUBT =
+  /\b(?:should|must|needs? to|to) be (?:checked|verified|confirmed)\b|\b(?:check|verify) (?:it |this |the wording )?against\b|\bparaphras|\bapproximate (?:wording|translation)\b|\b(?:exact|original) wording\b/i;
+
+/**
+ * The Prophet's words alone: the app writes "Narrator reported that the Prophet
+ * (ﷺ) said:" itself, so the same line at the start of the model's translation
+ * is taken off, e.g. "Abu Hurairah reported that the Prophet (ﷺ) said: …".
+ */
+export function hadithWords(translation: string, narrator: string): string {
+  const intros = [
+    narrator ? new RegExp(`^${escapeRegExp(narrator)}[^:"“]{0,80}:\\s*`, "iu") : null,
+    /^narrated (?:by )?[^:"“]{1,60}:\s*/i,
+    /^[^:"“]{0,60}\b(?:narrated|reported)\b[^:"“]{0,60}\bsaid\s*:\s*/i,
+    /^the (?:prophet|messenger of allah)\b[^:"“]{0,30}\bsaid\s*:\s*/i,
+  ];
+  let text = translation.trim();
+  for (const intro of intros) if (intro) text = text.replace(intro, "");
+  return text;
+}
+
 /**
  * Keeps the references that can be trusted:
  * - A Qur'an verse's Arabic always comes from the bundled Qur'an text.
  * - A Hadith's Arabic is kept only when the same text is in one of the library
  *   excerpts the answer was given; otherwise only the translation and citation are shown.
- * - A Qur'an verse that doesn't exist, or a Hadith without its narrator or
- *   collection, is left out.
+ * - A Hadith's translation is the Prophet's words alone, without the narrator line.
+ * - A Qur'an verse that doesn't exist, a Hadith without its narrator or
+ *   collection, or a Hadith whose wording the model itself doubts, is left out.
  */
 export function verifyScripture(items: ScriptureItem[], chunks: RetrievedChunk[]): ScriptureItem[] {
   let library: string | null = null;
@@ -108,11 +135,12 @@ export function verifyScripture(items: ScriptureItem[], chunks: RetrievedChunk[]
     .filter((item) =>
       item.kind === "quran"
         ? verseExists(item.surah, item.ayahFrom, item.ayahTo)
-        : item.narrator.length > 0 && item.collection.length > 0,
+        : item.narrator.length > 0 && item.collection.length > 0 && !WORDING_DOUBT.test(item.translation),
     )
     .map((item) => {
       if (item.kind === "quran") return { ...item, arabic: quranArabic(item.surah, item.ayahFrom, item.ayahTo) };
-      return item.arabic && !inLibrary(item.arabic) ? { ...item, arabic: "" } : item;
+      const translation = hadithWords(item.translation, item.narrator);
+      return { ...item, translation, arabic: item.arabic && !inLibrary(item.arabic) ? "" : item.arabic };
     })
     .filter((item) => item.arabic || item.translation);
 }
