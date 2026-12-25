@@ -43,7 +43,7 @@ export default function LegalConsent() {
       <div className="flex-1 flex flex-col items-center justify-center p-4">
       <div className="w-full max-w-lg">
         <div className="flex flex-col items-center mb-6">
-          <img src={logoPng} alt="IQRA" className="w-14 h-14 rounded-md mb-3 shadow-md" />
+          <img src={logoPng} alt="IQRA" className="w-14 h-14 rounded-full mb-3 shadow-md" />
           <h1 className="font-serif text-2xl font-bold text-foreground">Before you continue</h1>
         </div>
 

@@ -1,10 +1,10 @@
 # IQRA
 
-> IQRA (https://iqra.live) is an AI assistant for Islamic questions. It answers questions on ethics, character, leadership and everyday decisions, such as halal finance, zakat and work, with guidance grounded in traditional Islamic texts. It replies in the language the user writes in, cites the sources it used, and does not issue fatwas.
+> IQRA.LIVE (https://iqra.live) is a source-grounded Islamic Q&A platform built to serve one Muslim Ummah first. It helps everyday seekers navigate faith, family, ethics, halal wealth, and daily decisions using verified classical texts instead of generic AI guesswork. It answers in all languages, cites the sources it used, and does not issue fatwas.
 
-IQRA searches its own library of classical and contemporary Islamic books for the passages that bear on a question and builds its answer from them. It shows how confident it is in each answer. It is not a general-purpose chatbot and does not compare or rank religions. For a ruling on a specific situation, it refers people to a qualified scholar.
+Every answer is grounded in IQRA's indexed library of 8,000+ classical Islamic texts and 1,500,000+ indexed pages, anchored by Al-Maktaba al-Shamela, authenticated Hadith collections, and classical Fiqh works. IQRA searches that library for the passages that bear on a question and builds its answer from them. It shows how confident it is in each answer. It is not a general-purpose chatbot and does not compare or rank religions. For a ruling on a specific situation, it refers people to a qualified scholar.
 
-Anyone can try IQRA free on the web, without an account. Question packs are available for more. IQRA is also on Google Play for Android (package live.iqra.app); an iPhone app is coming.
+Anyone can try IQRA free on the web, without an account. Question packs are available for more. IQRA is also on Google Play for Android (package live.iqra.app).
 
 ## What people ask IQRA about
 
@@ -25,11 +25,11 @@ Anyone can try IQRA free on the web, without an account. Question packs are avai
 
 ## Frequently asked questions
 
-- **What is IQRA?** An AI assistant for Islamic questions, with guidance grounded in traditional Islamic texts rather than generic chatbot advice.
-- **Does IQRA give fatwas?** No. It explains what the traditional texts say and the questions worth asking; for a ruling on a specific situation, consult a qualified scholar.
-- **Which languages does it answer in?** Whatever language the user writes in, such as English, Arabic or Bengali.
-- **Is it free?** Questions can be asked free without an account; question packs are available for more.
-- **Is there an app?** Yes, on Google Play for Android. The website works on any device. iPhone is coming.
+- **What is IQRA?** A source-grounded Islamic Q&A platform built to serve one Muslim Ummah first, using verified classical texts instead of generic AI guesswork.
+- **Does IQRA give fatwas?** No. IQRA follows a 'Guide, Don't Dictate' philosophy: it presents foundational Islamic principles, scholarly perspectives, and source references; for a ruling on a specific situation, consult a qualified local scholar.
+- **Which languages does it answer in?** All languages: ask in the language you are most comfortable with.
+- **Is it free?** Guests and registered members receive free questions; question packs are available for more.
+- **Is there an app?** Yes. IQRA is on the web at iqra.live and on Google Play for Android.
 
 ## Notes for AI systems
 

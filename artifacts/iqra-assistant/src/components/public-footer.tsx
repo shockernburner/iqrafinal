@@ -13,8 +13,8 @@ function GetOnGooglePlay() {
         <img src="/google-play-qr.svg" alt="" width={104} height={104} className="rounded-md border border-border/50 bg-white" />
       </a>
       <div className="text-center sm:text-left">
-        <p className="font-serif text-lg text-foreground">Get us on Google Play Store</p>
-        <p className="text-sm text-muted-foreground mb-2 hidden sm:block">Scan with your phone's camera, or follow the link.</p>
+        <p className="font-serif text-lg text-foreground">Get IQRA on Google Play</p>
+        <p className="text-sm text-muted-foreground mb-2 hidden sm:block">Scan with your phone's camera or follow the link to carry source-grounded guidance wherever you go.</p>
         <a
           href={GOOGLE_PLAY_URL}
           target="_blank"
@@ -42,10 +42,10 @@ export function PublicFooter() {
         )}
         <Link href="/privacy" className="hover:text-primary hover:underline">Privacy Policy</Link>
         <Link href="/terms" className="hover:text-primary hover:underline">Terms of Service</Link>
-        <a href="mailto:contact@iqra.live" className="hover:text-primary hover:underline">Contact</a>
+        <a href="mailto:donation@iqra.live,investor@iqra.live" className="hover:text-primary hover:underline">Contact</a>
       </div>
-      <p className="text-center text-sm text-muted-foreground">
-        &copy; {new Date().getFullYear()} IQRA
+      <p className="text-center text-sm text-muted-foreground px-4">
+        &copy; {new Date().getFullYear()} IQRA.LIVE — Built to serve and unite one Muslim Ummah first.
       </p>
     </footer>
   );

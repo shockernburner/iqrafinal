@@ -22,7 +22,7 @@ export function PublicHeader({ children, width = "max-w-5xl" }: { children?: Rea
   return (
     <header className={`w-full flex items-center gap-3 ${width} mx-auto px-4 sm:px-6 py-4 sm:py-6`}>
       <Link href="/" className="flex items-center gap-3" aria-label="IQRA home" data-testid="link-logo-home">
-        <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-md shadow-sm" />
+        <img src={logoPng} alt="IQRA" className="w-9 h-9 rounded-full shadow-sm" />
         <span className="font-serif text-xl font-semibold text-foreground">
           IQRA<span className="text-primary">.</span>
         </span>
