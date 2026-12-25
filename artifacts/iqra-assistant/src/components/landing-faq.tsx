@@ -1,5 +1,8 @@
 import { FaqStructuredData } from "@/components/structured-data";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
+import { isStoreApp } from "@/lib/in-app";
+
+const APP_QUESTION = "Is there an IQRA app?";
 
 // Plain questions and answers about IQRA itself, shown on the landing page.
 // They are in the prerendered HTML, so search engines and AI answer engines
@@ -37,20 +40,22 @@ export const FAQS: { q: string; a: string }[] = [
       : "Yes. Guests and registered members receive free questions, as we work toward making source-grounded guidance free for every seeker worldwide.",
   },
   {
-    q: "Is there an IQRA app?",
+    q: APP_QUESTION,
     a: "Yes. You can access IQRA anytime on the web at iqra.live or download the Android app on the Google Play Store.",
   },
 ];
 
 export function LandingFaq() {
+  // Inside the Android or iOS app the person already has the app, and the iOS app may not point to Google Play.
+  const faqs = isStoreApp() ? FAQS.filter(({ q }) => q !== APP_QUESTION) : FAQS;
   return (
     <section className="max-w-3xl mx-auto px-6 pb-20" aria-labelledby="faq-heading" data-testid="section-faq">
-      <FaqStructuredData faqs={FAQS} />
+      <FaqStructuredData faqs={faqs} />
       <h2 id="faq-heading" className="mb-8 text-center font-serif text-3xl sm:text-4xl font-normal text-foreground">
         Questions about IQRA
       </h2>
       <div className="divide-y divide-border/60 rounded-3xl bg-card px-6 sm:px-8 shadow-sm">
-        {FAQS.map(({ q, a }) => (
+        {faqs.map(({ q, a }) => (
           <details key={q} className="group py-5">
             <summary className="cursor-pointer list-none font-serif text-lg text-foreground marker:hidden">
               {q}

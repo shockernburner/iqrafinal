@@ -7,7 +7,7 @@ import { useGetDonors } from "@workspace/api-client-react";
 import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicPage } from "@/components/public-page";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 
 export default function Donors() {
   useSeo({
@@ -24,7 +24,7 @@ export default function Donors() {
   return (
     <PublicPage
       actions={
-        isAndroidApp() ? undefined : (
+        isStoreApp() ? undefined : (
           <Link href="/donate">
             <Button data-testid="link-nav-donate">
               <Heart className="w-4 h-4 mr-2" /> Donate
@@ -57,7 +57,7 @@ export default function Donors() {
           <Card className="border-border/50">
             <CardContent className="py-12 text-center text-muted-foreground">
               Be the first to support IQRA.
-              {!isAndroidApp() && (
+              {!isStoreApp() && (
                 <>
                   {" "}
                   <Link href="/donate" className="text-primary hover:underline font-medium">

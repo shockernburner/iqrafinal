@@ -21,7 +21,7 @@ import { PublicHeader } from "@/components/public-header";
 import { GuestAsk } from "@/components/guest-ask";
 import logoPng from "@/assets/logo.png";
 import { QUESTION_PACKS } from "@/components/plan-options";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import {
   CORPORATE_SPONSORSHIP_MAILTO,
@@ -163,7 +163,7 @@ function DonorsPreview() {
             {donors.length > DONOR_PREVIEW_COUNT ? `View all ${donors.length} donors` : "View all donors"}
           </Button>
         </Link>
-        {!isAndroidApp() && (
+        {!isStoreApp() && (
           <Link href="/donate">
             <Button data-testid="link-donors-donate">
               <Heart className="w-4 h-4 mr-2" /> Become a donor
@@ -226,7 +226,7 @@ function TopicPicker() {
 // The question packs, shown under the question box. Inside the Android app
 // Google Play sets the price in the buyer's currency, so prices are left out.
 function QuestionPacks() {
-  const inApp = isAndroidApp();
+  const inApp = isStoreApp();
   return (
     <div className="mt-5 rounded-2xl border border-border/60 bg-background/40 p-4" data-testid="landing-packs">
       <p className="text-sm font-semibold text-foreground">Question packs</p>

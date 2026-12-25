@@ -2,6 +2,7 @@ import { GoogleAuth } from "google-auth-library";
 import { pool } from "@workspace/db";
 import { PRODUCTS, isProductId, type ProductId } from "./billing";
 import { addPackCredits } from "./entitlements";
+import { voidPurchase } from "./store-refunds";
 import { logger } from "./logger";
 import { ANDROID_PACKAGE_NAME } from "./asset-links";
 
@@ -120,38 +121,7 @@ type VoidedList = { voidedPurchases?: VoidedPurchase[]; tokenPagination?: { next
 
 /** Takes back the credits of one refunded purchase, once. Returns true if it did. */
 export async function voidPlayPurchase(purchaseToken: string): Promise<boolean> {
-  const client = await pool.connect();
-  try {
-    await client.query("BEGIN");
-    const { rows } = await client.query<{ user_id: string | null; product: string }>(
-      `UPDATE purchases SET voided_at = now()
-        WHERE session_id = $1 AND voided_at IS NULL
-        RETURNING user_id, product`,
-      [playSessionId(purchaseToken)],
-    );
-    const row = rows[0];
-    if (!row) {
-      await client.query("ROLLBACK");
-      return false;
-    }
-    if (row.user_id && isProductId(row.product)) {
-      const pack = PRODUCTS[row.product];
-      const column = pack.balance === "attachments" ? "attachment_credits" : pack.balance === "voice" ? "voice_minutes" : "pack_credits";
-      // Credits already used can't be taken back: the balance stops at zero.
-      await client.query(
-        `UPDATE user_entitlements SET ${column} = GREATEST(${column} - $2, 0), updated_at = now() WHERE user_id = $1`,
-        [row.user_id, pack.credits],
-      );
-    }
-    await client.query("COMMIT");
-    logger.info({ userId: row.user_id, product: row.product }, "Google Play purchase refunded: credits taken back");
-    return true;
-  } catch (error) {
-    await client.query("ROLLBACK").catch(() => undefined);
-    throw error;
-  } finally {
-    client.release();
-  }
+  return voidPurchase(playSessionId(purchaseToken));
 }
 
 /** Reads Google's list of refunded purchases (the last 30 days) and takes their credits back. */

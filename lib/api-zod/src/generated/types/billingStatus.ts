@@ -33,4 +33,6 @@ export interface BillingStatus {
   voiceAvailable: boolean;
   /** Whether this server can check Google Play purchases (packs are sold in the Android app only then) */
   playBillingAvailable: boolean;
+  /** Whether this server can check App Store purchases (packs are sold in the iOS app only then) */
+  appStoreBillingAvailable: boolean;
 }

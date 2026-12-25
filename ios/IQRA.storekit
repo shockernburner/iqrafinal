@@ -1,0 +1,150 @@
+{
+  "identifier": "9C1D2E3F",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "14.99",
+      "familyShareable": false,
+      "internalID": "6700000100",
+      "localizations": [
+        {
+          "description": "20 answers from IQRA. Never expires.",
+          "displayName": "20 questions",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "pack20",
+      "referenceName": "20 questions",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "34.99",
+      "familyShareable": false,
+      "internalID": "6700000101",
+      "localizations": [
+        {
+          "description": "100 answers from IQRA. Never expires.",
+          "displayName": "100 questions",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "pack100",
+      "referenceName": "100 questions",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "59.99",
+      "familyShareable": false,
+      "internalID": "6700000102",
+      "localizations": [
+        {
+          "description": "200 answers from IQRA. Never expires.",
+          "displayName": "200 questions",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "pack200",
+      "referenceName": "200 questions",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "259.99",
+      "familyShareable": false,
+      "internalID": "6700000103",
+      "localizations": [
+        {
+          "description": "1,000 answers from IQRA. Never expires.",
+          "displayName": "1,000 questions",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "pack1000",
+      "referenceName": "1,000 questions",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6700000104",
+      "localizations": [
+        {
+          "description": "Up to 20 photos or short PDFs to ask about.",
+          "displayName": "20 file credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "attach20",
+      "referenceName": "20 file credits",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "29.99",
+      "familyShareable": false,
+      "internalID": "6700000105",
+      "localizations": [
+        {
+          "description": "Up to 100 photos or short PDFs to ask about.",
+          "displayName": "100 file credits",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "attach100",
+      "referenceName": "100 file credits",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "6700000106",
+      "localizations": [
+        {
+          "description": "30 minutes of talking with IQRA.",
+          "displayName": "30 voice minutes",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voice30",
+      "referenceName": "30 voice minutes",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "29.99",
+      "familyShareable": false,
+      "internalID": "6700000107",
+      "localizations": [
+        {
+          "description": "2 hours of talking with IQRA.",
+          "displayName": "120 voice minutes",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voice120",
+      "referenceName": "120 voice minutes",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "69.99",
+      "familyShareable": false,
+      "internalID": "6700000108",
+      "localizations": [
+        {
+          "description": "5 hours of talking with IQRA.",
+          "displayName": "300 voice minutes",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "voice300",
+      "referenceName": "300 voice minutes",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

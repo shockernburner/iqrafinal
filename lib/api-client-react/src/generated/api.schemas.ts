@@ -126,6 +126,8 @@ export interface BillingStatus {
   voiceAvailable: boolean;
   /** Whether this server can check Google Play purchases (packs are sold in the Android app only then) */
   playBillingAvailable: boolean;
+  /** Whether this server can check App Store purchases (packs are sold in the iOS app only then) */
+  appStoreBillingAvailable: boolean;
 }
 
 export type BillingCheckoutInputProduct = typeof BillingCheckoutInputProduct[keyof typeof BillingCheckoutInputProduct];
@@ -194,6 +196,28 @@ export const PlayPurchaseResultStatus = {
 
 export interface PlayPurchaseResult {
   status: PlayPurchaseResultStatus;
+}
+
+export interface AppStorePurchaseInput {
+  /**
+     * The StoreKit 2 transaction's jwsRepresentation, signed by Apple
+     * @minLength 1
+     * @maxLength 20000
+     */
+  signedTransaction: string;
+}
+
+export type AppStorePurchaseResultStatus = typeof AppStorePurchaseResultStatus[keyof typeof AppStorePurchaseResultStatus];
+
+
+export const AppStorePurchaseResultStatus = {
+  added: 'added',
+  already_added: 'already_added',
+} as const;
+
+export interface AppStorePurchaseResult {
+  status: AppStorePurchaseResultStatus;
+  transactionId: string;
 }
 
 export interface DeleteAccountInput {
@@ -308,6 +332,11 @@ export interface AuthConfig {
      * @nullable
      */
   googleClientId: string | null;
+  /**
+     * Google OAuth iOS client ID for native Google sign-in in the iOS app, or null when it is disabled there.
+     * @nullable
+     */
+  googleIosClientId: string | null;
   /**
      * Sign in with Apple Services ID for the web, or null when Apple sign-in is disabled.
      * @nullable

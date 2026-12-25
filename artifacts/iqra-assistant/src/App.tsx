@@ -26,7 +26,7 @@ import InstallPrompt from "@/components/install-prompt";
 import DonationPopup from "@/components/donation-popup";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import DeleteAccount from "@/pages/delete-account";
-import { isAndroidApp } from "@/lib/android-app";
+import { isStoreApp } from "@/lib/in-app";
 
 const queryClient = new QueryClient();
 
@@ -105,8 +105,8 @@ function Router() {
       <Route path="/" component={Home} />
       <Route path="/delete-account" component={DeleteAccount} />
       <Route path="/donate">
-        {/* Google Play allows payments in the Android app only through Google Play. */}
-        {() => (isAndroidApp() || !SHOW_DONATIONS ? <Redirect to="/" replace /> : <ProtectedRoute component={Donate} />)}
+        {/* Google Play and the App Store allow payments in their apps only through their own billing. */}
+        {() => (isStoreApp() || !SHOW_DONATIONS ? <Redirect to="/" replace /> : <ProtectedRoute component={Donate} />)}
       </Route>
       <Route path="/donate/thank-you">
         {() => (SHOW_DONATIONS ? <ProtectedRoute component={ThankYou} /> : <Redirect to="/" replace />)}

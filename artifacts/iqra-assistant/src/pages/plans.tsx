@@ -15,7 +15,10 @@ import {
   type BuyFor,
 } from "@/components/plan-options";
 import { isAndroidApp } from "@/lib/android-app";
+import { isIosApp } from "@/lib/ios-app";
+import { isStoreApp } from "@/lib/in-app";
 import { restorePlayPurchases } from "@/lib/play-billing";
+import { restoreAppStorePurchases } from "@/lib/app-store-billing";
 
 export default function Plans() {
   const search = useSearch();
@@ -36,16 +39,18 @@ export default function Plans() {
     return () => window.clearTimeout(timer);
   }, [purchased, queryClient]);
 
-  const inApp = isAndroidApp();
+  const inApp = isStoreApp();
+  const storeName = isIosApp() ? "the App Store" : "Google Play";
 
-  // In the Android app: add any Google Play purchase the server hasn't seen yet
+  // In the Android or iOS app: add any store purchase the server hasn't seen yet
   // (for example when the app closed right after paying).
   useEffect(() => {
-    if (!inApp) return;
-    void restorePlayPurchases().then((added) => {
+    const restore = isAndroidApp() ? restorePlayPurchases : isIosApp() ? restoreAppStorePurchases : null;
+    if (!restore) return;
+    void restore().then((added) => {
       if (added > 0) void queryClient.invalidateQueries({ queryKey: getGetBillingStatusQueryKey() });
     });
-  }, [inApp, queryClient]);
+  }, [queryClient]);
 
   const data = status.data;
 
@@ -70,7 +75,7 @@ export default function Plans() {
             ) : null}
             <p className="text-sm text-muted-foreground">
               {inApp
-                ? "Everything is paid once and never expires. Google Play shows each price in your currency."
+                ? `Everything is paid once and never expires. ${storeName === "Google Play" ? "Google Play" : "The App Store"} shows each price in your currency.`
                 : "Everything is paid once and never expires. Prices are the same in every country, in US dollars."}
             </p>
           </div>
@@ -143,7 +148,7 @@ export default function Plans() {
             <PlanOptions packs={VOICE_PACKS} disabled={!data?.voiceAvailable} buyFor={buyFor} />
           </section>
 
-          <p className="text-sm text-muted-foreground">Payments are handled by {inApp ? "Google Play" : "Stripe"}.</p>
+          <p className="text-sm text-muted-foreground">Payments are handled by {inApp ? storeName : "Stripe"}.</p>
         </div>
       </div>
     </AppLayout>

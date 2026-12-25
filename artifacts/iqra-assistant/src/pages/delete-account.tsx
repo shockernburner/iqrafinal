@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { PublicPage } from "@/components/public-page";
 import { useOptionalAuth } from "@/hooks/use-auth";
 import { useSeo } from "@/hooks/use-seo";
+import { isAndroidApp } from "@/lib/android-app";
+import { isIosApp } from "@/lib/ios-app";
 
 /**
  * Deleting an IQRA account. Google Play asks for this both inside the app and at
@@ -58,8 +60,12 @@ export default function DeleteAccount() {
               <h2 className="font-serif text-xl font-semibold pt-2">What is kept</h2>
               <p>
                 Records of payments and donations, which the law requires us to keep for our accounts. They are no longer
-                linked to your account. Deleting your account does not cancel or refund past purchases: for a purchase made in the
-                Android app, ask Google Play for a refund.
+                linked to your account. Deleting your account does not cancel or refund past purchases:{" "}
+                {isIosApp()
+                  ? "for a purchase made in the iPhone app, ask Apple for a refund at reportaproblem.apple.com."
+                  : isAndroidApp()
+                    ? "for a purchase made in the Android app, ask Google Play for a refund."
+                    : "for a purchase made in the Android app, ask Google Play for a refund, and for one made in the iPhone app, ask Apple."}
               </p>
               <p>Deleting happens straight away and can't be undone.</p>
             </section>
