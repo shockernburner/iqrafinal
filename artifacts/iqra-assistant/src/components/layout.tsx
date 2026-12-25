@@ -112,7 +112,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
         <div className={sidebarHidden ? "flex flex-1 min-h-0 flex-col md:hidden" : "contents"}>
         <div className="p-6 flex items-center gap-3">
           <Link href="/" className="flex items-center gap-3" data-testid="link-logo-home">
-            <img src={logoPng} alt="IQRA" className="w-8 h-8 rounded-sm object-contain" />
+            <img src={logoPng} alt="IQRA" className="w-8 h-8 rounded-full object-contain" />
             <h1 className="font-serif font-semibold text-xl tracking-wide">IQRA</h1>
           </Link>
           <Button
@@ -248,7 +248,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
             <Menu className="w-5 h-5" />
           </Button>
           <Link href="/" className="flex items-center gap-3">
-            <img src={logoPng} alt="IQRA" className="w-6 h-6 rounded-sm object-contain" />
+            <img src={logoPng} alt="IQRA" className="w-6 h-6 rounded-full object-contain" />
             <span className="font-serif font-semibold text-lg tracking-wide">IQRA</span>
           </Link>
         </div>

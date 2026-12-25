@@ -437,16 +437,16 @@ export default function Chat() {
               <div className="flex flex-col items-center justify-center h-[50vh] text-center space-y-6 opacity-80">
                 <h2 className="font-serif text-3xl text-foreground">Classical wisdom for principled decisions.</h2>
                 <p className="text-muted-foreground max-w-md">
-                  Ask questions about Islamic ethics, seek guidance on dilemmas, or explore teachings from traditional scholarship.
+                  Ask about daily life, faith, halal finance, or zakat—answered from 8,000+ classical texts and 1,500,000+ indexed pages. Clear principles, never Fatwas.
                 </p>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full mt-8">
-                  {["What are the rights of neighbors?", "How to handle anger at work?", "Summarize Al-Ghazali on the heart", "Ethics of business in Islam"].map((suggestion) => (
+                  {["How do we build unity across differences in the Ummah?", "What makes a business deal, contract, or profit halal?", "How do I calculate Zakat on my savings, gold, and investments?", "What are the rights of parents and family in Islam?"].map((suggestion) => (
                     <button 
                       key={suggestion}
                       onClick={() => setInput(suggestion)}
                       className="p-4 text-sm text-left border border-border rounded-lg hover:bg-muted/50 transition-colors text-muted-foreground hover:text-foreground"
                     >
-                      "{suggestion}"
+                      {suggestion}
                     </button>
                   ))}
                 </div>

@@ -7,21 +7,21 @@ import { useGetSiteContent } from "@workspace/api-client-react";
 export const DEFAULT_HERO: SiteHero = {
   title: "Classical wisdom for principled decisions",
   subtitle:
-    "IQRA is an Islamic ethics and leadership companion for reflection. Ask questions about character, conduct, and decision-making, and receive answers grounded in traditional texts — not generic chatbot advice.",
+    "Walk with clarity. IQRA is your source-grounded AI guide for living, leading, and building with timeless Islamic wisdom.",
 };
 
 export const DEFAULT_PILLARS: SitePillar[] = [
   {
     title: "Rooted in tradition",
-    body: "Guidance grounded in classical Islamic ethics and leadership texts, not generic advice.",
+    body: "Guidance anchored in Al-Maktaba al-Shamela alongside a total library of 8,000+ classical Islamic texts and 1,500,000+ indexed pages—not generic advice or guesswork.",
   },
   {
     title: "Practical direction",
-    body: "Ask real questions about character, decision-making, and leadership and receive thoughtful, sourced answers.",
+    body: "Ask real questions about faith, family, halal wealth, and daily ethics—and receive thoughtful, source-backed direction.",
   },
   {
     title: "Careful and consistent",
-    body: "A policy-grounded assistant designed to stay faithful to its sources rather than improvise.",
+    body: "Built to guide, not dictate. IQRA stays faithful to authenticated sources instead of improvising.",
   },
 ];
 

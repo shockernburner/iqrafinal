@@ -4,7 +4,7 @@ Everything the web app, the Android build and the iOS build need to look like IQ
 
 - **Name:** IQRA, always in capitals. Never "IQRA Assistant".
 - **Tagline:** Classical wisdom for principled decisions.
-- **Logo:** the lantern. It stands for light that guides a decision.
+- **Logo:** the IQRA.LIVE badge: an open book in gold on deep green, inside a round geometric frame (`logo/logo-source-2048.png`).
 
 ## Colours
 
@@ -18,7 +18,7 @@ Everything the web app, the Android build and the iOS build need to look like IQ
 | Teal | `#2B6466` | Secondary accents, step numbers, bands |
 | Clay | `#F3E4D3` | Muted panels |
 | Line | `#E2D2C0` | Borders |
-| Flame | `#F2C9A8` | The lantern's flame only |
+| Badge green | `#073833` | Behind the logo on full-square icons (stores, iOS, Android adaptive icon) |
 
 Dark mode values are in `colors/tokens.json`. They are also in the Android `values-night` file and in the dark variant of each iOS colour set.
 
@@ -38,7 +38,7 @@ All three are under the SIL Open Font License, so they can ship inside the apps 
 
 | Folder | Contents |
 |---|---|
-| `logo/` | Master SVGs: `logo.svg` (rounded), `icon-square.svg` (full square for stores), `icon-maskable.svg` (PWA), `icon-foreground.svg` and `icon-monochrome.svg` (Android adaptive and themed icons), `icon-small.svg` (favicon), `mark-terracotta.svg` (lantern alone, for light backgrounds) |
+| `logo/` | `logo-source-2048.png`, the master logo (transparent outside the badge). Every other logo image is made from it |
 | `android/res/` | Copy into `app/src/main/res`: launcher icons for every density, adaptive icon XML, themed (monochrome) icon, `colors.xml` (light and night) and fonts with font-family XML |
 | `ios/` | Copy `Assets.xcassets` into the Xcode project: app icon, launch logo and colour sets (light and dark). Fonts are in `ios/Fonts`; `Info-fonts.plist.txt` lists the Info.plist entries |
 | `store/` | `icon-1024.png` (App Store), `play-store-icon-512.png`, `play-feature-graphic-1024x500.png`, `splash-2732.png` (hybrid apps such as Capacitor) |
@@ -47,17 +47,18 @@ All three are under the SIL Open Font License, so they can ship inside the apps 
 ## Rules
 
 - Keep space around the logo of at least a quarter of its width.
-- Put the lantern on terracotta or sand only. Do not recolour it, stretch it, add shadows or put it on photos.
-- Use the small icon (`icon-small.svg`) below 64 px. Its lines are thicker so it stays clear.
-- Write "IQRA" in Fraunces SemiBold next to the icon.
+- Put the badge on sand, card or its own badge green. Do not recolour it, stretch it, crop it or put it on photos.
+- Write "IQRA" in Fraunces SemiBold next to the badge.
 
 ## Rebuilding the images
 
-The PNGs are rendered from the SVGs. After changing a logo SVG, run from the repo root:
+The PNGs are made from `logo/logo-source-2048.png`. After replacing it, run from the repo root (needs Pillow):
 
 ```
-node brand/scripts/build-images.cjs
+python3 brand/scripts/build-images.py
 ```
+
+This writes the brand kit, the web app's logo, favicon and PWA icons, and the Android app's launcher icons and splash.
 
 It needs Playwright with Chromium. The web app's own icons (`artifacts/iqra-assistant/public/*.png` and `src/assets/logo.png`) come from the same SVGs.
 

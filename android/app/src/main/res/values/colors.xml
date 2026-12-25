@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- IQRA brand colours (brand/colors/tokens.json); dark mode in values-night. -->
 <resources>
-    <color name="ic_launcher_background">#A9472A</color>
+    <color name="ic_launcher_background">#073833</color>
     <color name="statusBar">#A9472A</color>
     <color name="statusBarDark">#1C1511</color>
     <color name="navigationBar">#F5EDE2</color>

@@ -121,7 +121,9 @@ export function CorporateSponsorsEmpty() {
     <div className="flex flex-col items-center text-center rounded-xl border border-dashed border-border bg-card/50 px-6 py-10">
       <Building2 className="w-8 h-8 text-primary/60 mb-3" />
       <p className="text-muted-foreground max-w-md">
-        Your organisation could be the first to sponsor IQRA's free questions, and help us work towards free guidance for everyone. A sponsor never influences an answer.
+        Your organisation could be among the first to sponsor IQRA's free questions—or launch a{" "}
+        <strong className="font-semibold text-foreground">1-Day Salary Drive</strong> as <em>Sadaqah Jariyah</em> for your team.
+        Every contribution directly powers our tech infrastructure, Isnad Board governance, and platform operations.
       </p>
     </div>
   );

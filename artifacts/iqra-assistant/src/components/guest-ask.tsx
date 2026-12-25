@@ -44,14 +44,21 @@ function errorText(error: unknown): string {
  * A question box for visitors who haven't signed up: a few questions on our
  * quick model (Haiku), then an invitation to create an account.
  */
-export function GuestAsk({ placeholder, suggestion }: { placeholder: string; suggestion: string }) {
+export function GuestAsk({
+  placeholder,
+  input,
+  onInputChange,
+}: {
+  placeholder: string;
+  input: string;
+  onInputChange: (value: string) => void;
+}) {
   const queryClient = useQueryClient();
   const { data: quota } = useGetGuestQuestions({
     // @ts-ignore - generated hook option typing requires queryKey but it is supplied internally
     query: { retry: false },
     request: guestHeaders(),
   });
-  const [input, setInput] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
   const [answer, setAnswer] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -78,7 +85,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
       keepGuestId(response.guestId);
       setAnswer(response.directAnswer);
       setLeft(response.guestQuestionsLeft);
-      setInput("");
+      onInputChange("");
     } catch (err) {
       setError(errorText(err));
       const code = (err as { data?: { code?: unknown } } | null)?.data?.code;
@@ -115,7 +122,7 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
         <form onSubmit={onSubmit} className="relative">
           <Textarea
             value={input}
-            onChange={(e) => setInput(e.target.value)}
+            onChange={(e) => onInputChange(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {
                 e.preventDefault();
@@ -168,23 +175,29 @@ export function GuestAsk({ placeholder, suggestion }: { placeholder: string; sug
         type="button"
         size="lg"
         className="mt-6 w-full font-semibold"
-        disabled={busy || outOfQuestions}
-        onClick={() => void ask(suggestion)}
+        disabled={busy || outOfQuestions || !input.trim()}
+        onClick={() => void ask(input)}
         data-testid="button-decision-ask"
       >
-        Ask IQRA about this
+        Ask IQRA
       </Button>
+
+      {left !== null && !outOfQuestions && (
+        <div className="mt-4 flex justify-center">
+          <span
+            className="inline-flex items-center rounded-full border border-primary/30 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-foreground tabular-nums"
+            data-testid="text-guest-left"
+          >
+            {left} of {limit} free questions left · Quick model (no account)
+          </span>
+        </div>
+      )}
 
       <div className="mt-4 flex gap-2 rounded-2xl bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
         <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
         <p>
-          {left !== null && !outOfQuestions && (
-            <span className="font-semibold text-foreground" data-testid="text-guest-left">
-              {left} of {limit} free questions left.{" "}
-            </span>
-          )}
-          Without an account, our quick model answers. <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link> or{" "}
-          <Link href="/login" className="font-semibold text-primary hover:underline">sign in</Link> for our premium model, with 5 free questions to learn about us. By asking you agree to our{" "}
+          <Link href="/register" className="font-semibold text-primary hover:underline">Create an account</Link> or{" "}
+          <Link href="/login" className="font-semibold text-primary hover:underline">sign in</Link> for our premium model—starting with 5 free, source-grounded questions. By asking, you agree to our{" "}
           <Link href="/terms" className="underline">Terms</Link> and <Link href="/privacy" className="underline">Privacy Policy</Link>.
         </p>
       </div>

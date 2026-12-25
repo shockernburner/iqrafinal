@@ -28,7 +28,7 @@ export default function GiftPage() {
       <div className="w-full max-w-md">
         <div className="flex flex-col items-center mb-8">
           <Link href="/" aria-label="IQRA home" data-testid="link-logo-home">
-            <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-md mb-4 shadow-md" />
+            <img src={logoPng} alt="IQRA" className="w-16 h-16 rounded-full mb-4 shadow-md" />
           </Link>
           <h1 className="font-serif text-3xl font-bold text-foreground">IQRA</h1>
         </div>

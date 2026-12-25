@@ -96,7 +96,7 @@ export default function InstallPrompt() {
     <div className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pointer-events-none">
       <div className="pointer-events-auto w-full max-w-md rounded-xl border border-border/60 bg-card/95 backdrop-blur shadow-lg shadow-primary/10">
         <div className="flex items-center gap-3 p-3">
-          <img src={logoPng} alt="" className="h-10 w-10 shrink-0 rounded-md" />
+          <img src={logoPng} alt="" className="h-10 w-10 shrink-0 rounded-full" />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-medium text-foreground">Install IQRA</p>
             <p className="text-xs text-muted-foreground">
