@@ -26,18 +26,22 @@ final class StoreScreenshots: XCTestCase {
         settle()
         snap("01-home")
 
-        let ask = web.buttons["Ask IQRA about this"]
-        XCTAssertTrue(ask.waitForExistence(timeout: 30))
-        scroll(ask, toY: 560)
+        let topic = web.buttons["Halal wealth & zakat"]
+        XCTAssertTrue(topic.waitForExistence(timeout: 30), "The topic tiles did not appear")
+        scroll(text(containing: "on your heart today", in: web), toY: 90)
+        topic.tap()
         settle()
         snap("02-ask")
 
+        let ask = web.buttons["Ask IQRA"]
+        XCTAssertTrue(ask.waitForExistence(timeout: 10))
         ask.tap()
         let report = web.buttons["Report this answer"]
         XCTAssertTrue(report.waitForExistence(timeout: 240), "No answer arrived")
         settle(4)
-        let question = text(containing: "My bank offers a Shariah Visa card", in: web, last: true)
-        scroll(question, toY: 140)
+        // Puts the asked question near the top, with the question box above it scrolled out of sight.
+        let question = text(containing: "How do I keep my wealth halal", in: web, last: true)
+        scroll(question, toY: 84)
         settle()
         snap("03-answer")
 
@@ -63,7 +67,7 @@ final class StoreScreenshots: XCTestCase {
     private func scroll(_ element: XCUIElement, toY y: CGFloat) {
         for _ in 0..<15 {
             let delta = element.frame.minY - y
-            if abs(delta) < 24 { return }
+            if abs(delta) < 10 { return }
             drag(by: max(min(delta, 450), -450))
         }
     }
