@@ -19,6 +19,8 @@ import { DonorList } from "@/components/donor-list";
 import { PublicFooter } from "@/components/public-footer";
 import { PublicHeader } from "@/components/public-header";
 import { GuestAsk } from "@/components/guest-ask";
+import logoPng from "@/assets/logo.png";
+import { QUESTION_PACKS } from "@/components/plan-options";
 import { isAndroidApp } from "@/lib/android-app";
 import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 import {
@@ -113,7 +115,8 @@ function CorporateSponsorsSection() {
           Our Corporate Sponsors
         </h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Organisations paying for free questions, as we work towards free, source-grounded guidance for everyone. A sponsor never influences an answer.
+          Organisations funding free questions as we work toward free, source-grounded guidance for the entire Ummah.{" "}
+          <strong className="font-semibold text-foreground">A sponsor never influences an answer.</strong>
         </p>
       </div>
       {sponsors.length > 0 ? <CorporateSponsorsMarquee sponsors={sponsors} /> : <CorporateSponsorsEmpty />}
@@ -150,7 +153,7 @@ function DonorsPreview() {
         </div>
         <h2 id="donors-heading" className="font-serif text-3xl font-bold text-foreground">Our Donors</h2>
         <p className="mt-3 text-muted-foreground max-w-xl mx-auto">
-          Generous supporters whose sadaqah jāriyah pays for free questions, as we work towards making IQRA free for every seeker.
+          Generous supporters whose <em>Sadaqah Jariyah</em> pays for free questions, helping us keep authentic Islamic guidance open to every seeker worldwide.
         </p>
       </div>
       <DonorList donors={donors.slice(0, DONOR_PREVIEW_COUNT)} testId="list-donors-preview" />
@@ -172,112 +175,75 @@ function DonorsPreview() {
   );
 }
 
-// The decisions people most often bring, with the questions worth asking
-// before signing anything. Fixed copy: the admin-editable hero and pillars
-// stay in site content.
-const DECISIONS = [
-  {
-    id: "bank",
-    label: "Opening a bank account",
-    example: "I want to open a savings account for my family. Which kind is halal?",
-    questions: [
-      "Is it a current account, or a savings account built on profit-sharing (mudarabah)?",
-      "Does the bank have its own Shariah board, and are its rulings published?",
-      "Will my deposit ever be lent out at interest?",
-    ],
-  },
-  {
-    id: "card",
-    label: "A Shariah Visa card",
-    example: "My bank offers a Shariah Visa card. Is it really different from a normal credit card?",
-    questions: [
-      "Is the fee fixed, or does it grow with how much I owe?",
-      "If I pay late, where does the late charge go? Many Islamic cards give it to charity.",
-      "Which Shariah board approved this card?",
-    ],
-  },
-  {
-    id: "home",
-    label: "A home or a car",
-    example: "I am about to buy my first home with Islamic financing. What should I check?",
-    questions: [
-      "Is it murabaha, ijara or diminishing musharakah, and who owns it until it is paid?",
-      "Who pays insurance and repairs while the bank still owns part of it?",
-      "What happens if I pay early, or miss a month?",
-    ],
-  },
-  {
-    id: "invest",
-    label: "Investing savings",
-    example: "I have savings sitting idle. How can I invest them in a halal way?",
-    questions: [
-      "What does the fund actually hold, and who screens it?",
-      "How is any impure income cleaned out (purified)?",
-      "Am I sharing profit and loss, or being promised a fixed return?",
-    ],
-  },
-  {
-    id: "job",
-    label: "A job offer",
-    example: "I have been offered a job at a conventional bank. Can I take it?",
-    questions: [
-      "Is the company\u2019s main business halal?",
-      "Will my own role write, witness or manage interest contracts?",
-      "Is there a halal path I can grow toward from here?",
-    ],
-  },
-  {
-    id: "zakat",
-    label: "Zakat on what I own",
-    example: "I have cash, some gold and shares. How much zakat do I owe?",
-    questions: [
-      "Has my wealth reached the nisab and been held a full lunar year?",
-      "Which of my assets count: cash, gold, shares, business stock?",
-      "Do debts I owe reduce what is due?",
-    ],
-  },
+// Topics people most often bring. Tapping one puts a starter question in the
+// box, which they can edit before asking.
+const TOPICS = [
+  { id: "wealth", label: "Halal wealth & zakat", question: "How do I keep my wealth halal and work out the zakat I owe?" },
+  { id: "family", label: "Marriage & family", question: "How can I build a marriage and family life rooted in Islamic values?" },
+  { id: "forgiving", label: "Forgiving & mending ties", question: "How do I forgive someone and mend a broken family tie?" },
+  { id: "honesty", label: "Honesty at work", question: "How do I stay honest at work when others around me cut corners?" },
+  { id: "ummah", label: "Serving the Ummah", question: "How can I serve the Ummah in my everyday life?" },
+  { id: "children", label: "Raising my children", question: "How do I raise my children with strong faith and good character?" },
 ];
 
-function DecisionPicker() {
-  const [pickedId, setPickedId] = useState("card");
-  const picked = DECISIONS.find((d) => d.id === pickedId) ?? DECISIONS[0];
+function TopicPicker() {
+  const [input, setInput] = useState("");
 
   return (
     <div className="rounded-3xl bg-card p-6 sm:p-7 shadow-xl shadow-foreground/5" data-testid="decision-picker">
-      <h2 id="decision-heading" className="font-serif text-xl sm:text-2xl text-foreground">What are you deciding?</h2>
+      <h2 id="decision-heading" className="font-serif text-xl sm:text-2xl text-foreground">What's on your heart today?</h2>
       <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5" role="group" aria-labelledby="decision-heading">
-        {DECISIONS.map((d) => {
-          const on = d.id === picked.id;
+        {TOPICS.map((t) => {
+          const on = input === t.question;
           return (
             <button
-              key={d.id}
+              key={t.id}
               type="button"
               aria-pressed={on}
-              onClick={() => setPickedId(d.id)}
+              onClick={() => setInput(t.question)}
               className={`min-h-16 rounded-2xl border-[1.5px] px-3.5 py-3 text-left text-sm font-semibold transition-colors ${
                 on
                   ? "border-primary bg-primary text-primary-foreground"
                   : "border-border bg-background/40 text-foreground hover:border-primary"
               }`}
-              data-testid={`decision-${d.id}`}
+              data-testid={`decision-${t.id}`}
             >
-              {d.label}
+              {t.label}
             </button>
           );
         })}
       </div>
-      <div key={picked.id} className="majlis-fade-in mt-5 rounded-2xl bg-muted p-5">
-        <p className="text-xs font-bold uppercase tracking-wider text-primary">Questions worth asking first</p>
-        <ol className="mt-3 list-decimal space-y-1.5 pl-5 text-[15px] leading-relaxed text-foreground">
-          {picked.questions.map((q) => (
-            <li key={q}>{q}</li>
-          ))}
-        </ol>
-      </div>
-      <p className="mt-5 text-sm text-muted-foreground">
-        You might ask IQRA: <span className="italic text-foreground">"{picked.example}"</span>
-      </p>
-      <GuestAsk placeholder={`Ask your own question, e.g. "${picked.example}"`} suggestion={picked.example} />
+      <GuestAsk
+        placeholder="Ask anything on your heart—faith, family, work, halal wealth, or serving the Ummah..."
+        input={input}
+        onInputChange={setInput}
+      />
+      <QuestionPacks />
+    </div>
+  );
+}
+
+// The question packs, shown under the question box. Inside the Android app
+// Google Play sets the price in the buyer's currency, so prices are left out.
+function QuestionPacks() {
+  const inApp = isAndroidApp();
+  return (
+    <div className="mt-5 rounded-2xl border border-border/60 bg-background/40 p-4" data-testid="landing-packs">
+      <p className="text-sm font-semibold text-foreground">Question packs</p>
+      <p className="mt-1 text-xs text-muted-foreground">Paid once, never expire. Create an account to buy one.</p>
+      <ul className="mt-3 grid grid-cols-2 gap-2">
+        {QUESTION_PACKS.map((pack) => (
+          <li key={pack.product} className="rounded-xl bg-card px-3 py-2 text-sm">
+            <span className="font-semibold text-foreground">{pack.title}</span>
+            {!inApp && <span className="block text-xs text-muted-foreground">{pack.price}</span>}
+          </li>
+        ))}
+      </ul>
+      <Link href="/register">
+        <Button size="sm" variant="outline" className="mt-3 w-full" data-testid="link-landing-packs">
+          Create an account
+        </Button>
+      </Link>
     </div>
   );
 }
@@ -313,24 +279,7 @@ export default function Landing() {
       <main>
         <section className="max-w-6xl mx-auto px-6 pt-8 pb-20 grid gap-12 lg:grid-cols-2 lg:items-start">
           <div className="lg:pt-6">
-            <svg
-              className="majlis-lamp text-primary"
-              aria-hidden="true"
-              width="48"
-              height="72"
-              viewBox="0 0 56 84"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M28 0v14" />
-              <path d="M18 22h20l-3-8H21z" />
-              <path d="M16 22c0 18 4 34 12 40 8-6 12-22 12-40" />
-              <path d="M28 62v6" />
-              <circle cx="28" cy="40" r="5" fill="currentColor" fillOpacity="0.25" stroke="none" />
-            </svg>
+            <img src={logoPng} alt="" width={80} height={80} className="h-20 w-20" />
             <h1 className="mt-5 font-serif text-4xl sm:text-5xl font-normal text-foreground leading-tight">
               {hero.title}
             </h1>
@@ -351,7 +300,7 @@ export default function Landing() {
             </div>
             <StatsBar />
           </div>
-          <DecisionPicker />
+          <TopicPicker />
         </section>
 
         <FounderPitchSection />
@@ -375,23 +324,10 @@ export default function Landing() {
           </div>
         </section>
 
-        <section className="max-w-6xl mx-auto px-6 pb-20">
-          <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-secondary px-8 py-10 sm:px-12 text-secondary-foreground">
-            <p className="flex-[1_1_420px] font-serif text-2xl sm:text-3xl leading-snug">
-              Made for the student with one account and for the family business with twenty. The same care, the same sources.
-            </p>
-            <a href="#ask">
-              <Button size="lg" className="bg-background text-secondary hover:bg-background/90 font-semibold" data-testid="link-band-ask">
-                Bring my question
-              </Button>
-            </a>
-          </div>
-        </section>
-
-        <LandingFaq />
-
         {SHOW_DONATIONS && <CorporateSponsorsSection />}
         {SHOW_DONATIONS && <DonorsPreview />}
+
+        <LandingFaq />
       </main>
 
       <PublicFooter />

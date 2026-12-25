@@ -8,37 +8,37 @@ import { SHOW_DONATIONS } from "@/lib/donations-visibility";
 export const FAQS: { q: string; a: string }[] = [
   {
     q: "What is IQRA?",
-    a: "IQRA is an AI assistant for Islamic questions. It answers questions on ethics, character, leadership and everyday decisions, such as halal finance, zakat and work, with guidance grounded in traditional Islamic texts rather than generic chatbot advice.",
+    a: "IQRA.LIVE is a source-grounded Islamic Q&A platform built to serve one Muslim Ummah first. It helps everyday seekers navigate faith, family, ethics, halal wealth, and daily decisions using verified classical texts instead of generic AI guesswork.",
   },
   {
     q: "Where do IQRA's answers come from?",
-    a: "Each answer is drawn from IQRA's own library of classical and contemporary Islamic books. IQRA searches that library for the passages that bear on your question and builds its answer from them, citing the sources it used, and it shows how confident it is in each answer.",
+    a: "Every answer is grounded in our indexed library of 8,000+ classical Islamic texts and 1,500,000+ indexed pages—anchored by Al-Maktaba al-Shamela, authenticated Hadith collections, and classical Fiqh works. We are continuously expanding this library, inshallah.",
   },
   {
     q: "Does IQRA give fatwas?",
-    a: "No. IQRA explains what the traditional texts say and the questions worth asking, but it does not issue religious rulings. For a ruling on your specific situation, consult a qualified scholar.",
+    a: "No. IQRA follows a 'Guide, Don't Dictate' philosophy. We never issue formal legal rulings (fatwas); instead, we present foundational Islamic principles, scholarly perspectives, and source references so you can make informed decisions or consult a qualified local scholar.",
   },
   {
     q: "Can IQRA help me decide whether a bank account, credit card or mortgage is halal?",
-    a: "Yes. Islamic finance is one of the most common things people ask about: savings accounts, Shariah credit cards, home financing such as murabaha, ijara and diminishing musharakah, investing, and whether a job at a conventional bank is permissible. IQRA explains the principles involved and the questions to ask the provider before you sign.",
+    a: "Yes. IQRA breaks down the underlying contract structure—such as fixed fees versus compounding charges, late-payment clauses, and Shariah board oversight—against classical Islamic finance principles so you know what to verify before signing.",
   },
   {
     q: "Can IQRA help me work out my zakat?",
-    a: "Yes. IQRA can explain the nisab, the lunar year, which assets count (cash, gold, silver, shares, business stock), and how debts affect what is due, so you can work out your zakat with confidence.",
+    a: "Yes. IQRA guides you through nisab thresholds, zakatable assets, deductions, and scholarly nuances across cash, gold, investments, and business inventory using sourced Fiqh references.",
   },
   {
     q: "Which languages does IQRA answer in?",
-    a: "IQRA replies in whatever language you write in, such as English, Arabic or Bengali.",
+    a: "IQRA answers in all languages—ask in the language you are most comfortable with, and receive source-grounded guidance drawn from our 8,000+ classical Islamic texts and 1,500,000+ indexed pages.",
   },
   {
     q: "Is IQRA free?",
     a: SHOW_DONATIONS
-      ? "You can ask IQRA questions free, without creating an account. Donors and sponsors pay for the free questions, and question packs are available if you need more."
-      : "You can ask IQRA questions free, without creating an account. Question packs are available if you need more.",
+      ? "Yes. Guests and registered members receive free questions powered by the Sadaqah Jariyah of our donors and corporate sponsors, as we work toward making source-grounded guidance free for every seeker worldwide."
+      : "Yes. Guests and registered members receive free questions, as we work toward making source-grounded guidance free for every seeker worldwide.",
   },
   {
     q: "Is there an IQRA app?",
-    a: "Yes. IQRA is on Google Play for Android, and the website at iqra.live works on any phone or computer. An iPhone app is coming.",
+    a: "Yes. You can access IQRA anytime on the web at iqra.live or download the Android app on the Google Play Store.",
   },
 ];
 
