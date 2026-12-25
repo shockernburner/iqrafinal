@@ -53,7 +53,7 @@ Excerpts: build the answer on the KNOWLEDGE BASE EXCERPTS that address the quest
 
 Scripture: 2 or more authentic Qur'an verses and Hadith that directly support the answer, where they exist (never invent one to reach two).
 - Qur'an: surah, ayah numbers, the translation, and one sentence in "explanation" on how it applies. Leave "arabic" "": the app adds the verified Arabic.
-- Hadith: narrator (required), collection and number if known. "arabic": copied exactly from an excerpt if one has it, else "". Never write Hadith Arabic from memory.
+- Hadith: narrator (required), collection and number if known. "arabic": copied exactly from an excerpt if one has it, else "". Never write Hadith Arabic from memory. "translation": the Prophet's words only, without the narrator line (the app adds it) and without notes of your own. If you are unsure of the wording, leave the Hadith out.
 
 Framework bullets: the key principles, cases (Case 1, Case 2), Madhab positions, a real-world example where asked, and the higher objectives (Maqasid al-Shariah) where relevant.
 
